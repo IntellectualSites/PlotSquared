@@ -254,21 +254,22 @@ public final class PlotModificationManager {
             @Override
             public void run() {
                 if (queue.isEmpty()) {
+                    // Flag removal and whenDone run together, so deletePlot unclaims before any block event can see the plot unflagged
+                    final Runnable finish = () -> {
+                        for (Plot connectedPlot : plots) {
+                            connectedPlot.deleteMeta(Plot.META_CLEARING);
+                        }
+                        if (whenDone != null) {
+                            whenDone.run();
+                        }
+                    };
                     // don't touch world for single plot areas on deletion (un-fuck this in the future)
-                    Runnable run = isDelete && manager instanceof SinglePlotManager ? whenDone : () -> {
+                    Runnable run = isDelete && manager instanceof SinglePlotManager ? finish : () -> {
                         for (CuboidRegion region : regions) {
                             Location[] corners = Plot.getCorners(plot.getWorldName(), region);
                             PlotSquared.platform().regionManager().clearAllEntities(corners[0], corners[1]);
                         }
-                        // Same task as whenDone, so deletePlot unclaims before any block event can see the plot unflagged
-                        TaskManager.runTask(() -> {
-                            for (Plot connectedPlot : plots) {
-                                connectedPlot.deleteMeta(Plot.META_CLEARING);
-                            }
-                            if (whenDone != null) {
-                                whenDone.run();
-                            }
-                        });
+                        TaskManager.runTask(finish);
                     };
                     QueueCoordinator queue = plot.getArea().getQueue();
                     for (Plot current : plots) {
