@@ -193,15 +193,17 @@ public class Merge extends SubCommand {
                 return true;
             }
             if (plot.getPlotModificationManager().autoMerge(Direction.ALL, maxSize, uuid, player, terrain)) {
-                this.econHandler.withdrawMoney(player, price);
-                player.sendMessage(
-                        TranslatableCaption.of("economy.removed_balance"),
-                        TagResolver.resolver("money", Tag.inserting(Component.text(this.econHandler.format(price)))),
-                        TagResolver.resolver(
-                                "balance",
-                                Tag.inserting(Component.text(this.econHandler.format(this.econHandler.getMoney(player))))
-                        )
-                );
+                if (this.econHandler.isEnabled(plotArea) && !player.hasPermission(Permission.PERMISSION_ADMIN_BYPASS_ECON) && price > 0d) {
+                    this.econHandler.withdrawMoney(player, price);
+                    player.sendMessage(
+                            TranslatableCaption.of("economy.removed_balance"),
+                            TagResolver.resolver("money", Tag.inserting(Component.text(this.econHandler.format(price)))),
+                            TagResolver.resolver(
+                                    "balance",
+                                    Tag.inserting(Component.text(this.econHandler.format(this.econHandler.getMoney(player))))
+                            )
+                    );
+                }
                 player.sendMessage(TranslatableCaption.of("merge.success_merge"));
                 eventDispatcher.callPostMerge(player, plot);
                 return true;
