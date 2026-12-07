@@ -46,6 +46,7 @@ import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -306,12 +307,14 @@ public class BukkitRegionManager extends RegionManager {
 
         int bx = pos1.getX();
         int bz = pos1.getZ();
-        int tx = pos2.getX();
-        int tz = pos2.getZ();
+        // The maximum corner is a block position: the block itself extends up to (but excluding) max + 1
+        int tx = pos2.getX() + 1;
+        int tz = pos2.getZ() + 1;
         for (Entity entity : entities) {
             if (!(entity instanceof Player)) {
-                org.bukkit.Location location = entity.getLocation();
-                if (location.getX() >= bx && location.getX() <= tx && location.getZ() >= bz && location.getZ() <= tz) {
+                // Use the bounding box, so entities on the edge blocks or partially inside the wall are removed too
+                BoundingBox box = entity.getBoundingBox();
+                if (box.getMaxX() > bx && box.getMinX() < tx && box.getMaxZ() > bz && box.getMinZ() < tz) {
                     if (entity.hasMetadata("ps-tmp-teleport")) {
                         continue;
                     }
