@@ -524,7 +524,7 @@ public class BukkitUtil extends WorldUtil {
                             "end_gateway",
                             "hopper",
                             "jigsaw",
-                            "jubekox",
+                            "jukebox",
                             "lectern",
                             "note_block",
                             "black_shulker_box",
