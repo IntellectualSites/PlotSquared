@@ -32,7 +32,11 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 @CommandDeclaration(command = "comment",
         aliases = {"msg"},
@@ -121,6 +125,20 @@ public class Comment extends SubCommand {
 
         player.sendMessage(TranslatableCaption.of("comment.comment_added"));
         return true;
+    }
+
+    @Override
+    public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
+        if (args.length == 1) {
+            return CommentManager.inboxes.keySet().stream()
+                    .filter(inbox -> inbox.startsWith(args[0].toLowerCase(Locale.ENGLISH)))
+                    .sorted()
+                    .map(inbox -> new Command(null, true, inbox, "", RequiredType.PLAYER, CommandCategory.CHAT) {
+                    })
+                    .collect(Collectors.toCollection(LinkedList::new));
+        }
+        // The remaining arguments are the free-form comment message
+        return Collections.emptyList();
     }
 
 }
