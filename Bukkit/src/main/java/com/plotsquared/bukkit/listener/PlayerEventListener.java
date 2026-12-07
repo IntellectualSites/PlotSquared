@@ -24,6 +24,7 @@ import com.google.inject.Inject;
 import com.plotsquared.bukkit.player.BukkitPlayer;
 import com.plotsquared.bukkit.util.BukkitEntityUtil;
 import com.plotsquared.bukkit.util.BukkitUtil;
+import com.plotsquared.bukkit.util.PaperSupport;
 import com.plotsquared.bukkit.util.UpdateUtility;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.Settings;
@@ -72,6 +73,7 @@ import com.plotsquared.core.plot.flag.types.BlockTypeWrapper;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.MathMan;
+import com.plotsquared.core.util.MinecraftVersion;
 import com.plotsquared.core.util.PlotFlagUtil;
 import com.plotsquared.core.util.PremiumVerification;
 import com.plotsquared.core.util.entity.EntityCategories;
@@ -82,7 +84,6 @@ import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.util.Enums;
 import com.sk89q.worldedit.world.block.BlockType;
 import com.sk89q.worldedit.world.block.BlockTypes;
-import io.papermc.lib.PaperLib;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.Tag;
@@ -216,8 +217,7 @@ public class PlayerEventListener implements Listener {
                 "PINK_DYE",
                 "GLOW_INK_SAC"
         ));
-        int[] version = PlotSquared.platform().serverVersion();
-        if (version[1] >= 20) {
+        if (MinecraftVersion.current().isNewerOrEqualThan(MinecraftVersion.TRAILS_AND_TALES)) {
             mutableDyes.add("HONEYCOMB");
         }
         DYES = Set.copyOf(mutableDyes);
@@ -354,7 +354,8 @@ public class PlayerEventListener implements Listener {
                     }
                     return;
                 }
-                if (plot.isAdded(event.getPlayer().getUniqueId())) {
+                BukkitPlayer player = BukkitUtil.adapt(event.getPlayer());
+                if (plot.isAdded(player.getUUID())) {
                     return; // allow for added players
                 }
                 if (!plot.getFlag(EditSignFlag.class)
@@ -691,7 +692,7 @@ public class PlayerEventListener implements Listener {
                     if (dest != null) {
                         vehicle.eject();
                         vehicle.setVelocity(new Vector(0d, 0d, 0d));
-                        PaperLib.teleportAsync(vehicle, dest);
+                        PaperSupport.teleportAsync(vehicle, dest);
                         passengers.forEach(vehicle::addPassenger);
                         return;
                     }
@@ -1309,7 +1310,7 @@ public class PlayerEventListener implements Listener {
                         }
                     }
                 }
-                if (PaperLib.isPaper()) {
+                if (PaperSupport.isPaper()) {
                     if (MaterialTags.SPAWN_EGGS.isTagged(type) || Material.EGG.equals(type)) {
                         eventType = PlayerBlockEventType.SPAWN_MOB;
                         break;
@@ -1426,9 +1427,12 @@ public class PlayerEventListener implements Listener {
                         area.getFlag(UseFlag.class) : Collections.emptyList());
         BlockType type = BukkitAdapter.asBlockType(block.getType());
         for (final BlockTypeWrapper blockTypeWrapper : use) {
-            if (blockTypeWrapper.accepts(BlockTypes.AIR) || blockTypeWrapper
-                    .accepts(type)) {
-                return;
+            if (blockTypeWrapper.accepts(BlockTypes.AIR) || blockTypeWrapper.accepts(type)) {
+                // Allows this event for blocks that can be interacted with using a bucket without it being considered
+                // as "building" (= make it waterlogged or drop the block by flooding it)
+                if (type.getId().equals("minecraft:cauldron") || type.getId().endsWith("_cauldron")) {
+                    return;
+                }
             }
         }
         if (plot == null) {
@@ -1493,8 +1497,8 @@ public class PlayerEventListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBucketFill(PlayerBucketFillEvent event) {
-        Block blockClicked = event.getBlockClicked();
-        Location location = BukkitUtil.adapt(blockClicked.getLocation());
+        Block block = event.getBlock();
+        Location location = BukkitUtil.adapt(block.getLocation());
         PlotArea area = location.getPlotArea();
         if (area == null) {
             return;
@@ -1505,11 +1509,14 @@ public class PlayerEventListener implements Listener {
         final List<BlockTypeWrapper> use =
                 Optional.ofNullable(plot).map(p -> p.getFlag(UseFlag.class)).orElse(area.isRoadFlags() ?
                         area.getFlag(UseFlag.class) : Collections.emptyList());
-        BlockType type = BukkitAdapter.asBlockType(blockClicked.getType());
+        BlockType type = BukkitAdapter.asBlockType(block.getType());
         for (final BlockTypeWrapper blockTypeWrapper : use) {
-            if (blockTypeWrapper.accepts(BlockTypes.AIR) || blockTypeWrapper
-                    .accepts(type)) {
-                return;
+            if (blockTypeWrapper.accepts(BlockTypes.AIR) || blockTypeWrapper.accepts(type)) {
+                // Allows this event for blocks that can be interacted with using a bucket without it being considered
+                // as "building" (= make it waterlogged or drop the block by flooding it)
+                if (type.getId().equals("minecraft:cauldron") || type.getId().endsWith("_cauldron")) {
+                    return;
+                }
             }
         }
         if (plot == null) {
