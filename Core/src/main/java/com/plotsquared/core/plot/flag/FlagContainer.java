@@ -218,6 +218,15 @@ public class FlagContainer {
     }
 
     /**
+     * Clears all flag values whose flag type has not been registered yet
+     *
+     * @since TODO
+     */
+    public void clearUnknownFlags() {
+        this.unknownFlags.clear();
+    }
+
+    /**
      * Get a collection of all recognized plot flags. Will by
      * default use the values contained in {@link GlobalFlagContainer}.
      *

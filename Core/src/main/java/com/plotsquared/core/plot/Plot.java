@@ -1364,6 +1364,7 @@ public class Plot {
             current.settings = null;
             current.timestamp = 0;
             current.getFlagContainer().clearLocal();
+            current.getFlagContainer().clearUnknownFlags();
             current.trusted = null;
             current.members = null;
             current.denied = null;
