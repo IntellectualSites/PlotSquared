@@ -1509,6 +1509,10 @@ public class PlayerEventListener implements Listener {
         }
         Player player = event.getPlayer();
         BukkitPlayer plotPlayer = BukkitUtil.adapt(player);
+        if (area.notifyIfOutsideBuildArea(plotPlayer, location.getY())) {
+            event.setCancelled(true);
+            return;
+        }
         Plot plot = area.getPlot(location);
         final List<BlockTypeWrapper> use =
                 Optional.ofNullable(plot).map(p -> p.getFlag(UseFlag.class)).orElse(area.isRoadFlags() ?
