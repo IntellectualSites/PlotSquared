@@ -271,7 +271,8 @@ public class Auto extends SubCommand {
             );
             return false;
         }
-        if (!force && sizeX * sizeZ > Settings.Claim.MAX_AUTO_AREA) {
+        // sizeX * sizeZ could overflow as int (65536 * 65536 == 0) and would slip past the limit
+        if (!force && (long) sizeX * sizeZ > Settings.Claim.MAX_AUTO_AREA) {
             player.sendMessage(
                     TranslatableCaption.of("permission.cant_claim_more_plots_num"),
                     TagResolver.resolver("amount", Tag.inserting(Component.text(Settings.Claim.MAX_AUTO_AREA)))
