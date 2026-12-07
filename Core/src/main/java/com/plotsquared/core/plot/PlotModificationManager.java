@@ -213,11 +213,35 @@ public final class PlotModificationManager {
             final @Nullable PlotPlayer<?> actor,
             final @Nullable Runnable whenDone
     ) {
+        return this.clear(checkRunning, isDelete, actor, whenDone, null);
+    }
+
+    /**
+     * Clear the plot, marking all connected plots as {@link Plot#isClearing() clearing} until finished or failed.
+     *
+     * @param checkRunning Whether or not already executing tasks should be checked
+     * @param isDelete     Whether or not the plot is being deleted
+     * @param actor        The actor clearing the plot
+     * @param whenDone     A runnable to execute on the main thread when clearing finishes, or null
+     * @param onFailure    A runnable to execute on the main thread instead of {@code whenDone} if clearing fails, or null
+     * @return {@code false} if another task is running and {@code checkRunning} is set, otherwise {@code true}
+     * @since TODO
+     */
+    public boolean clear(
+            final boolean checkRunning,
+            final boolean isDelete,
+            final @Nullable PlotPlayer<?> actor,
+            final @Nullable Runnable whenDone,
+            final @Nullable Runnable onFailure
+    ) {
         if (checkRunning && this.plot.getRunning() != 0) {
             return false;
         }
         final Set<CuboidRegion> regions = this.plot.getRegions();
         final Set<Plot> plots = this.plot.getConnectedPlots();
+        for (Plot current : plots) {
+            current.setMeta(Plot.META_CLEARING, true);
+        }
         final ArrayDeque<Plot> queue = new ArrayDeque<>(plots);
         if (isDelete) {
             this.removeSign();
@@ -232,7 +256,15 @@ public final class PlotModificationManager {
                             Location[] corners = Plot.getCorners(plot.getWorldName(), region);
                             PlotSquared.platform().regionManager().clearAllEntities(corners[0], corners[1]);
                         }
-                        TaskManager.runTask(whenDone);
+                        // Same task as whenDone, so deletePlot unclaims before any block event can see the plot unflagged
+                        TaskManager.runTask(() -> {
+                            for (Plot connectedPlot : plots) {
+                                connectedPlot.deleteMeta(Plot.META_CLEARING);
+                            }
+                            if (whenDone != null) {
+                                whenDone.run();
+                            }
+                        });
                     };
                     QueueCoordinator queue = plot.getArea().getQueue();
                     for (Plot current : plots) {
@@ -265,6 +297,14 @@ public final class PlotModificationManager {
                         );
                     } catch (UnsupportedOperationException exception) {
                         exception.printStackTrace();
+                        TaskManager.runTask(() -> {
+                            for (Plot connectedPlot : plots) {
+                                connectedPlot.deleteMeta(Plot.META_CLEARING);
+                            }
+                            if (onFailure != null) {
+                                onFailure.run();
+                            }
+                        });
                         return;
                     }
                     return;
@@ -880,6 +920,23 @@ public final class PlotModificationManager {
      * @see PlotSquared#removePlot(Plot, boolean)
      */
     public boolean deletePlot(@Nullable PlotPlayer<?> actor, final Runnable whenDone) {
+        return this.deletePlot(actor, whenDone, null);
+    }
+
+    /**
+     * Delete a plot, notifying on failure. The plot stays claimed if clearing fails.
+     *
+     * @param actor     The actor executing the task, or null
+     * @param whenDone  A runnable to execute on the main thread when the plot has been deleted, or null
+     * @param onFailure A runnable to execute on the main thread instead of {@code whenDone} if clearing fails, or null
+     * @return {@code false} if the plot has no owner, otherwise {@code true}
+     * @since TODO
+     */
+    public boolean deletePlot(
+            final @Nullable PlotPlayer<?> actor,
+            final @Nullable Runnable whenDone,
+            final @Nullable Runnable onFailure
+    ) {
         if (!this.plot.hasOwner()) {
             return false;
         }
@@ -889,7 +946,7 @@ public final class PlotModificationManager {
                 current.unclaim();
             }
             TaskManager.runTask(whenDone);
-        });
+        }, onFailure);
         return true;
     }
 

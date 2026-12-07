@@ -121,6 +121,7 @@ public class Plot {
     private static final DecimalFormat FLAG_DECIMAL_FORMAT = new DecimalFormat("0");
     private static final MiniMessage MINI_MESSAGE = MiniMessage.builder().build();
     private static final Cleaner CLEANER = Cleaner.create();
+    static final String META_CLEARING = "clearing";
 
     static {
         FLAG_DECIMAL_FORMAT.setMaximumFractionDigits(340);
@@ -1326,6 +1327,16 @@ public class Plot {
     public int getRunning() {
         Integer value = (Integer) this.getMeta("running");
         return value == null ? 0 : value;
+    }
+
+    /**
+     * Whether the terrain of this plot is currently being cleared, e.g. by a clear or delete.
+     *
+     * @return {@code true} while clearing is in progress
+     * @since TODO
+     */
+    public boolean isClearing() {
+        return this.getMeta(META_CLEARING) != null;
     }
 
     /**

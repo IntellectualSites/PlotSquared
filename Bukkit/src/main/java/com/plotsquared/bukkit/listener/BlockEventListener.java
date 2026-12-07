@@ -152,8 +152,7 @@ public class BlockEventListener implements Listener {
         BukkitPlayer pp = BukkitUtil.adapt(player);
         Plot plot = area.getPlot(location);
         if (plot != null) {
-            // Prevent block placement during pending deletion
-            if (plot.getMeta("pendingDelete") != null) {
+            if (plot.isClearing()) {
                 event.setCancelled(true);
                 return;
             }
@@ -235,8 +234,7 @@ public class BlockEventListener implements Listener {
         Plot plot = area.getPlot(location);
         if (plot != null) {
             BukkitPlayer plotPlayer = BukkitUtil.adapt(player);
-            // Prevent block breaking during pending deletion
-            if (plot.getMeta("pendingDelete") != null) {
+            if (plot.isClearing()) {
                 event.setCancelled(true);
                 return;
             }
