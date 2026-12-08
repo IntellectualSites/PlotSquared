@@ -1622,12 +1622,25 @@ public class PlayerEventListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHangingBreakByEntity(HangingBreakByEntityEvent event) {
-        Entity remover = event.getRemover();
+        if (shouldCancelEntityBreak(event.getRemover(), event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Checks whether an entity (hanging entities, but also other block-attached entities such as cushions) may be broken by
+     * the given remover. Sends the no-permission message to the player if not.
+     *
+     * @param remover the entity breaking it (player, projectile, ...)
+     * @param entity  the entity being broken
+     * @return {@code true} if the break should be cancelled
+     */
+    boolean shouldCancelEntityBreak(Entity remover, Entity entity) {
         if (remover instanceof Player p) {
-            Location location = BukkitUtil.adapt(event.getEntity().getLocation());
+            Location location = BukkitUtil.adapt(entity.getLocation());
             PlotArea area = location.getPlotArea();
             if (area == null) {
-                return;
+                return false;
             }
             BukkitPlayer pp = BukkitUtil.adapt(p);
             Plot plot = area.getPlot(location);
@@ -1640,7 +1653,7 @@ public class PlayerEventListener implements Listener {
                                     Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_ROAD)
                             )
                     );
-                    event.setCancelled(true);
+                    return true;
                 }
             } else if (!plot.hasOwner()) {
                 if (!pp.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)) {
@@ -1651,11 +1664,11 @@ public class PlayerEventListener implements Listener {
                                     Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)
                             )
                     );
-                    event.setCancelled(true);
+                    return true;
                 }
             } else if (!plot.isAdded(pp.getUUID())) {
                 if (plot.getFlag(HangingBreakFlag.class)) {
-                    return;
+                    return false;
                 }
                 if (!pp.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_OTHER)) {
                     pp.sendMessage(
@@ -1665,20 +1678,20 @@ public class PlayerEventListener implements Listener {
                                     Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_OTHER)
                             )
                     );
-                    event.setCancelled(true);
                     plot.debug(p.getName()
                             + " could not break hanging entity because hanging-break = false");
+                    return true;
                 }
             }
         } else if (remover instanceof Projectile p) {
             if (p.getShooter() instanceof Player shooter) {
-                Location location = BukkitUtil.adapt(event.getEntity().getLocation());
+                Location location = BukkitUtil.adapt(entity.getLocation());
                 PlotArea area = location.getPlotArea();
                 if (area == null) {
-                    return;
+                    return false;
                 }
                 BukkitPlayer player = BukkitUtil.adapt(shooter);
-                Plot plot = area.getPlot(BukkitUtil.adapt(event.getEntity().getLocation()));
+                Plot plot = area.getPlot(BukkitUtil.adapt(entity.getLocation()));
                 if (plot != null) {
                     if (!plot.hasOwner()) {
                         if (!player.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)) {
@@ -1689,7 +1702,7 @@ public class PlayerEventListener implements Listener {
                                             Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)
                                     )
                             );
-                            event.setCancelled(true);
+                            return true;
                         }
                     } else if (!plot.isAdded(player.getUUID())) {
                         if (!plot.getFlag(HangingBreakFlag.class)) {
@@ -1701,17 +1714,18 @@ public class PlayerEventListener implements Listener {
                                                 Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_OTHER)
                                         )
                                 );
-                                event.setCancelled(true);
                                 plot.debug(player.getName()
                                         + " could not break hanging entity because hanging-break = false");
+                                return true;
                             }
                         }
                     }
                 }
             }
         } else {
-            event.setCancelled(true);
+            return true;
         }
+        return false;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
