@@ -1635,7 +1635,7 @@ public class PlayerEventListener implements Listener {
      * @param entity  the entity being broken
      * @return {@code true} if the break should be cancelled
      */
-    public boolean shouldCancelEntityBreak(Entity remover, Entity entity) {
+    boolean shouldCancelEntityBreak(Entity remover, Entity entity) {
         if (remover instanceof Player p) {
             Location location = BukkitUtil.adapt(entity.getLocation());
             PlotArea area = location.getPlotArea();
