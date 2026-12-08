@@ -18,10 +18,12 @@
  */
 package com.plotsquared.core.util.task;
 
+import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.events.PlotMergeEvent;
 import com.plotsquared.core.events.Result;
 import com.plotsquared.core.location.Direction;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.MetaDataAccess;
 import com.plotsquared.core.player.PlayerMetaDataKeys;
 import com.plotsquared.core.player.PlotPlayer;
@@ -66,14 +68,17 @@ public final class AutoClaimFinishTask implements Callable<Boolean> {
         plot.claim(player, true, schematic, false, true);
         eventDispatcher.callPostAuto(player, plot);
         if (area.isAutoMerge()) {
-            PlotMergeEvent event = this.eventDispatcher.callMerge(plot, Direction.ALL, Integer.MAX_VALUE, player);
+            int maxMerge = player.hasPermissionRange(Permission.PERMISSION_MERGE, Settings.Limit.MAX_PLOTS);
+            PlotMergeEvent event = this.eventDispatcher.callMerge(plot, Direction.ALL, maxMerge, player);
             if (event.getEventResult() == Result.DENY) {
                 player.sendMessage(
                         TranslatableCaption.of("events.event_denied"),
                         TagResolver.resolver("value", Tag.inserting(Component.text("Auto Merge")))
                 );
             } else {
-                if (plot.getPlotModificationManager().autoMerge(event.getDir(), event.getMax(), player.getUUID(), player, true)) {
+                // The merge limit counts the whole merged plot, so leave out the plots it already has
+                int remaining = event.getMax() - plot.getConnectedPlots().size();
+                if (plot.getPlotModificationManager().autoMerge(event.getDir(), remaining, player.getUUID(), player, true)) {
                     eventDispatcher.callPostMerge(player, plot);
                 }
             }
