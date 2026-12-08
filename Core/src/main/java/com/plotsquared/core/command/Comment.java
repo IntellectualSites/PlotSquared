@@ -131,7 +131,7 @@ public class Comment extends SubCommand {
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
         if (args.length == 1) {
             return CommentManager.inboxes.keySet().stream()
-                    .filter(inbox -> inbox.startsWith(args[0].toLowerCase(Locale.ENGLISH)))
+                    .filter(inbox -> inbox.startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .sorted()
                     .map(inbox -> new Command(null, true, inbox, "", RequiredType.PLAYER, CommandCategory.CHAT) {
                     })
