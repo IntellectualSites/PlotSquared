@@ -30,6 +30,7 @@ import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.Caption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.events.TeleportCause;
 import com.plotsquared.core.listener.PlayerBlockEventType;
 import com.plotsquared.core.listener.PlotListener;
 import com.plotsquared.core.location.Location;
@@ -542,8 +543,8 @@ public class PlayerEventListener implements Listener {
         PlotArea area = location.getPlotArea();
         if (area != null) {
             Plot plot = area.getPlot(location);
-            if (plot != null) {
-                plotListener.plotEntry(pp, plot);
+            if (plot != null && !plotListener.plotEntry(pp, plot)) {
+                this.kickFromDeniedPlot(pp, plot);
             }
         }
         // Delayed
@@ -573,6 +574,28 @@ public class PlayerEventListener implements Listener {
             );
             pp.sendMessage(boundary);
         }
+    }
+
+    private void kickFromDeniedPlot(final PlotPlayer<Player> player, final Plot plot) {
+        final Plot basePlot = plot.getBasePlot(false);
+        final Location spawn = PlotSquared.platform().worldUtil().getSpawn(plot.getWorldName());
+        if (!this.isPartOf(spawn, basePlot)) {
+            player.teleport(spawn, TeleportCause.DENIED);
+            return;
+        }
+        final Location fallback = PlotSquared.platform().worldUtil().getSpawn(this.plotAreaManager.getAllWorlds()[0]);
+        if (!this.isPartOf(fallback, basePlot)) {
+            player.teleport(fallback, TeleportCause.DENIED);
+            return;
+        }
+        // Same as Deny#handleKick: there is no spawn outside the denied plot to send the player to
+        player.kick("You got kicked from the plot! This server did not set up a loaded spawn, so you got " +
+                "kicked from the server.");
+    }
+
+    private boolean isPartOf(final Location location, final Plot basePlot) {
+        final Plot plot = location.getPlot();
+        return plot != null && plot.getBasePlot(false).equals(basePlot);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
