@@ -38,6 +38,7 @@ import com.plotsquared.core.plot.flag.implementations.CropGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.DisablePhysicsFlag;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
 import com.plotsquared.core.plot.flag.implementations.ExplosionFlag;
+import com.plotsquared.core.plot.flag.implementations.FrogspawnHatchFlag;
 import com.plotsquared.core.plot.flag.implementations.GrassGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.IceFormFlag;
 import com.plotsquared.core.plot.flag.implementations.IceMeltFlag;
@@ -47,6 +48,7 @@ import com.plotsquared.core.plot.flag.implementations.LeafDecayFlag;
 import com.plotsquared.core.plot.flag.implementations.LiquidFlowFlag;
 import com.plotsquared.core.plot.flag.implementations.MycelGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.PlaceFlag;
+import com.plotsquared.core.plot.flag.implementations.SnifferEggHatchFlag;
 import com.plotsquared.core.plot.flag.implementations.SnowFormFlag;
 import com.plotsquared.core.plot.flag.implementations.SnowMeltFlag;
 import com.plotsquared.core.plot.flag.implementations.SoilDryFlag;
@@ -606,6 +608,21 @@ public class BlockEventListener implements Listener {
         if (CORAL_BLOCKS.isTagged(blockType) || CORALS.isTagged(blockType) || WALL_CORALS.isTagged(blockType)) {
             if (!plot.getFlag(CoralDryFlag.class)) {
                 plot.debug("Coral could not dry because coral-dry = false");
+                event.setCancelled(true);
+            }
+            return;
+        }
+        // Hatching removes the egg block, which fires a fade event before the entities are spawned
+        if (blockType == Material.FROGSPAWN) {
+            if (!plot.getFlag(FrogspawnHatchFlag.class)) {
+                plot.debug("Frogspawn could not hatch because frogspawn-hatch = false");
+                event.setCancelled(true);
+            }
+            return;
+        }
+        if (blockType == Material.SNIFFER_EGG) {
+            if (!plot.getFlag(SnifferEggHatchFlag.class)) {
+                plot.debug("Sniffer egg could not hatch because sniffer-egg-hatch = false");
                 event.setCancelled(true);
             }
         }
