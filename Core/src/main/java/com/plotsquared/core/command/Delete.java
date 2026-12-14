@@ -126,6 +126,9 @@ public class Delete extends SubCommand {
                         TagResolver.resolver("plot", Tag.inserting(Component.text(plot.getId().toString())))
                 );
                 eventDispatcher.callPostDelete(plot);
+            }, () -> {
+                plot.removeRunning();
+                player.sendMessage(TranslatableCaption.of("errors.error_console"));
             });
             if (result) {
                 plot.addRunning();
