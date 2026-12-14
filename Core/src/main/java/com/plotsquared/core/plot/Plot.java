@@ -2166,12 +2166,12 @@ public class Plot {
      */
     public void setAlias(String alias) {
         for (Plot current : this.getConnectedPlots()) {
-            String name = this.getSettings().getAlias();
+            String name = current.getSettings().getAlias();
             if (alias == null) {
                 alias = "";
             }
             if (name.equals(alias)) {
-                return;
+                continue;
             }
             current.getSettings().setAlias(alias);
             DBFunc.setAlias(current, alias);
