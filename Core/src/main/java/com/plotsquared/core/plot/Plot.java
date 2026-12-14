@@ -1362,6 +1362,12 @@ public class Plot {
             DBFunc.delete(current);
             current.setOwnerAbs(null);
             current.settings = null;
+            current.timestamp = 0;
+            current.getFlagContainer().clearLocal();
+            current.getFlagContainer().clearUnknownFlags();
+            current.trusted = null;
+            current.members = null;
+            current.denied = null;
             current.clearCache();
             for (final PlotPlayer<?> pp : players) {
                 this.plotListener.plotEntry(pp, current);
