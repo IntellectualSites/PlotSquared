@@ -35,6 +35,7 @@ import com.plotsquared.core.generator.SquarePlotWorld;
 import com.plotsquared.core.inject.factory.ProgressSubscriberFactory;
 import com.plotsquared.core.location.Direction;
 import com.plotsquared.core.location.Location;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.MetaDataAccess;
 import com.plotsquared.core.player.PlayerMetaDataKeys;
 import com.plotsquared.core.player.PlotPlayer;
@@ -542,11 +543,14 @@ public final class PlotModificationManager {
                 PlotArea plotworld = plot.getArea();
                 if (notify && plotworld.isAutoMerge()) {
                     final PlotPlayer<?> player = PlotSquared.platform().playerManager().getPlayerIfExists(uuid);
+                    // The permissions of an offline owner can't be checked, so keep merging without a limit for them
+                    int maxMerge = player == null ? Integer.MAX_VALUE
+                            : player.hasPermissionRange(Permission.PERMISSION_MERGE, Settings.Limit.MAX_PLOTS);
 
                     PlotMergeEvent event = PlotSquared.get().getEventDispatcher().callMerge(
                             this.plot,
                             Direction.ALL,
-                            Integer.MAX_VALUE,
+                            maxMerge,
                             player
                     );
 
@@ -559,7 +563,9 @@ public final class PlotModificationManager {
                         }
                         return;
                     }
-                    if (plot.getPlotModificationManager().autoMerge(event.getDir(), event.getMax(), uuid, player, true)) {
+                    // The merge limit counts the whole merged plot, so leave out the plots it already has
+                    int remaining = event.getMax() - plot.getConnectedPlots().size();
+                    if (plot.getPlotModificationManager().autoMerge(event.getDir(), remaining, uuid, player, true)) {
                         PlotSquared.get().getEventDispatcher().callPostMerge(player, plot);
                     }
                 }

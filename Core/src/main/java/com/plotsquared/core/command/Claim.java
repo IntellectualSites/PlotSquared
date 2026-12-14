@@ -208,8 +208,9 @@ public class Claim extends SubCommand {
                         player.sendMessage(TranslatableCaption.of("working.plot_not_claimed"));
                         plot.setOwnerAbs(null);
                     } else if (area.isAutoMerge()) {
+                        int maxMerge = player.hasPermissionRange(Permission.PERMISSION_MERGE, Settings.Limit.MAX_PLOTS);
                         PlotMergeEvent mergeEvent = Claim.this.eventDispatcher
-                                .callMerge(plot, Direction.ALL, Integer.MAX_VALUE, player);
+                                .callMerge(plot, Direction.ALL, maxMerge, player);
                         if (mergeEvent.getEventResult() == Result.DENY) {
                             player.sendMessage(
                                     TranslatableCaption.of("events.event_denied"),
@@ -218,7 +219,8 @@ public class Claim extends SubCommand {
                         } else {
                             if (plot.getPlotModificationManager().autoMerge(
                                     mergeEvent.getDir(),
-                                    mergeEvent.getMax(),
+                                    // The merge limit counts the whole merged plot, so leave out the plots it already has
+                                    mergeEvent.getMax() - plot.getConnectedPlots().size(),
                                     player.getUUID(),
                                     player,
                                     true
