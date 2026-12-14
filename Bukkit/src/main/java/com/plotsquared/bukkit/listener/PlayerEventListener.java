@@ -142,6 +142,7 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTakeLecternBookEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
+import org.bukkit.event.vehicle.VehicleEnterEvent;
 import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
 import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.event.world.PortalCreateEvent;
@@ -716,6 +717,26 @@ public class PlayerEventListener implements Listener {
                 }
             }
 
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void vehicleEnter(VehicleEnterEvent event) {
+        if (!(event.getEntered() instanceof Player player)) {
+            return;
+        }
+        // Entering a vehicle moves the player onto it without a move event, so check the plot the vehicle is in
+        Plot plot = BukkitUtil.adapt(event.getVehicle().getLocation()).getPlot();
+        if (plot == null) {
+            return;
+        }
+        BukkitPlayer pp = BukkitUtil.adapt(player);
+        if (plot.isDenied(pp.getUUID()) && !pp.hasPermission(Permission.PERMISSION_ADMIN_ENTRY_DENIED)) {
+            pp.sendMessage(
+                    TranslatableCaption.of("deny.no_enter"),
+                    TagResolver.resolver("plot", Tag.inserting(Component.text(plot.toString())))
+            );
+            event.setCancelled(true);
         }
     }
 
