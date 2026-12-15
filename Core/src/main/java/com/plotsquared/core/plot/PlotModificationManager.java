@@ -690,7 +690,10 @@ public final class PlotModificationManager {
             // running. Each plot object is marked and released on its own, as the group may be merged or unlinked meanwhile.
             final Set<Plot> running = new HashSet<>();
             for (final Plot visitedPlot : visited) {
-                running.addAll(visitedPlot.getConnectedPlots());
+                // every plot of a group returns the whole group, so a group is only collected once
+                if (!running.contains(visitedPlot)) {
+                    running.addAll(visitedPlot.getConnectedPlots());
+                }
             }
             enqueueWhileRunning(running, queue);
         }

@@ -1182,7 +1182,11 @@ public abstract class PlotArea implements ComponentLike {
             final Set<Plot> running = new HashSet<>();
             for (int x = pos1.getX(); x <= pos2.getX(); x++) {
                 for (int y = pos1.getY(); y <= pos2.getY(); y++) {
-                    running.addAll(getPlotAbs(PlotId.of(x, y)).getConnectedPlots());
+                    // every plot of a group returns the whole group, so a group is only collected once
+                    final Plot mergedPlot = getPlotAbs(PlotId.of(x, y));
+                    if (!running.contains(mergedPlot)) {
+                        running.addAll(mergedPlot.getConnectedPlots());
+                    }
                 }
             }
             PlotModificationManager.enqueueWhileRunning(running, queue);
