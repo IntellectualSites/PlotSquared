@@ -70,11 +70,12 @@ public class Claim extends SubCommand {
     }
 
     /**
-     * Decides what happens to the schematic name a claim was requested with. A name is only used if the area lets
-     * players choose a schematic, lists that schematic and the player may use it; every other name either stops the
-     * claim or is dropped, so that it never reaches the schematic lookup.
+     * Decides what happens to the schematic name a claim was requested with. A name is only used if the area pastes
+     * a schematic on claim, lets players choose it, lists that schematic and the player may use it; every other name
+     * either stops the claim or is dropped, so that it never reaches the schematic lookup.
      *
      * @param schematic      the requested schematic name, may be {@code null} or empty
+     * @param pasteOnClaim   whether the area pastes a schematic on claim at all
      * @param specifyOnClaim whether the area lets players choose a schematic on claim
      * @param known          whether the area lists a schematic of that name
      * @param holder         the player claiming the plot
@@ -83,6 +84,7 @@ public class Claim extends SubCommand {
      */
     static @NonNull SchematicChoice schematicChoice(
             final @Nullable String schematic,
+            final boolean pasteOnClaim,
             final boolean specifyOnClaim,
             final @NonNull Predicate<String> known,
             final @NonNull PermissionHolder holder,
@@ -91,7 +93,7 @@ public class Claim extends SubCommand {
         if (schematic == null || schematic.isEmpty()) {
             return SchematicChoice.NONE;
         }
-        if (!specifyOnClaim) {
+        if (!pasteOnClaim || !specifyOnClaim) {
             return SchematicChoice.IGNORE;
         }
         if (!known.test(schematic)) {
@@ -114,7 +116,7 @@ public class Claim extends SubCommand {
          */
         USE,
         /**
-         * The area does not let players choose a schematic, the claim continues without the name.
+         * The area pastes no schematic on claim or does not let players choose it, the claim continues without the name.
          */
         IGNORE,
         /**
@@ -179,7 +181,14 @@ public class Claim extends SubCommand {
                 player.sendMessage(TranslatableCaption.of("working.plot_is_claimed"));
                 return false;
             }
-            switch (schematicChoice(schematic, area.isSchematicClaimSpecify(), area::hasSchematic, player, force)) {
+            switch (schematicChoice(
+                    schematic,
+                    area.isSchematicOnClaim(),
+                    area.isSchematicClaimSpecify(),
+                    area::hasSchematic,
+                    player,
+                    force
+            )) {
                 case UNKNOWN -> {
                     player.sendMessage(
                             TranslatableCaption.of("schematics.schematic_invalid_named"),

@@ -38,7 +38,7 @@ class ClaimSchematicChoiceTest {
     void unlistedSchematicRefusesTheClaim() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.UNKNOWN,
-                Claim.schematicChoice("secret", true, ONLY_HOUSE_IS_LISTED, holder("plots.claim.secret"), false),
+                Claim.schematicChoice("secret", true, true, ONLY_HOUSE_IS_LISTED, holder("plots.claim.secret"), false),
                 "a schematic the area does not list must refuse the claim, even with its permission"
         );
     }
@@ -47,7 +47,7 @@ class ClaimSchematicChoiceTest {
     void pathAsSchematicNameRefusesTheClaim() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.UNKNOWN,
-                Claim.schematicChoice("../../outside", true, ONLY_HOUSE_IS_LISTED, holder(), false),
+                Claim.schematicChoice("../../outside", true, true, ONLY_HOUSE_IS_LISTED, holder(), false),
                 "a path that the area does not list as schematic must refuse the claim"
         );
     }
@@ -56,7 +56,7 @@ class ClaimSchematicChoiceTest {
     void listedSchematicWithoutPermissionRefusesTheClaim() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.NO_PERMISSION,
-                Claim.schematicChoice("house", true, ONLY_HOUSE_IS_LISTED, holder(), false),
+                Claim.schematicChoice("house", true, true, ONLY_HOUSE_IS_LISTED, holder(), false),
                 "a listed schematic must refuse the claim for a player without plots.claim.house"
         );
     }
@@ -65,7 +65,7 @@ class ClaimSchematicChoiceTest {
     void permissionForAnotherSchematicRefusesTheClaim() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.NO_PERMISSION,
-                Claim.schematicChoice("house", true, ONLY_HOUSE_IS_LISTED, holder("plots.claim.castle"), false),
+                Claim.schematicChoice("house", true, true, ONLY_HOUSE_IS_LISTED, holder("plots.claim.castle"), false),
                 "the permission for another schematic must not allow claiming with house"
         );
     }
@@ -74,7 +74,7 @@ class ClaimSchematicChoiceTest {
     void listedSchematicWithItsPermissionIsUsed() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.USE,
-                Claim.schematicChoice("house", true, ONLY_HOUSE_IS_LISTED, holder("plots.claim.house"), false),
+                Claim.schematicChoice("house", true, true, ONLY_HOUSE_IS_LISTED, holder("plots.claim.house"), false),
                 "a listed schematic must be used for a player with plots.claim.house"
         );
     }
@@ -83,7 +83,7 @@ class ClaimSchematicChoiceTest {
     void listedSchematicWithAdminSchematicPermissionIsUsed() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.USE,
-                Claim.schematicChoice("house", true, ONLY_HOUSE_IS_LISTED, holder("plots.admin.command.schematic"), false),
+                Claim.schematicChoice("house", true, true, ONLY_HOUSE_IS_LISTED, holder("plots.admin.command.schematic"), false),
                 "a listed schematic must be used for a player with plots.admin.command.schematic"
         );
     }
@@ -92,7 +92,7 @@ class ClaimSchematicChoiceTest {
     void forcedClaimUsesListedSchematicWithoutPermission() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.USE,
-                Claim.schematicChoice("house", true, ONLY_HOUSE_IS_LISTED, holder(), true),
+                Claim.schematicChoice("house", true, true, ONLY_HOUSE_IS_LISTED, holder(), true),
                 "a forced claim must use a listed schematic without asking for the permission"
         );
     }
@@ -101,7 +101,7 @@ class ClaimSchematicChoiceTest {
     void forcedClaimStillRefusesUnlistedSchematic() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.UNKNOWN,
-                Claim.schematicChoice("secret", true, ONLY_HOUSE_IS_LISTED, holder(), true),
+                Claim.schematicChoice("secret", true, true, ONLY_HOUSE_IS_LISTED, holder(), true),
                 "a forced claim must still refuse a schematic the area does not list"
         );
     }
@@ -110,7 +110,7 @@ class ClaimSchematicChoiceTest {
     void nameIsIgnoredWhenAreaDoesNotLetPlayersChoose() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.IGNORE,
-                Claim.schematicChoice("house", false, ONLY_HOUSE_IS_LISTED, holder("plots.claim.house"), false),
+                Claim.schematicChoice("house", true, false, ONLY_HOUSE_IS_LISTED, holder("plots.claim.house"), false),
                 "a name must be dropped when the area does not let players choose a schematic"
         );
     }
@@ -119,8 +119,35 @@ class ClaimSchematicChoiceTest {
     void pathIsIgnoredWhenAreaDoesNotLetPlayersChoose() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.IGNORE,
-                Claim.schematicChoice("../../outside", false, name -> true, holder("plots.admin.command.schematic"), true),
+                Claim.schematicChoice("../../outside", true, false, name -> true, holder("plots.admin.command.schematic"), true),
                 "a path must be dropped when the area does not let players choose a schematic, whatever the player may do"
+        );
+    }
+
+    @Test
+    void unlistedNameIsIgnoredWhenAreaPastesNoSchematicOnClaim() {
+        Assertions.assertEquals(
+                Claim.SchematicChoice.IGNORE,
+                Claim.schematicChoice("secret", false, true, ONLY_HOUSE_IS_LISTED, holder(), false),
+                "an unlisted name must not refuse the claim when the area pastes no schematic on claim"
+        );
+    }
+
+    @Test
+    void listedNameWithoutPermissionIsIgnoredWhenAreaPastesNoSchematicOnClaim() {
+        Assertions.assertEquals(
+                Claim.SchematicChoice.IGNORE,
+                Claim.schematicChoice("house", false, true, ONLY_HOUSE_IS_LISTED, holder(), false),
+                "a missing schematic permission must not refuse the claim when the area pastes no schematic on claim"
+        );
+    }
+
+    @Test
+    void pathIsIgnoredWhenAreaPastesNoSchematicOnClaim() {
+        Assertions.assertEquals(
+                Claim.SchematicChoice.IGNORE,
+                Claim.schematicChoice("../../outside", false, true, name -> true, holder("plots.admin.command.schematic"), true),
+                "a path must be dropped when the area pastes no schematic on claim, whatever the player may do"
         );
     }
 
@@ -128,7 +155,7 @@ class ClaimSchematicChoiceTest {
     void missingNameLeavesTheClaimUnchanged() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.NONE,
-                Claim.schematicChoice(null, true, ONLY_HOUSE_IS_LISTED, holder(), false),
+                Claim.schematicChoice(null, true, true, ONLY_HOUSE_IS_LISTED, holder(), false),
                 "a claim without a schematic name must continue unchanged"
         );
     }
@@ -137,7 +164,7 @@ class ClaimSchematicChoiceTest {
     void emptyNameLeavesTheClaimUnchanged() {
         Assertions.assertEquals(
                 Claim.SchematicChoice.NONE,
-                Claim.schematicChoice("", true, ONLY_HOUSE_IS_LISTED, holder(), false),
+                Claim.schematicChoice("", true, true, ONLY_HOUSE_IS_LISTED, holder(), false),
                 "a claim with an empty schematic name must continue unchanged"
         );
     }
