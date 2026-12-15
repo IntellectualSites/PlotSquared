@@ -75,6 +75,7 @@ subprojects {
         // Tests
         testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
+        testImplementation("org.mockito:mockito-core:5.24.0")
     }
 
     plugins.withId("java") {

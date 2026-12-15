@@ -20,15 +20,18 @@ package com.plotsquared.core.plot;
 
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.permissions.PermissionHolder;
+import com.plotsquared.core.queue.QueueCoordinator;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Covers the time between a merge marking the roads as part of the plots and the queue replacing them: the plots count
@@ -153,6 +156,83 @@ public class PlotModificationManagerTest {
     }
 
     @Test
+    public void plotsOfAnEnqueuedQueueStayRunningUntilItsCompletionTaskRuns() {
+        Plot first = plot();
+        Plot second = plot();
+        QueueCoordinator queue = queue();
+        Mockito.when(queue.enqueue()).thenReturn(true);
+        boolean enqueued = PlotModificationManager.enqueueWhileRunning(List.of(first, second), queue);
+        Assertions.assertTrue(enqueued, "a queue that started must be reported as enqueued");
+        Assertions.assertEquals(
+                List.of(1, 1),
+                List.of(first.getRunning(), second.getRunning()),
+                "every plot must count as running while the queue has not finished"
+        );
+        queue.getCompleteTask().run();
+        Assertions.assertEquals(
+                List.of(0, 0),
+                List.of(first.getRunning(), second.getRunning()),
+                "every plot must be released once the queue has run its completion task"
+        );
+    }
+
+    @Test
+    public void completionTaskSetOnTheQueueBeforeStillRunsWhenTheQueueFinishes() {
+        List<String> calls = new ArrayList<>();
+        QueueCoordinator queue = queue();
+        Mockito.when(queue.enqueue()).thenReturn(true);
+        queue.setCompleteTask(() -> calls.add("whenDone"));
+        PlotModificationManager.enqueueWhileRunning(List.of(plot()), queue);
+        queue.getCompleteTask().run();
+        Assertions.assertEquals(List.of("whenDone"), calls, "the completion task of the caller must not be replaced");
+    }
+
+    @Test
+    public void operationRunningOnAPlotBeforeIsStillCountedAfterTheQueueFinishes() {
+        Plot plot = plot();
+        plot.setMeta("running", 1);
+        QueueCoordinator queue = queue();
+        Mockito.when(queue.enqueue()).thenReturn(true);
+        PlotModificationManager.enqueueWhileRunning(List.of(plot), queue);
+        Assertions.assertEquals(2, plot.getRunning(), "the queue must count in addition to the operation running before");
+        queue.getCompleteTask().run();
+        Assertions.assertEquals(1, plot.getRunning(), "finishing the queue must only release its own mark");
+    }
+
+    @Test
+    public void plotsOfAQueueThatRefusesToStartAreReleased() {
+        Plot first = plot();
+        Plot second = plot();
+        QueueCoordinator queue = queue();
+        Mockito.when(queue.enqueue()).thenReturn(false);
+        boolean enqueued = PlotModificationManager.enqueueWhileRunning(List.of(first, second), queue);
+        Assertions.assertFalse(enqueued, "a queue that did not start must be reported as not enqueued");
+        Assertions.assertEquals(
+                List.of(0, 0),
+                List.of(first.getRunning(), second.getRunning()),
+                "plots must not stay running when the queue did not start"
+        );
+    }
+
+    @Test
+    public void plotsOfAQueueThatFailsToStartAreReleased() {
+        Plot first = plot();
+        Plot second = plot();
+        QueueCoordinator queue = queue();
+        Mockito.when(queue.enqueue()).thenThrow(new IllegalStateException("queue failed to start"));
+        Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> PlotModificationManager.enqueueWhileRunning(List.of(first, second), queue),
+                "the failure must stay visible"
+        );
+        Assertions.assertEquals(
+                List.of(0, 0),
+                List.of(first.getRunning(), second.getRunning()),
+                "plots must not stay running when starting the queue throws"
+        );
+    }
+
+    @Test
     public void editOnRunningPlotIsBlocked() {
         Assertions.assertTrue(
                 PlotModificationManager.isEditBlocked(1, new FakePermissionHolder(), Permission.PERMISSION_ADMIN_DESTROY_OTHER),
@@ -222,6 +302,32 @@ public class PlotModificationManagerTest {
                 PlotModificationManager.isEditBlocked(0),
                 "explosions and pistons must work as before on a plot without a running operation"
         );
+    }
+
+    /**
+     * A plot that only keeps its metadata, which is where the number of running operations is stored.
+     */
+    private static Plot plot() {
+        Plot plot = Mockito.mock(Plot.class);
+        Mockito.doCallRealMethod().when(plot).setMeta(Mockito.anyString(), Mockito.any());
+        Mockito.doCallRealMethod().when(plot).deleteMeta(Mockito.anyString());
+        Mockito.when(plot.getMeta(Mockito.anyString())).thenCallRealMethod();
+        Mockito.when(plot.getRunning()).thenCallRealMethod();
+        return plot;
+    }
+
+    /**
+     * A queue that only keeps its completion task. The test decides whether it starts and when it finishes.
+     */
+    private static QueueCoordinator queue() {
+        QueueCoordinator queue = Mockito.mock(QueueCoordinator.class);
+        AtomicReference<Runnable> completeTask = new AtomicReference<>();
+        Mockito.doAnswer(invocation -> {
+            completeTask.set(invocation.getArgument(0));
+            return null;
+        }).when(queue).setCompleteTask(Mockito.any());
+        Mockito.when(queue.getCompleteTask()).thenAnswer(invocation -> completeTask.get());
+        return queue;
     }
 
     /**
