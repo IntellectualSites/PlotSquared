@@ -90,6 +90,10 @@ public class Merge extends SubCommand {
             player.sendMessage(TranslatableCaption.of("info.plot_unowned"));
             return false;
         }
+        if (plot.getRunning() > 0) {
+            player.sendMessage(TranslatableCaption.of("errors.wait_for_timer"));
+            return false;
+        }
         if (plot.getVolume() > Integer.MAX_VALUE) {
             player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return false;

@@ -18,6 +18,10 @@
  */
 package com.plotsquared.core.plot;
 
+import com.google.inject.Injector;
+import com.plotsquared.core.PlotPlatform;
+import com.plotsquared.core.PlotSquared;
+import com.plotsquared.core.location.Direction;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.permissions.PermissionHolder;
 import com.plotsquared.core.queue.QueueCoordinator;
@@ -25,11 +29,13 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -233,6 +239,34 @@ public class PlotModificationManagerTest {
     }
 
     @Test
+    public void idlePlotIsMergedWithItsIdleNeighbour() {
+        MergeFixture fixture = new MergeFixture();
+        Assertions.assertTrue(fixture.mergeNorth(), "two idle plots of the same owner must merge as before");
+    }
+
+    @Test
+    public void mergeIsRefusedWhileAnOperationIsRunningOnThePlot() {
+        MergeFixture fixture = new MergeFixture();
+        fixture.plot.setMeta("running", 1);
+        Assertions.assertFalse(
+                fixture.mergeNorth(),
+                "a plot whose roads are still being replaced must not be merged again, as the new base plot would be idle"
+        );
+        Mockito.verify(fixture.plot, Mockito.never()).mergePlot(Mockito.any(), Mockito.anyBoolean(), Mockito.any());
+    }
+
+    @Test
+    public void mergeIsRefusedWhileAnOperationIsRunningOnTheNeighbour() {
+        MergeFixture fixture = new MergeFixture();
+        fixture.north.setMeta("running", 1);
+        Assertions.assertFalse(
+                fixture.mergeNorth(),
+                "an idle plot must not be merged with a neighbour whose roads are still being replaced"
+        );
+        Mockito.verify(fixture.plot, Mockito.never()).mergePlot(Mockito.any(), Mockito.anyBoolean(), Mockito.any());
+    }
+
+    @Test
     public void editOnRunningPlotIsBlocked() {
         Assertions.assertTrue(
                 PlotModificationManager.isEditBlocked(1, new FakePermissionHolder(), Permission.PERMISSION_ADMIN_DESTROY_OTHER),
@@ -328,6 +362,44 @@ public class PlotModificationManagerTest {
         }).when(queue).setCompleteTask(Mockito.any());
         Mockito.when(queue.getCompleteTask()).thenAnswer(invocation -> completeTask.get());
         return queue;
+    }
+
+    /**
+     * A plot and its unmerged northern neighbour, both of the same owner.
+     */
+    private static final class MergeFixture {
+
+        private final UUID owner = new UUID(0L, 1L);
+        private final Plot plot = plot();
+        private final Plot north = plot();
+
+        private MergeFixture() {
+            PlotArea area = Mockito.mock(PlotArea.class);
+            QueueCoordinator queue = queue();
+            Mockito.when(area.getQueue()).thenReturn(queue);
+            for (Plot current : List.of(this.plot, this.north)) {
+                Mockito.when(current.hasOwner()).thenReturn(true);
+                Mockito.when(current.isOwner(this.owner)).thenReturn(true);
+                Mockito.when(current.getArea()).thenReturn(area);
+                Mockito.when(current.getManager()).thenReturn(Mockito.mock(PlotManager.class));
+                Mockito.when(current.getBasePlot(false)).thenReturn(current);
+                Mockito.when(current.getConnectedPlots()).thenReturn(Set.of(current));
+            }
+            Mockito.when(this.plot.getRelative(Direction.NORTH)).thenReturn(this.north);
+        }
+
+        private boolean mergeNorth() {
+            PlotPlatform<?> platform = Mockito.mock(PlotPlatform.class);
+            Mockito.when(platform.injector()).thenReturn(Mockito.mock(Injector.class));
+            final PlotModificationManager manager;
+            // the manager looks its collaborators up on the platform when it is created
+            try (MockedStatic<PlotSquared> plotSquared = Mockito.mockStatic(PlotSquared.class)) {
+                plotSquared.when(PlotSquared::platform).thenReturn(platform);
+                manager = new PlotModificationManager(this.plot);
+            }
+            return manager.autoMerge(Direction.NORTH, 8, this.owner, null, true);
+        }
+
     }
 
     /**

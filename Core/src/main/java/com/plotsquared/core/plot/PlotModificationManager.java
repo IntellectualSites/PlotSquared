@@ -600,6 +600,11 @@ public final class PlotModificationManager {
             return false;
         }
         Set<Plot> connected = this.plot.getConnectedPlots();
+        // Edits are checked against the base plot. Merging while an operation, such as an earlier merge, still changes the
+        // plots could make a plot the base plot that is released before that operation has finished.
+        if (isOperationRunning(connected)) {
+            return false;
+        }
         HashSet<PlotId> merged = connected.stream().map(Plot::getId).collect(Collectors.toCollection(HashSet::new));
         ArrayDeque<Plot> frontier = new ArrayDeque<>(connected);
         Plot current;
@@ -614,7 +619,8 @@ public final class PlotModificationManager {
             Set<Plot> plots;
             if ((dir == Direction.ALL || dir == Direction.NORTH) && !current.isMerged(Direction.NORTH)) {
                 Plot other = current.getRelative(Direction.NORTH);
-                if (other != null && other.isOwner(uuid) && (other.getBasePlot(false).equals(current.getBasePlot(false))
+                if (other != null && other.isOwner(uuid) && other.getRunning() == 0
+                        && (other.getBasePlot(false).equals(current.getBasePlot(false))
                         || (plots = other.getConnectedPlots()).size() <= max && frontier.addAll(plots) && (max -= plots.size()) != -1)) {
                     current.mergePlot(other, removeRoads, queue);
                     merged.add(current.getId());
@@ -631,7 +637,8 @@ public final class PlotModificationManager {
             }
             if (max >= 0 && (dir == Direction.ALL || dir == Direction.EAST) && !current.isMerged(Direction.EAST)) {
                 Plot other = current.getRelative(Direction.EAST);
-                if (other != null && other.isOwner(uuid) && (other.getBasePlot(false).equals(current.getBasePlot(false))
+                if (other != null && other.isOwner(uuid) && other.getRunning() == 0
+                        && (other.getBasePlot(false).equals(current.getBasePlot(false))
                         || (plots = other.getConnectedPlots()).size() <= max && frontier.addAll(plots) && (max -= plots.size()) != -1)) {
                     current.mergePlot(other, removeRoads, queue);
                     merged.add(current.getId());
@@ -648,7 +655,8 @@ public final class PlotModificationManager {
             }
             if (max >= 0 && (dir == Direction.ALL || dir == Direction.SOUTH) && !current.isMerged(Direction.SOUTH)) {
                 Plot other = current.getRelative(Direction.SOUTH);
-                if (other != null && other.isOwner(uuid) && (other.getBasePlot(false).equals(current.getBasePlot(false))
+                if (other != null && other.isOwner(uuid) && other.getRunning() == 0
+                        && (other.getBasePlot(false).equals(current.getBasePlot(false))
                         || (plots = other.getConnectedPlots()).size() <= max && frontier.addAll(plots) && (max -= plots.size()) != -1)) {
                     current.mergePlot(other, removeRoads, queue);
                     merged.add(current.getId());
@@ -665,7 +673,8 @@ public final class PlotModificationManager {
             }
             if (max >= 0 && (dir == Direction.ALL || dir == Direction.WEST) && !current.isMerged(Direction.WEST)) {
                 Plot other = current.getRelative(Direction.WEST);
-                if (other != null && other.isOwner(uuid) && (other.getBasePlot(false).equals(current.getBasePlot(false))
+                if (other != null && other.isOwner(uuid) && other.getRunning() == 0
+                        && (other.getBasePlot(false).equals(current.getBasePlot(false))
                         || (plots = other.getConnectedPlots()).size() <= max && frontier.addAll(plots) && (max -= plots.size()) != -1)) {
                     current.mergePlot(other, removeRoads, queue);
                     merged.add(current.getId());
@@ -728,6 +737,21 @@ public final class PlotModificationManager {
      */
     public static boolean isEditBlocked(final int running) {
         return running > 0;
+    }
+
+    /**
+     * Whether a plot operation is running on any of the plots.
+     *
+     * @param plots the plots to check
+     * @return {@code true} if at least one plot has a running operation
+     */
+    static boolean isOperationRunning(final @NonNull Collection<Plot> plots) {
+        for (final Plot plot : plots) {
+            if (plot.getRunning() > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
