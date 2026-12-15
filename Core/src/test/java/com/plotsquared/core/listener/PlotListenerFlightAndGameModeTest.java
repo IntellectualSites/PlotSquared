@@ -200,11 +200,20 @@ class PlotListenerFlightAndGameModeTest {
     }
 
     @Test
-    @DisplayName("Entering a plot with fly enabled remembers the flight state the player had before")
-    void enteringPlotWithFlyEnabledRemembersPreviousFlight() {
+    @DisplayName("Entering a plot with fly enabled remembers that the plot changed the flight state")
+    void enteringPlotWithFlyEnabledRemembersTheChange() {
         final FakePlotPlayer player = new FakePlotPlayer(GameModes.SURVIVAL);
         enter(player, FlyFlag.FlyStatus.ENABLED, NO_GAME_MODE, NO_GAME_MODE, true);
-        Assertions.assertEquals(Optional.of(false), rememberedFlight(player), "the flight state before the fly flag was applied must be remembered");
+        Assertions.assertTrue(flightChangeRemembered(player), "a flight change made by a plot flag must be remembered");
+    }
+
+    @Test
+    @DisplayName("Entering a plot with a fly flag remembers flight the player had against their game mode")
+    void enteringPlotWithFlyFlagRemembersFlightAgainstGameMode() {
+        final FakePlotPlayer player = new FakePlotPlayer(GameModes.SURVIVAL);
+        player.setFlight(true);
+        enter(player, FlyFlag.FlyStatus.DISABLED, NO_GAME_MODE, NO_GAME_MODE, true);
+        Assertions.assertEquals(Optional.of(true), rememberedFlight(player), "flight granted outside of plots must be remembered as it was");
     }
 
     @Test
@@ -244,15 +253,15 @@ class PlotListenerFlightAndGameModeTest {
     }
 
     @Test
-    @DisplayName("Entering the plot a second time does not overwrite the remembered flight state")
-    void rememberedFlightIsNotOverwrittenOnSecondEntry() {
+    @DisplayName("Entering the plot a second time does not remember the flight the flag granted")
+    void flightGrantedByFlagIsNotRememberedOnSecondEntry() {
         final FakePlotPlayer player = new FakePlotPlayer(GameModes.SURVIVAL);
         enter(player, FlyFlag.FlyStatus.ENABLED, NO_GAME_MODE, NO_GAME_MODE, true);
         enter(player, FlyFlag.FlyStatus.ENABLED, NO_GAME_MODE, NO_GAME_MODE, true);
         Assertions.assertEquals(
-                Optional.of(false),
+                Optional.empty(),
                 rememberedFlight(player),
-                "the flight state from before the first entry must stay remembered, not the one the flag granted"
+                "flight granted by the fly flag must not be remembered as flight the player had before"
         );
     }
 
@@ -262,7 +271,11 @@ class PlotListenerFlightAndGameModeTest {
         final FakePlotPlayer player = new FakePlotPlayer(GameModes.SURVIVAL);
         enter(player, FlyFlag.FlyStatus.ENABLED, NO_GAME_MODE, NO_GAME_MODE, true);
         enter(player, FlyFlag.FlyStatus.DISABLED, NO_GAME_MODE, NO_GAME_MODE, true);
-        Assertions.assertEquals(Optional.of(false), rememberedFlight(player), "the first remembered flight state must be kept");
+        Assertions.assertEquals(
+                Optional.empty(),
+                rememberedFlight(player),
+                "flight granted by an earlier fly flag must not be remembered as flight the player had before"
+        );
     }
 
     @Test
@@ -271,7 +284,7 @@ class PlotListenerFlightAndGameModeTest {
         final FakePlotPlayer player = new FakePlotPlayer(GameModes.SURVIVAL);
         enter(player, FlyFlag.FlyStatus.ENABLED, NO_GAME_MODE, NO_GAME_MODE, true);
         leaveOwnedPlot(player, NO_FLY, NO_GAME_MODE, NO_GAME_MODE);
-        Assertions.assertEquals(Optional.empty(), rememberedFlight(player), "nothing must stay remembered once flight was restored");
+        Assertions.assertFalse(flightChangeRemembered(player), "nothing must stay remembered once flight was restored");
     }
 
     @Test
@@ -294,6 +307,82 @@ class PlotListenerFlightAndGameModeTest {
                 List.of(player.getGameMode(), player.getFlight()),
                 "game mode and flight set by plot flags must both be undone after the flags were removed"
         );
+    }
+
+    @Test
+    @DisplayName("A creative player a plot switched to survival cannot fly after leaving it")
+    void creativePlayerSwitchedToSurvivalCannotFlyAfterLeaving() {
+        final FakePlotPlayer player = new FakePlotPlayer(GameModes.CREATIVE);
+        enter(player, FlyFlag.FlyStatus.DISABLED, GameModes.SURVIVAL, NO_GAME_MODE, true);
+        leaveOwnedPlot(player, FlyFlag.FlyStatus.DISABLED, GameModes.SURVIVAL, NO_GAME_MODE);
+        Assertions.assertEquals(
+                List.of(GameModes.SURVIVAL, false),
+                List.of(player.getGameMode(), player.getFlight()),
+                "flight that came from creative mode must not be given back to a player who leaves in survival mode"
+        );
+    }
+
+    @Test
+    @DisplayName("A creative player a plot switched to survival cannot fly after leaving it once the flags were removed")
+    void creativePlayerSwitchedToSurvivalCannotFlyAfterLeavingOnceFlagsWereRemoved() {
+        final FakePlotPlayer player = new FakePlotPlayer(GameModes.CREATIVE);
+        enter(player, FlyFlag.FlyStatus.DISABLED, GameModes.SURVIVAL, NO_GAME_MODE, true);
+        leaveOwnedPlot(player, NO_FLY, NO_GAME_MODE, NO_GAME_MODE);
+        Assertions.assertFalse(player.getFlight(), "flight that came from creative mode must not be given back in survival mode");
+    }
+
+    @Test
+    @DisplayName("A creative player a plot switched to survival cannot fly after leaving it once it lost its owner")
+    void creativePlayerSwitchedToSurvivalCannotFlyAfterLeavingUnownedPlot() {
+        final FakePlotPlayer player = new FakePlotPlayer(GameModes.CREATIVE);
+        enter(player, FlyFlag.FlyStatus.DISABLED, GameModes.SURVIVAL, NO_GAME_MODE, true);
+        leaveUnownedPlot(player);
+        Assertions.assertFalse(player.getFlight(), "flight that came from creative mode must not be given back in survival mode");
+    }
+
+    @Test
+    @DisplayName("A survival player who leaves into a creative area can fly there")
+    void survivalPlayerLeavingIntoCreativeAreaCanFly() {
+        final FakePlotPlayer player = new FakePlotPlayer(GameModes.SURVIVAL);
+        PlotListener.applyFlightAndGameMode(
+                player, FlyFlag.FlyStatus.ENABLED, GameModes.CREATIVE, NO_GAME_MODE, true, GameModes.CREATIVE, "1;1", "world;1;1"
+        );
+        PlotListener.resetGameModeOnExit(player, GameModes.CREATIVE, NO_GAME_MODE, GameModes.CREATIVE, "world;1;1");
+        PlotListener.restoreFlightOnExit(player, FlyFlag.FlyStatus.ENABLED, NO_FLY);
+        Assertions.assertEquals(
+                List.of(GameModes.CREATIVE, true),
+                List.of(player.getGameMode(), player.getFlight()),
+                "the lack of flight in survival mode must not be carried over into the creative mode of the area"
+        );
+    }
+
+    @Test
+    @DisplayName("Flight a player had against their game mode is given back after the fly flag was removed")
+    void flightAgainstGameModeIsGivenBackAfterFlyFlagWasRemoved() {
+        final FakePlotPlayer player = new FakePlotPlayer(GameModes.SURVIVAL);
+        player.setFlight(true);
+        enter(player, FlyFlag.FlyStatus.DISABLED, NO_GAME_MODE, NO_GAME_MODE, true);
+        leaveOwnedPlot(player, NO_FLY, NO_GAME_MODE, NO_GAME_MODE);
+        Assertions.assertTrue(player.getFlight(), "flight granted outside of plots must be given back when the player leaves");
+    }
+
+    @Test
+    @DisplayName("Leaving a plot with fly enabled onto a road with fly enabled keeps the player flying")
+    void leavingOntoRoadWithFlyEnabledKeepsFlight() {
+        final FakePlotPlayer player = new FakePlotPlayer(GameModes.SURVIVAL);
+        enter(player, FlyFlag.FlyStatus.ENABLED, NO_GAME_MODE, NO_GAME_MODE, true);
+        PlotListener.restoreFlightOnExit(player, FlyFlag.FlyStatus.ENABLED, FlyFlag.FlyStatus.ENABLED);
+        Assertions.assertTrue(player.getFlight(), "a fly flag where the player goes next must keep the player flying");
+    }
+
+    @Test
+    @DisplayName("Flight kept on a road with fly enabled is taken back in the next plot without fly flag")
+    void flightKeptOnRoadWithFlyEnabledIsTakenBackInNextPlot() {
+        final FakePlotPlayer player = new FakePlotPlayer(GameModes.SURVIVAL);
+        enter(player, FlyFlag.FlyStatus.ENABLED, NO_GAME_MODE, NO_GAME_MODE, true);
+        PlotListener.restoreFlightOnExit(player, FlyFlag.FlyStatus.ENABLED, FlyFlag.FlyStatus.ENABLED);
+        enter(player, NO_FLY, NO_GAME_MODE, NO_GAME_MODE, true);
+        Assertions.assertFalse(player.getFlight(), "flight granted by fly flags must end in a plot that has no fly flag");
     }
 
     /**
@@ -332,6 +421,12 @@ class PlotListenerFlightAndGameModeTest {
 
     private static boolean gameModeRemembered(final FakePlotPlayer player) {
         try (final MetaDataAccess<Boolean> access = player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_PLOT_GAMEMODE)) {
+            return access.isPresent();
+        }
+    }
+
+    private static boolean flightChangeRemembered(final FakePlotPlayer player) {
+        try (final MetaDataAccess<Boolean> access = player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_PLOT_FLIGHT)) {
             return access.isPresent();
         }
     }

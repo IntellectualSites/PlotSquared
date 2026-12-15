@@ -465,11 +465,16 @@ public class PlotListener {
             if (flyStatus != FlyFlag.FlyStatus.DEFAULT) {
                 boolean flight = player.getFlight();
                 GameMode gamemode = player.getGameMode();
-                if (flight != (gamemode == GameModes.CREATIVE || gamemode == GameModes.SPECTATOR)
-                        || flight != (flyStatus == FlyFlag.FlyStatus.ENABLED)) {
-                    try (final MetaDataAccess<Boolean> metaDataAccess = player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_FLIGHT)) {
-                        if (!metaDataAccess.isPresent()) {
+                try (final MetaDataAccess<Boolean> metaDataAccess = player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_FLIGHT);
+                     final MetaDataAccess<Boolean> plotFlightAccess =
+                             player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_PLOT_FLIGHT)) {
+                    if (!metaDataAccess.isPresent() && !plotFlightAccess.isPresent()) {
+                        if (flight != (gamemode == GameModes.CREATIVE || gamemode == GameModes.SPECTATOR)) {
+                            // Flight that differs from the game mode is given back as it was.
                             metaDataAccess.set(flight);
+                        } else if (flight != (flyStatus == FlyFlag.FlyStatus.ENABLED)) {
+                            // Flight that follows the game mode is derived again from the game mode the player has then.
+                            plotFlightAccess.set(true);
                         }
                     }
                 }
@@ -555,7 +560,8 @@ public class PlotListener {
 
     /**
      * Restores the flight state of a player who leaves an owned plot: the state remembered on entry if there is one,
-     * otherwise the state matching the player's game mode if the plot carries a fly flag.
+     * otherwise the state matching the player's game mode if the plot carries a fly flag or changed the player's
+     * flight earlier. Flight is left alone if the fly flag where the player goes next enables it.
      *
      * @param player         the player leaving the plot
      * @param flyStatus      value of the fly flag of the plot the player leaves
@@ -566,21 +572,30 @@ public class PlotListener {
             final FlyFlag.FlyStatus flyStatus,
             final FlyFlag.FlyStatus nextFlyStatus
     ) {
-        try (final MetaDataAccess<Boolean> metaDataAccess = player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_FLIGHT)) {
+        try (final MetaDataAccess<Boolean> metaDataAccess = player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_FLIGHT);
+             final MetaDataAccess<Boolean> plotFlightAccess =
+                     player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_PLOT_FLIGHT)) {
             final Optional<Boolean> value = metaDataAccess.get();
             if (value.isPresent()) {
                 player.setFlight(value.get());
                 metaDataAccess.remove();
-            } else if (flyStatus != FlyFlag.FlyStatus.DEFAULT) {
+            } else if (flyStatus != FlyFlag.FlyStatus.DEFAULT || plotFlightAccess.isPresent()) {
                 if (nextFlyStatus != FlyFlag.FlyStatus.ENABLED) {
-                    GameMode gameMode = player.getGameMode();
-                    if (gameMode == GameModes.SURVIVAL || gameMode == GameModes.ADVENTURE) {
-                        player.setFlight(false);
-                    } else if (!player.getFlight()) {
-                        player.setFlight(true);
+                    if (plotFlightAccess.isPresent()) {
+                        plotFlightAccess.remove();
                     }
+                    resetFlight(player);
                 }
             }
+        }
+    }
+
+    private static void resetFlight(final PlotPlayer<?> player) {
+        GameMode gameMode = player.getGameMode();
+        if (gameMode == GameModes.SURVIVAL || gameMode == GameModes.ADVENTURE) {
+            player.setFlight(false);
+        } else if (!player.getFlight()) {
+            player.setFlight(true);
         }
     }
 
@@ -630,6 +645,13 @@ public class PlotListener {
             if (flight.isPresent()) {
                 flightAccess.remove();
                 player.setFlight(flight.get());
+            }
+        }
+        try (final MetaDataAccess<Boolean> plotFlightAccess =
+                     player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_PLOT_FLIGHT)) {
+            if (plotFlightAccess.isPresent()) {
+                plotFlightAccess.remove();
+                resetFlight(player);
             }
         }
     }
