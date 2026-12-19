@@ -204,6 +204,20 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
             this.platformGenerator.generateNoise(worldInfo, random, chunkX, chunkZ, chunkData);
             return;
         }
+    }
+
+    @Override
+    public void generateSurface(
+            @NotNull final WorldInfo worldInfo,
+            @NotNull final Random random,
+            final int chunkX,
+            final int chunkZ,
+            @NotNull final ChunkData chunkData
+    ) {
+        if (platformGenerator != this) {
+            platformGenerator.generateSurface(worldInfo, random, chunkX, chunkZ, chunkData);
+            return;
+        }
         int minY = chunkData.getMinHeight();
         int maxY = chunkData.getMaxHeight();
         GenChunk result = new GenChunk(minY, maxY);
@@ -218,19 +232,6 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
             generate(BlockVector2.at(chunkX, chunkZ), worldInfo.getName(), result, false);
         } catch (Throwable e) {
             LOGGER.error("Error attempting to generate chunk.", e);
-        }
-    }
-
-    @Override
-    public void generateSurface(
-            @NotNull final WorldInfo worldInfo,
-            @NotNull final Random random,
-            final int chunkX,
-            final int chunkZ,
-            @NotNull final ChunkData chunkData
-    ) {
-        if (platformGenerator != this) {
-            platformGenerator.generateSurface(worldInfo, random, chunkX, chunkZ, chunkData);
         }
     }
 
