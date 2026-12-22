@@ -556,8 +556,8 @@ public class BukkitUtil extends WorldUtil {
     @Override
     @NonNegative
     public int getTileEntityCount(final @NonNull String world, final @NonNull BlockVector2 chunk) {
-        return Objects.requireNonNull(getWorld(world)).
-                getChunkAt(chunk.getBlockX(), chunk.getBlockZ()).getTileEntities().length;
+        final Chunk bukkitChunk = Objects.requireNonNull(getWorld(world)).getChunkAt(chunk.getBlockX(), chunk.getBlockZ());
+        return (PaperSupport.isPaper() ? bukkitChunk.getTileEntities(false) : bukkitChunk.getTileEntities()).length;
     }
 
     @Override
