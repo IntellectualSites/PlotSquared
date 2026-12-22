@@ -195,6 +195,39 @@ public class ComponentPresetManager {
                     return false;
                 }
 
+                final String componentName = componentPreset.component().name().toLowerCase();
+                if (!player.hasPermission(Permission.PERMISSION_SET_COMPONENT.format(componentName))) {
+                    getPlayer().sendMessage(
+                            TranslatableCaption.of("permission.no_permission"),
+                            TagResolver.resolver(
+                                    "node",
+                                    Tag.inserting(Component.text(
+                                            Permission.PERMISSION_SET_COMPONENT.format(componentName)
+                                    ))
+                            )
+                    );
+                    return false;
+                }
+                if (!player.hasPermission(Permission.PERMISSION_ADMIN_SET_UNRESTRICTED)) {
+                    for (final String blockEntry : PatternUtil.splitPattern(componentPreset.pattern())) {
+                        for (final String normalized : PatternUtil.extractPermissionKeys(blockEntry)) {
+                            if (!normalized.isEmpty() && !player.hasKeyedPermission(
+                                    Permission.PERMISSION_SET_COMPONENT.format(componentName), normalized)) {
+                                getPlayer().sendMessage(
+                                        TranslatableCaption.of("permission.no_permission"),
+                                        TagResolver.resolver(
+                                                "node",
+                                                Tag.inserting(Component.text(
+                                                        Permission.PERMISSION_SET_COMPONENT_VALUE.format(componentName, normalized)
+                                                ))
+                                        )
+                                );
+                                return false;
+                            }
+                        }
+                    }
+                }
+
                 if (plot.getRunning() > 0) {
                     getPlayer().sendMessage(TranslatableCaption.of("errors.wait_for_timer"));
                     return false;

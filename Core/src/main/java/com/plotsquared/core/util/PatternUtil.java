@@ -31,6 +31,7 @@ import com.sk89q.worldedit.function.pattern.BlockPattern;
 import com.sk89q.worldedit.function.pattern.Pattern;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.world.block.BaseBlock;
+import com.sk89q.worldedit.world.block.BlockCategory;
 import com.sk89q.worldedit.world.block.BlockState;
 import com.sk89q.worldedit.world.block.BlockType;
 import net.kyori.adventure.text.Component;
@@ -40,6 +41,8 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 public class PatternUtil {
 
@@ -88,6 +91,87 @@ public class PatternUtil {
                     TagResolver.resolver("value", Tag.inserting(Component.text(e.getMessage())))
             );
         }
+    }
+
+    /**
+     * Splits a comma-separated block pattern string at top-level commas only,
+     * correctly handling block states that contain commas inside brackets.
+     * For example, {@code "oak_stairs[facing=north,half=bottom],gold_block"} produces
+     * {@code ["oak_stairs[facing=north,half=bottom]", "gold_block"]}.
+     *
+     * @param material the raw material/pattern string
+     * @return list of individual pattern entries
+     * @since TODO
+     */
+    public static List<String> splitPattern(final @NonNull String material) {
+        final List<String> parts = new ArrayList<>();
+        int depth = 0;
+        int start = 0;
+        for (int i = 0; i < material.length(); i++) {
+            final char c = material.charAt(i);
+            if (c == '[') {
+                depth++;
+            } else if (c == ']') {
+                depth--;
+            } else if (c == ',' && depth == 0) {
+                parts.add(material.substring(start, i));
+                start = i + 1;
+            }
+        }
+        parts.add(material.substring(start));
+        return parts;
+    }
+
+    /**
+     * Extracts permission key(s) from a single pattern entry.
+     * For regular blocks, strips percentage weight prefixes, the {@code minecraft:} namespace,
+     * and block state brackets, then returns a singleton list.
+     * For block categories (entries starting with {@code ##}), resolves the category to its
+     * constituent block identifiers so that individual block permissions apply correctly.
+     * For example, {@code "30%minecraft:oak_stairs[facing=north]"} returns {@code ["oak_stairs"]}
+     * and {@code "##wool"} returns the ids of all wool block types.
+     *
+     * @param blockEntry a single pattern entry (no commas)
+     * @return normalised block names suitable as permission keys
+     */
+    public static List<String> extractPermissionKeys(final @NonNull String blockEntry) {
+        String key = blockEntry.toLowerCase(Locale.ENGLISH).trim();
+        // Strip percentage weight prefix (e.g. "30%gold_block" -> "gold_block")
+        final int percentIdx = key.indexOf('%');
+        if (percentIdx >= 0) {
+            key = key.substring(percentIdx + 1);
+        }
+        // Strip namespace prefix
+        if (key.startsWith("minecraft:")) {
+            key = key.substring(10);
+        }
+        // Resolve block categories to their constituent block identifiers
+        if (key.startsWith("##")) {
+            final String categoryId = key.substring(2).replaceAll("[*^|]+", "");
+            final BlockCategory category = BlockCategory.REGISTRY.get(categoryId);
+            if (category != null) {
+                final Set<BlockType> blockTypes = category.getAll();
+                if (!blockTypes.isEmpty()) {
+                    final List<String> keys = new ArrayList<>(blockTypes.size());
+                    for (final BlockType blockType : blockTypes) {
+                        String id = blockType.getId().toLowerCase(Locale.ENGLISH);
+                        if (id.startsWith("minecraft:")) {
+                            id = id.substring(10);
+                        }
+                        keys.add(id);
+                    }
+                    return keys;
+                }
+            }
+            // Unknown or empty category — return the raw key so the permission check is not silently skipped
+            return List.of(key);
+        }
+        // Strip block state (e.g. "oak_log[axis=x]" -> "oak_log")
+        final int stateIdx = key.indexOf('[');
+        if (stateIdx >= 0) {
+            key = key.substring(0, stateIdx);
+        }
+        return List.of(key);
     }
 
     public static boolean isAir(Pattern pattern) {
