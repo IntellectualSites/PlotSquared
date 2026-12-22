@@ -46,6 +46,7 @@ import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.util.Enums;
 import com.sk89q.worldedit.world.block.BlockType;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -74,6 +75,7 @@ import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.vehicle.VehicleCreateEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.metadata.MetadataValue;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.projectiles.BlockProjectileSource;
 import org.bukkit.projectiles.ProjectileSource;
@@ -95,6 +97,7 @@ public class EntityEventListener implements Listener {
     private final BukkitPlatform platform;
     private final PlotAreaManager plotAreaManager;
     private final EventDispatcher eventDispatcher;
+    private final NamespacedKey fallingBlockOriginKey;
     private float lastRadius;
 
     @Inject
@@ -106,6 +109,7 @@ public class EntityEventListener implements Listener {
         this.platform = platform;
         this.plotAreaManager = plotAreaManager;
         this.eventDispatcher = eventDispatcher;
+        this.fallingBlockOriginKey = new NamespacedKey(platform, "falling-block-origin");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -238,20 +242,24 @@ public class EntityEventListener implements Listener {
             }
             return;
         }
+        // The origin plot is kept in the entity's persistent data container rather than in Bukkit metadata.
+        // Metadata stays in the server's metadata store until it is removed by hand, and falling blocks that
+        // break into an item never get here again, so every falling block would leak an entry.
         if (event.getTo().hasGravity()) {
             Entity entity = event.getEntity();
-            List<MetadataValue> meta = entity.getMetadata("plot");
-            if (meta.isEmpty()) {
-                return;
-            }
-            Plot origin = (Plot) meta.get(0).value();
-            if (origin != null && !origin.equals(plot)) {
+            String origin = entity.getPersistentDataContainer().get(this.fallingBlockOriginKey, PersistentDataType.STRING);
+            if (origin != null && !origin.equals(fallingBlockOrigin(plot))) {
                 event.setCancelled(true);
                 entity.remove();
             }
         } else if (event.getTo() == Material.AIR) {
-            event.getEntity().setMetadata("plot", new FixedMetadataValue((Plugin) PlotSquared.platform(), plot));
+            event.getEntity().getPersistentDataContainer()
+                    .set(this.fallingBlockOriginKey, PersistentDataType.STRING, fallingBlockOrigin(plot));
         }
+    }
+
+    private static String fallingBlockOrigin(final @NonNull Plot plot) {
+        return plot.getArea() + ";" + plot.getId();
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
