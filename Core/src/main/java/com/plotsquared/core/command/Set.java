@@ -148,25 +148,8 @@ public class Set extends SubCommand {
                             return true;
                         }
 
-                        if (!player.hasPermission(Permission.PERMISSION_ADMIN_SET_UNRESTRICTED)) {
-                            final String componentName = component;
-                            for (String blockEntry : PatternUtil.splitPattern(material)) {
-                                for (String normalized : PatternUtil.extractPermissionKeys(blockEntry)) {
-                                    if (!normalized.isEmpty() && !player.hasKeyedPermission(
-                                            Permission.PERMISSION_SET_COMPONENT.format(componentName), normalized)) {
-                                        player.sendMessage(
-                                                TranslatableCaption.of("permission.no_permission"),
-                                                TagResolver.resolver(
-                                                        "node",
-                                                        Tag.inserting(Component.text(
-                                                                Permission.PERMISSION_SET_COMPONENT_VALUE.format(componentName, normalized)
-                                                        ))
-                                                )
-                                        );
-                                        return false;
-                                    }
-                                }
-                            }
+                        if (!PatternUtil.checkMaterialPermissions(player, component, material)) {
+                            return false;
                         }
 
                         Pattern pattern = PatternUtil.parse(player, material, false);

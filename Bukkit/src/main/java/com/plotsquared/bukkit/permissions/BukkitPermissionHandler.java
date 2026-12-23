@@ -95,6 +95,12 @@ public class BukkitPermissionHandler implements PermissionHandler {
             return player != null && (player.hasPermission(stub + "." + key) || player.hasPermission(stub + ".*"));
         }
 
+        @Override
+        public boolean isPermissionNegated(final @NonNull String permission) {
+            final Player player = this.playerReference.get();
+            return player != null && player.isPermissionSet(permission) && !player.hasPermission(permission);
+        }
+
     }
 
 }

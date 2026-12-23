@@ -77,4 +77,17 @@ public interface PermissionProfile {
             final @NonNull String key
     );
 
+    /**
+     * Check if a permission is explicitly negated, as opposed to simply not being granted. This allows a
+     * specific negation to take precedence over a wildcard or bypass permission.
+     *
+     * @param permission Permission
+     * @return {@code true} if the permission is explicitly set to {@code false}. Always {@code false} if the
+     *         implementation cannot distinguish negated from unset permissions
+     * @since TODO
+     */
+    default boolean isPermissionNegated(final @NonNull String permission) {
+        return false;
+    }
+
 }

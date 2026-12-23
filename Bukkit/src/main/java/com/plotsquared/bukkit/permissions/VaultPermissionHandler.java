@@ -29,6 +29,7 @@ import com.plotsquared.core.player.PlotPlayer;
 import net.milkbowl.vault.permission.Permission;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -128,6 +129,13 @@ public class VaultPermissionHandler implements PermissionHandler {
             return permissions.playerHas(world, offlinePlayer, stub + ".*") || permissions.playerHas(world, offlinePlayer,
                     stub + "." + key
             );
+        }
+
+        @Override
+        public boolean isPermissionNegated(final @NonNull String permission) {
+            // Vault cannot distinguish negated from unset permissions, so ask the online player directly
+            return offlinePlayer instanceof final Player player
+                    && player.isPermissionSet(permission) && !player.hasPermission(permission);
         }
 
     }
