@@ -107,11 +107,22 @@ public class PatternUtil {
         final List<String> parts = new ArrayList<>();
         int depth = 0;
         int start = 0;
+        char quote = 0;
         for (int i = 0; i < material.length(); i++) {
             final char c = material.charAt(i);
-            if (c == '[') {
+            if (quote != 0) {
+                if (c == '\\') {
+                    i++;
+                } else if (c == quote) {
+                    quote = 0;
+                }
+                continue;
+            }
+            if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == '[' || c == '{') {
                 depth++;
-            } else if (c == ']') {
+            } else if (c == ']' || c == '}') {
                 depth--;
             } else if (c == ',' && depth == 0) {
                 parts.add(material.substring(start, i));
