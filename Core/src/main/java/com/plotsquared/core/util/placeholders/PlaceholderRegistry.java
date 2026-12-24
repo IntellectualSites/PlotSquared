@@ -31,13 +31,16 @@ import com.plotsquared.core.player.MetaDataAccess;
 import com.plotsquared.core.player.PlayerMetaDataKeys;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.flag.GlobalFlagContainer;
 import com.plotsquared.core.plot.flag.PlotFlag;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
+import com.plotsquared.core.plot.flag.implementations.PriceFlag;
 import com.plotsquared.core.plot.flag.implementations.ServerPlotFlag;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.query.PlotQuery;
+import com.plotsquared.core.util.query.SortingStrategy;
 import net.kyori.adventure.text.Component;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -61,6 +64,11 @@ import java.util.stream.Collectors;
  */
 @Singleton
 public final class PlaceholderRegistry {
+
+    /**
+     * Maximum amount of plots in a plot list placeholder, equal to the page size of /plot list
+     */
+    private static final int PLOT_LIST_LIMIT = 12;
 
     private final Map<String, Placeholder> placeholders;
     private final EventDispatcher eventDispatcher;
@@ -234,6 +242,58 @@ public final class PlaceholderRegistry {
                 .whereBasePlot()
                 .count())
         );
+        this.createPlaceholder("list_all", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .allPlots()
+                .withSortingStrategy(SortingStrategy.SORT_BY_CREATION))
+        );
+        this.createPlaceholder("list_forsale", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .allPlots()
+                .thatPasses(plot -> plot.getFlag(PriceFlag.class) > 0)
+                .withSortingStrategy(SortingStrategy.SORT_BY_CREATION))
+        );
+        this.createPlaceholder("list_expired", player -> {
+            final PlotQuery query = PlotQuery.newQuery();
+            if (PlotSquared.platform().expireManager() == null) {
+                query.noPlots();
+            } else {
+                query.expiredPlots();
+            }
+            return this.formatPlotList(player, query.withSortingStrategy(SortingStrategy.SORT_BY_CREATION));
+        });
+        this.createPlaceholder("list_top", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .allPlots()
+                .withSortingStrategy(SortingStrategy.SORT_BY_RATING))
+        );
+        this.createPlaceholder("list_shared", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .withMember(player.getUUID())
+                .thatPasses(plot -> !plot.isOwnerAbs(player.getUUID()))
+                .withSortingStrategy(SortingStrategy.SORT_BY_CREATION))
+        );
+        this.createPlaceholder("list_mine", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .ownersInclude(player)
+                .withSortingStrategy(SortingStrategy.SORT_BY_TEMP))
+        );
+    }
+
+    /**
+     * Format the first base plots matching a query as a comma-separated list. Plots are represented by their alias if
+     * they have one, else by their area and ID. The list is limited to the size of one page of /plot list.
+     *
+     * @param player Player to format the list for
+     * @param query  Query to get the plots from. Will be modified to only include base plots
+     * @return Formatted list, or the "none" caption if no plots match the query
+     * @since TODO
+     */
+    public @NonNull String formatPlotList(final @NonNull PlotPlayer<?> player, final @NonNull PlotQuery query) {
+        final PlotArea area = player.getContextualPlotArea();
+        if (area != null) {
+            query.relativeToArea(area);
+        }
+        final String list = query.whereBasePlot().asStream()
+                .limit(PLOT_LIST_LIMIT)
+                .map(Plot::toString)
+                .collect(Collectors.joining(", "));
+        return list.isEmpty() ? legacyComponent(TranslatableCaption.of("info.none"), player) : list;
     }
 
     /**
