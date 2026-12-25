@@ -353,6 +353,14 @@ public interface PlotPlatform<P> extends LocaleHolder {
     void copyCaptionMaps();
 
     /**
+     * Resend the available commands to all online players, e.g. after the tab completed aliases have changed
+     *
+     * @since TODO
+     */
+    default void updateCommands() {
+    }
+
+    /**
      * Get the {@link PermissionHandler} implementation for the platform
      *
      * @return Permission handler

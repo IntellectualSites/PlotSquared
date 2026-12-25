@@ -1329,6 +1329,11 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
         }
     }
 
+    @Override
+    public void updateCommands() {
+        Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
+    }
+
     @NonNull
     @Override
     public String toLegacyPlatformString(final @NonNull Component component) {
