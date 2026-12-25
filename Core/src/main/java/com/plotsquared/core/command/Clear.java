@@ -32,6 +32,7 @@ import com.plotsquared.core.plot.flag.PlotFlag;
 import com.plotsquared.core.plot.flag.implementations.AnalysisFlag;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
 import com.plotsquared.core.queue.GlobalBlockQueue;
+import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.TabCompletions;
 import com.plotsquared.core.util.task.RunnableVal2;
@@ -58,15 +59,18 @@ public class Clear extends Command {
     private final EventDispatcher eventDispatcher;
     @SuppressWarnings({"unused", "FieldCanBeLocal"})
     private final GlobalBlockQueue blockQueue;
+    private final EconHandler econHandler;
 
     @Inject
     public Clear(
             final @NonNull EventDispatcher eventDispatcher,
-            final @NonNull GlobalBlockQueue blockQueue
+            final @NonNull GlobalBlockQueue blockQueue,
+            final @NonNull EconHandler econHandler
     ) {
         super(MainCommand.getInstance(), true);
         this.eventDispatcher = eventDispatcher;
         this.blockQueue = blockQueue;
+        this.econHandler = econHandler;
     }
 
     @Override
@@ -106,7 +110,19 @@ public class Clear extends Command {
                 force || !Settings.Done.RESTRICT_BUILDING || !DoneFlag.isDone(plot) || player.hasPermission("plots.continue"),
                 TranslatableCaption.of("done.done_already_done")
         );
+        if (!CommandPrice.checkAffordable(
+                this.econHandler,
+                player,
+                CommandPrice.get(this.econHandler, player, plot, "clear")
+        )) {
+            return CompletableFuture.completedFuture(false);
+        }
         confirm.run(this, () -> {
+            // The balance or the price may have changed until the command was confirmed
+            final double price = CommandPrice.get(this.econHandler, player, plot, "clear");
+            if (!CommandPrice.checkAffordable(this.econHandler, player, price)) {
+                return;
+            }
             if (Settings.Teleport.ON_CLEAR) {
                 plot.getPlayersInPlot().forEach(playerInPlot -> plot.teleportPlayer(playerInPlot, TeleportCause.COMMAND_CLEAR,
                         result -> {
@@ -150,6 +166,7 @@ public class Clear extends Command {
                     player.sendMessage(TranslatableCaption.of("errors.wait_for_timer"));
                 } else {
                     plot.addRunning();
+                    CommandPrice.withdraw(this.econHandler, player, price);
                 }
             });
         }, null);
