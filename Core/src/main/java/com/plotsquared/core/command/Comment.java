@@ -52,7 +52,7 @@ public class Comment extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
+                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                             .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                             .build()
             );
@@ -74,7 +74,7 @@ public class Comment extends SubCommand {
                 player.sendMessage(
                         TranslatableCaption.of("comment.comment_syntax"),
                         TagResolver.builder()
-                                .tag("command", Tag.inserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
+                                .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                                 .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                                 .build()
                 );
@@ -88,7 +88,7 @@ public class Comment extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
+                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                             .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                             .build()
             );
@@ -111,7 +111,7 @@ public class Comment extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
+                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                             .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                             .build()
             );

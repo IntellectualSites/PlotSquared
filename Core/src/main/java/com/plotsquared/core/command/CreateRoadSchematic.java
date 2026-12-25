@@ -61,7 +61,7 @@ public class CreateRoadSchematic extends SubCommand {
         this.hybridUtils.setupRoadSchematic(plot);
         player.sendMessage(
                 TranslatableCaption.of("schematics.schematic_road_created"),
-                TagResolver.resolver("command", Tag.inserting(ComponentHelper.suggestCommand("/plot debugroadregen")))
+                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugroadregen")))
         );
         return true;
     }

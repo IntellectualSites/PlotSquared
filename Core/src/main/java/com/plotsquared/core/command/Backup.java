@@ -74,7 +74,7 @@ public final class Backup extends Command {
     private static boolean sendMessage(PlotPlayer<?> player) {
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot backup <save | list | load>")))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot backup <save | list | load>")))
         );
         return true;
     }
@@ -254,7 +254,7 @@ public final class Backup extends Command {
                                 player.sendMessage(
                                         TranslatableCaption.of("backups.backup_list_entry"),
                                         TagResolver.builder()
-                                                .tag("number", Tag.inserting(ComponentHelper.suggestCommand(
+                                                .tag("number", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
                                                         Component.text(i + 1),
                                                         "/plot backup load " + (i + 1)
                                                 )))
@@ -318,7 +318,7 @@ public final class Backup extends Command {
         } else if (args.length == 0) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
                             Component.text("Usage: /plot backup save/list/load"),
                             "/plot backup <save | list | load>"
                     )))

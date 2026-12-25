@@ -96,7 +96,7 @@ public class Load extends SubCommand {
                         // No schematics found:
                         player.sendMessage(
                                 TranslatableCaption.of("web.load_null"),
-                                TagResolver.resolver("command", Tag.inserting(ComponentHelper.runCommand("/plot load")))
+                                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.runCommand("/plot load")))
                         );
                         return false;
                     }
@@ -161,7 +161,7 @@ public class Load extends SubCommand {
                 plot.removeRunning();
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot load <index>")))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot load <index>")))
                 );
                 return false;
             }
@@ -206,7 +206,7 @@ public class Load extends SubCommand {
                     String color = "<dark_aqua>";
                     player.sendMessage(StaticCaption.of("<dark_gray>[</dark_gray><gray><index></gray><dark_aqua>] </dark_aqua>" + color + time + "<dark_gray> | </dark_gray>" + color + world + ';' + id
                             + "<dark_gray> | </dark_gray>" + color + size + 'x' + size),
-                            TagResolver.resolver("index", Tag.inserting(ComponentHelper.suggestCommand(
+                            TagResolver.resolver("index", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
                                     Component.text(i + 1),
                                     "/plot load " + (i + 1)
                             )))
@@ -217,7 +217,7 @@ public class Load extends SubCommand {
             }
             player.sendMessage(
                     TranslatableCaption.of("web.load_list"),
-                    TagResolver.resolver("command", Tag.inserting(ComponentHelper.suggestCommand("/plot load #")))
+                    TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot load #")))
             );
         }
     }

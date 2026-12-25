@@ -99,7 +99,7 @@ public class Inbox extends SubCommand {
                         );
             }
             TagResolver resolver = TagResolver.builder()
-                    .tag("number", Tag.inserting(ComponentHelper.suggestCommand(
+                    .tag("number", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
                             Component.text(x + 1),
                             "/plot inbox " + comment.inbox() + " delete " + (x + 1)
                     )))
@@ -153,7 +153,7 @@ public class Inbox extends SubCommand {
                                             TranslatableCaption.of("comment.inbox_item"),
                                             TagResolver.resolver(
                                                     "value",
-                                                    Tag.inserting(ComponentHelper.runCommand(
+                                                    Tag.selfClosingInserting(ComponentHelper.runCommand(
                                                             Component.text(inbox + " (" + total + '/' + unread + ')'),
                                                             "/plot inbox " + inbox
                                                     ))
@@ -164,13 +164,13 @@ public class Inbox extends SubCommand {
                             }
                             player.sendMessage(
                                     TranslatableCaption.of("comment.inbox_item"),
-                                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.runCommand(Component.text(inbox.toString()), "/plot inbox " + inbox)))
+                                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.runCommand(Component.text(inbox.toString()), "/plot inbox " + inbox)))
                             );
                         }
                     })) {
                         player.sendMessage(
                                 TranslatableCaption.of("comment.inbox_item"),
-                                TagResolver.resolver("value", Tag.inserting(ComponentHelper.runCommand(Component.text(inbox.toString()), "/plot inbox " + inbox)))
+                                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.runCommand(Component.text(inbox.toString()), "/plot inbox " + inbox)))
                         );
                     }
                 }
@@ -209,7 +209,7 @@ public class Inbox extends SubCommand {
                                 TranslatableCaption.of("commandconfig.command_syntax"),
                                 TagResolver.resolver(
                                         "value",
-                                        Tag.inserting(ComponentHelper.suggestCommand("/plot inbox " + inbox + " delete <index>"))
+                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot inbox " + inbox + " delete <index>"))
                                 )
                         );
                         return true;
@@ -229,7 +229,7 @@ public class Inbox extends SubCommand {
                                 TranslatableCaption.of("commandconfig.command_syntax"),
                                 TagResolver.resolver(
                                         "value",
-                                        Tag.inserting(ComponentHelper.suggestCommand("/plot inbox " + inbox + " delete <index>"))
+                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot inbox " + inbox + " delete <index>"))
                                 )
                         );
                         return false;

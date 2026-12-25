@@ -49,7 +49,7 @@ public class Copy extends SubCommand {
         if (args.length != 1) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot copy <X;Z>")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot copy <X;Z>")))
             );
             return false;
         }

@@ -18,6 +18,7 @@
  */
 package com.plotsquared.core.util;
 
+import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.player.PlotPlayer;
 import net.kyori.adventure.text.Component;
@@ -30,6 +31,7 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * A utility class for modifying components.
@@ -37,6 +39,8 @@ import java.util.Collection;
  * @since 7.0.0
  */
 public class ComponentHelper {
+
+    private static final List<String> COMMAND_ALIASES = List.of("plot", "plots", "plotsquared", "plotme", "ps", "p2", "p", "2");
 
     /**
      * Joins multiple {@link Component}s into one final {@link ComponentLike}
@@ -89,9 +93,10 @@ public class ComponentHelper {
      * @since TODO
      */
     public static Component runCommand(Component component, String command) {
+        String visibleCommand = visibleCommand(command);
         return component
-                .clickEvent(ClickEvent.runCommand(command))
-                .hoverEvent(HoverEvent.showText(Component.text(command, NamedTextColor.GOLD)));
+                .clickEvent(ClickEvent.runCommand(visibleCommand))
+                .hoverEvent(HoverEvent.showText(Component.text(visibleCommand, NamedTextColor.GOLD)));
     }
 
     /**
@@ -116,10 +121,30 @@ public class ComponentHelper {
      * @since TODO
      */
     public static Component suggestCommand(Component component, String usage) {
-        String command = stripPlaceholders(usage);
+        String command = visibleCommand(stripPlaceholders(usage));
         return component
                 .clickEvent(ClickEvent.suggestCommand(command))
                 .hoverEvent(HoverEvent.showText(Component.text(command, NamedTextColor.GOLD)));
+    }
+
+    /**
+     * Replaces {@code /plot} with an alias that is visible to players. The client asks for a confirmation when clicking on
+     * a command it doesn't know, which are those hidden by {@link Settings.Enabled_Components#TAB_COMPLETED_ALIASES}.
+     *
+     * @param command The command, including the leading slash
+     * @return The command using a visible alias, or the unchanged command if there is none
+     * @since TODO
+     */
+    public static String visibleCommand(String command) {
+        if (!command.equals("/plot") && !command.startsWith("/plot ")) {
+            return command;
+        }
+        for (String alias : COMMAND_ALIASES) {
+            if (Settings.Enabled_Components.TAB_COMPLETED_ALIASES.contains(alias)) {
+                return "/" + alias + command.substring("/plot".length());
+            }
+        }
+        return command;
     }
 
     /**
@@ -135,8 +160,8 @@ public class ComponentHelper {
     public static Component pageTurn(PlotPlayer<?> player, String baseCommand, int page, int maxPage) {
         return TranslatableCaption.of("list.page_turn").toComponent(
                 player, TagResolver.builder()
-                        .tag("command1", Tag.preProcessParsed(baseCommand + " " + Math.max(page - 1, 1)))
-                        .tag("command2", Tag.preProcessParsed(baseCommand + " " + Math.min(page + 1, maxPage)))
+                        .tag("command1", Tag.preProcessParsed(visibleCommand(baseCommand + " " + Math.max(page - 1, 1))))
+                        .tag("command2", Tag.preProcessParsed(visibleCommand(baseCommand + " " + Math.min(page + 1, maxPage))))
                         .tag("clickable", Tag.inserting(TranslatableCaption.of("list.clickable").toComponent(player)))
                         .build()
         );

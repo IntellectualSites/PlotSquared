@@ -552,7 +552,7 @@ public class PlotListener {
     private void notifyPlotOwner(final PlotPlayer<?> player, final Plot plot, final PlotPlayer<?> owner, final Caption caption) {
         TagResolver resolver = TagResolver.builder()
                 .tag("player", Tag.inserting(Component.text(player.getName())))
-                .tag("plot", Tag.inserting(ComponentHelper.runCommand(
+                .tag("plot", Tag.selfClosingInserting(ComponentHelper.runCommand(
                         Component.text(plot.getId().toString()),
                         "/plot visit " + plot.getArea() + ";" + plot.getId()
                 )))

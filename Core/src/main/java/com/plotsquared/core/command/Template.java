@@ -172,7 +172,7 @@ public class Template extends SubCommand {
                 if (args[0].equalsIgnoreCase("export")) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot template export <world>")))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot template export <world>")))
                     );
                     return true;
                 } else if (args[0].equalsIgnoreCase("import")) {
@@ -180,7 +180,7 @@ public class Template extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(ComponentHelper.suggestCommand("/plot template import <world> <template>"))
+                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot template import <world> <template>"))
                             )
                     );
                     return true;
@@ -197,7 +197,7 @@ public class Template extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(ComponentHelper.suggestCommand("/plot template import <world> <template>"))
+                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot template import <world> <template>"))
                             )
                     );
                     return false;
@@ -251,7 +251,7 @@ public class Template extends SubCommand {
                 if (args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot template export <world>")))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot template export <world>")))
                     );
                     return false;
                 }

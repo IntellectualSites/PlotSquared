@@ -67,7 +67,7 @@ public class SetHome extends SetCommand {
             default -> {
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(Component.text("Use /plot set home [none]"), "/plot set home [none]")))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(Component.text("Use /plot set home [none]"), "/plot set home [none]")))
                 );
                 return false;
             }

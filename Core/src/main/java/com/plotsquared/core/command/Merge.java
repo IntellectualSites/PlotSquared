@@ -117,7 +117,7 @@ public class Merge extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
                     TagResolver.resolver(
-                            "value", Tag.inserting(ComponentHelper.suggestCommand(
+                            "value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
                                     "/plot merge <" + StringMan.join(values, " | ") + "> [removeroads]"
                             ))
                     )

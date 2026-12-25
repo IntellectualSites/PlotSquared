@@ -114,7 +114,7 @@ public class DatabaseCommand extends SubCommand {
                     TranslatableCaption.of("commandconfig.command_syntax"),
                     TagResolver.resolver(
                             "value",
-                            Tag.inserting(ComponentHelper.suggestCommand("/plot database [area] <sqlite | mysql | import>"))
+                            Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot database [area] <sqlite | mysql | import>"))
                     )
             );
             return false;
@@ -130,7 +130,7 @@ public class DatabaseCommand extends SubCommand {
         if (args.length < 1) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot database [area] <sqlite|mysql|import>")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot database [area] <sqlite|mysql|import>")))
             );
             player.sendMessage(TranslatableCaption.of("database.arg"));
             return false;
@@ -145,7 +145,7 @@ public class DatabaseCommand extends SubCommand {
                                 TranslatableCaption.of("commandconfig.command_syntax"),
                                 TagResolver.resolver(
                                         "value",
-                                        Tag.inserting(ComponentHelper.suggestCommand("/plot database import <sqlite file> [prefix]"))
+                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot database import <sqlite file> [prefix]"))
                                 )
                         );
                         return false;

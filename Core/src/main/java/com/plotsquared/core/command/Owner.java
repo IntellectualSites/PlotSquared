@@ -67,7 +67,7 @@ public class Owner extends SetCommand {
         if (value == null || value.isEmpty()) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot setowner <owner>")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot setowner <owner>")))
             );
             return false;
         }

@@ -234,7 +234,7 @@ public class Auto extends SubCommand {
                 } else {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
                     );
                     return true;
                 }

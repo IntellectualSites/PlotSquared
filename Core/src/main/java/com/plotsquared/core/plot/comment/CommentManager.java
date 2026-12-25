@@ -70,7 +70,7 @@ public class CommentManager {
                         if ((size.decrementAndGet() == 0) && (total > 0)) {
                             TagResolver resolver = TagResolver.builder()
                                     .tag("amount", Tag.inserting(Component.text(total)))
-                                    .tag("command", Tag.inserting(ComponentHelper.runCommand("/plot inbox")))
+                                    .tag("command", Tag.selfClosingInserting(ComponentHelper.runCommand("/plot inbox")))
                                     .build();
                             player.sendTitle(
                                     StaticCaption.of(""),

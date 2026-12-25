@@ -66,7 +66,7 @@ public class Grant extends Command {
         checkTrue(
                 args.length >= 1 && args.length <= 2,
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot grant <check | add> [player]")))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot grant <check | add> [player]")))
         );
         final String arg0 = args[0].toLowerCase();
         switch (arg0) {

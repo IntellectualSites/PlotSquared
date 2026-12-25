@@ -65,14 +65,14 @@ public class RegenAllRoads extends SubCommand {
                 );
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot regenallroads <world> [height]")))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot regenallroads <world> [height]")))
                 );
                 return false;
             }
         } else if (args.length != 1) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot regenallroads <world> [height]")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot regenallroads <world> [height]")))
             );
             return false;
         }
@@ -91,7 +91,7 @@ public class RegenAllRoads extends SubCommand {
         }
         player.sendMessage(
                 TranslatableCaption.of("debugroadregen.schematic"),
-                TagResolver.resolver("command", Tag.inserting(ComponentHelper.suggestCommand("/plot createroadschematic")))
+                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot createroadschematic")))
         );
         player.sendMessage(TranslatableCaption.of("debugroadregen.regenallroads_started"));
         boolean result = this.hybridUtils.scheduleRoadUpdate(area, height);

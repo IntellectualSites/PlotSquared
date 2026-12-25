@@ -96,7 +96,7 @@ public class WESubscriber {
                     if (plotPlayer.hasPermission("plots.worldedit.bypass")) {
                         plotPlayer.sendMessage(
                                 TranslatableCaption.of("worldedit.worldedit_bypass"),
-                                TagResolver.resolver("command", Tag.inserting(ComponentHelper.runCommand("/plot toggle worldedit")))
+                                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.runCommand("/plot toggle worldedit")))
                         );
                     }
                     if (this.plotAreaManager.hasPlotArea(world)) {

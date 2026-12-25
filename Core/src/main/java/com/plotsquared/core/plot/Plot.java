@@ -54,6 +54,7 @@ import com.plotsquared.core.plot.flag.types.DoubleFlag;
 import com.plotsquared.core.plot.schematic.Schematic;
 import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.queue.QueueCoordinator;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.PlayerManager;
@@ -2887,20 +2888,74 @@ public class Plot {
     }
 
     public CompletableFuture<Caption> format(final Caption iInfo, PlotPlayer<?> player, final boolean full) {
+        return format(iInfo, player, full, false);
+    }
+
+    /**
+     * Replaces the placeholders of a caption with the information of this plot.
+     *
+     * @param iInfo     the caption to format
+     * @param player    the player to format the caption for
+     * @param full      whether hidden flags and the ratings of all categories are included
+     * @param clickable whether the id, alias, description, flags and added or denied players are clickable. Only use
+     *                  this for captions that aren't written by players
+     * @return the formatted caption
+     * @since TODO
+     */
+    public CompletableFuture<Caption> format(
+            final Caption iInfo, final PlotPlayer<?> player, final boolean full, final boolean clickable
+    ) {
         final CompletableFuture<Caption> future = new CompletableFuture<>();
         int num = this.getConnectedPlots().size();
-        ComponentLike alias = !this.getAlias().isEmpty() ?
+        final Plot currentPlot = clickable ? player.getCurrentPlot() : null;
+        final boolean standingOnPlot = currentPlot != null && this.hasOwner() && this.getConnectedPlots().contains(currentPlot);
+        final boolean plotOwner = this.isOwner(player.getUUID());
+        Component alias = !this.getAlias().isEmpty() ?
                 Component.text(this.getAlias()) :
                 TranslatableCaption.of("info.none").toComponent(player);
+        if (standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_ADMIN_ALIAS_SET))
+                && player.hasPermission("plots.alias")
+                && player.hasPermission(Permission.PERMISSION_ALIAS_SET)) {
+            alias = ComponentHelper.suggestCommand(alias, "/plot alias set <alias>");
+        }
+        final Component finalAlias = alias;
+        final boolean flagInfo = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_SET_FLAG_OTHER))
+                && player.hasPermission("plots.flag")
+                && player.hasPermission("plots.flag.info");
+        final boolean editDescription = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND.format("setdescription")))
+                && player.hasPermission("plots.set.desc");
+        final boolean setFlag = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_SET_FLAG_OTHER))
+                && player.hasPermission("plots.flag")
+                && player.hasPermission(Permission.PERMISSION_SET_FLAG);
+        final boolean editAdded = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_TRUST));
+        final boolean editTrusted = editAdded && player.hasPermission(Permission.PERMISSION_TRUST);
+        final boolean editMembers = editAdded && player.hasPermission(Permission.PERMISSION_ADD);
+        final boolean editDenied = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_DENY))
+                && player.hasPermission(Permission.PERMISSION_DENY);
         Location bot = this.getCorners()[0];
         PlotSquared.platform().worldUtil().getBiome(
                 Objects.requireNonNull(this.getWorldName()),
                 bot.getX(),
                 bot.getZ(),
                 biome -> {
-                    ComponentLike trusted = PlayerManager.getPlayerList(this.getTrusted(), player);
-                    ComponentLike members = PlayerManager.getPlayerList(this.getMembers(), player);
-                    ComponentLike denied = PlayerManager.getPlayerList(this.getDenied(), player);
+                    Component trusted = PlayerManager.getPlayerList(this.getTrusted(), player);
+                    if (editTrusted) {
+                        trusted = ComponentHelper.suggestCommand(trusted, "/plot trust <player>");
+                    }
+                    Component members = PlayerManager.getPlayerList(this.getMembers(), player);
+                    if (editMembers) {
+                        members = ComponentHelper.suggestCommand(members, "/plot add <player>");
+                    }
+                    Component denied = PlayerManager.getPlayerList(this.getDenied(), player);
+                    if (editDenied) {
+                        denied = ComponentHelper.suggestCommand(denied, "/plot deny <player>");
+                    }
                     ComponentLike seen;
                     ExpireManager expireManager = PlotSquared.platform().expireManager();
                     if (Settings.Enabled_Components.PLOT_EXPIRY && expireManager != null) {
@@ -2918,13 +2973,16 @@ public class Plot {
                         seen = TranslatableCaption.of("info.never").toComponent(player);
                     }
 
-                    ComponentLike description = TranslatableCaption.of("info.plot_no_description").toComponent(player);
+                    Component description = TranslatableCaption.of("info.plot_no_description").toComponent(player);
                     String descriptionValue = this.getFlag(DescriptionFlag.class);
                     if (!descriptionValue.isEmpty()) {
                         description = Component.text(descriptionValue);
                     }
+                    if (editDescription) {
+                        description = ComponentHelper.suggestCommand(description, "/plot desc <description>");
+                    }
 
-                    ComponentLike flags;
+                    Component flags;
                     Collection<PlotFlag<?, ?>> flagCollection = this.getApplicableFlags(true);
                     if (!full) {
                         flagCollection = flagCollection.stream()
@@ -2934,6 +2992,9 @@ public class Plot {
                     }
                     if (flagCollection.isEmpty()) {
                         flags = TranslatableCaption.of("info.none").toComponent(player);
+                        if (setFlag) {
+                            flags = ComponentHelper.suggestCommand(flags, "/plot flag set <flag>");
+                        }
                     } else {
                         TextComponent.Builder flagBuilder = Component.text();
                         String prefix = "";
@@ -2950,7 +3011,12 @@ public class Plot {
                                             TranslatableCaption.of("info.plot_flag_list").getComponent(player)
                                     ),
                                     TagResolver.builder()
-                                            .tag("flag", Tag.inserting(Component.text(flag.getName())))
+                                            .tag("flag", Tag.selfClosingInserting(flagInfo
+                                                    ? ComponentHelper.runCommand(
+                                                            Component.text(flag.getName()),
+                                                            "/plot flag info " + flag.getName()
+                                                    )
+                                                    : Component.text(flag.getName())))
                                             .tag("value", Tag.inserting(Component.text(CaptionUtility.formatRaw(
                                                     player,
                                                     value.toString()
@@ -2993,18 +3059,22 @@ public class Plot {
                     sdf.setTimeZone(TimeZone.getTimeZone(Settings.Timeformat.TIME_ZONE));
                     String newDate = sdf.format(creationDate);
 
-                    tagBuilder.tag("id", Tag.inserting(Component.text(getId().toString())));
-                    tagBuilder.tag("alias", Tag.inserting(alias));
+                    Component id = Component.text(getId().toString());
+                    if (clickable && this.getArea() != null) {
+                        id = ComponentHelper.runCommand(id, "/plot visit " + this.getArea() + ";" + this.getId());
+                    }
+                    tagBuilder.tag("id", Tag.selfClosingInserting(id));
+                    tagBuilder.tag("alias", Tag.selfClosingInserting(finalAlias));
                     tagBuilder.tag("num", Tag.inserting(Component.text(num)));
-                    tagBuilder.tag("desc", Tag.inserting(description));
+                    tagBuilder.tag("desc", Tag.selfClosingInserting(description));
                     tagBuilder.tag("biome", Tag.inserting(Component.text(biome.toString().toLowerCase())));
                     tagBuilder.tag("owner", Tag.inserting(owner));
-                    tagBuilder.tag("members", Tag.inserting(members));
+                    tagBuilder.tag("members", Tag.selfClosingInserting(members));
                     tagBuilder.tag("player", Tag.inserting(Component.text(player.getName())));
-                    tagBuilder.tag("trusted", Tag.inserting(trusted));
-                    tagBuilder.tag("denied", Tag.inserting(denied));
+                    tagBuilder.tag("trusted", Tag.selfClosingInserting(trusted));
+                    tagBuilder.tag("denied", Tag.selfClosingInserting(denied));
                     tagBuilder.tag("seen", Tag.inserting(seen));
-                    tagBuilder.tag("flags", Tag.inserting(flags));
+                    tagBuilder.tag("flags", Tag.selfClosingInserting(flags));
                     tagBuilder.tag("creationdate", Tag.inserting(Component.text(newDate)));
                     tagBuilder.tag("build", Tag.inserting(Component.text(build)));
                     tagBuilder.tag("size", Tag.inserting(Component.text(getConnectedPlots().size())));

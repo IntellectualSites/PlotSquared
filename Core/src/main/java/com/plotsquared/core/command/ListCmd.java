@@ -131,7 +131,7 @@ public class ListCmd extends SubCommand {
         }
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.subcommand_set_options_header"),
-                TagResolver.resolver("values", Tag.inserting(ComponentHelper.join(values, Component.text(", "))))
+                TagResolver.resolver("values", Tag.selfClosingInserting(ComponentHelper.join(values, Component.text(", "))))
         );
     }
 
@@ -173,7 +173,7 @@ public class ListCmd extends SubCommand {
                         TranslatableCaption.of("commandconfig.did_you_mean"),
                         TagResolver.resolver(
                                 "value",
-                                Tag.inserting(ComponentHelper.runCommand(Component.text(suggestion), "/plot list " + suggestion))
+                                Tag.selfClosingInserting(ComponentHelper.runCommand(Component.text(suggestion), "/plot list " + suggestion))
                         )
                 );
                 return;
@@ -347,7 +347,7 @@ public class ListCmd extends SubCommand {
                 if (args.length < (page == -1 ? 2 : 3)) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot list fuzzy <search...> [#]")))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot list fuzzy <search...> [#]")))
                     );
                     return false;
                 }
@@ -446,11 +446,11 @@ public class ListCmd extends SubCommand {
                 TagResolver.Builder finalResolver = TagResolver.builder();
                 finalResolver.tag(
                         "command_tp",
-                        Tag.preProcessParsed("/plot visit " + plot.getArea() + ";" + plot.getId())
+                        Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot visit " + plot.getArea() + ";" + plot.getId()))
                 );
                 finalResolver.tag(
                         "command_info",
-                        Tag.preProcessParsed("/plot info " + plot.getArea() + ";" + plot.getId())
+                        Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot info " + plot.getArea() + ";" + plot.getId()))
                 );
                 finalResolver.tag("hover_info", Tag.inserting(
                         Component.text()

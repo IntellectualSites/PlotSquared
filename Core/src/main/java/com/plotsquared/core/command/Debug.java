@@ -71,7 +71,7 @@ public class Debug extends SubCommand {
                     TranslatableCaption.of("commandconfig.command_syntax"),
                     TagResolver.resolver(
                             "value",
-                            Tag.inserting(ComponentHelper.suggestCommand("/plot debug <player | debug-players | entitytypes | msg>"))
+                            Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debug <player | debug-players | entitytypes | msg>"))
                     )
             );
         }

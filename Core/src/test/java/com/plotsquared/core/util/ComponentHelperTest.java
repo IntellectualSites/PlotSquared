@@ -18,11 +18,16 @@
  */
 package com.plotsquared.core.util;
 
+import com.plotsquared.core.configuration.Settings;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.Tag;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 class ComponentHelperTest {
 
@@ -48,6 +53,35 @@ class ComponentHelperTest {
         String serialized = MiniMessage.miniMessage().serialize(ComponentHelper.runCommand("/plot help all"));
         Component component = MiniMessage.miniMessage().deserialize(serialized);
         Assertions.assertEquals(ClickEvent.runCommand("/plot help all"), component.clickEvent());
+    }
+
+    @Test
+    void hiddenAliasesAreNotUsed() {
+        List<String> aliases = Settings.Enabled_Components.TAB_COMPLETED_ALIASES;
+        try {
+            Settings.Enabled_Components.TAB_COMPLETED_ALIASES = List.of("plotme", "plot");
+            Assertions.assertEquals("/plot list all", ComponentHelper.visibleCommand("/plot list all"));
+            Settings.Enabled_Components.TAB_COMPLETED_ALIASES = List.of("custom", "p", "plotme");
+            Assertions.assertEquals("/plotme list all", ComponentHelper.visibleCommand("/plot list all"));
+            Assertions.assertEquals("/plotme", ComponentHelper.visibleCommand("/plot"));
+            Assertions.assertEquals("/plotter", ComponentHelper.visibleCommand("/plotter"));
+            Settings.Enabled_Components.TAB_COMPLETED_ALIASES = List.of();
+            Assertions.assertEquals("/plot list all", ComponentHelper.visibleCommand("/plot list all"));
+        } finally {
+            Settings.Enabled_Components.TAB_COMPLETED_ALIASES = aliases;
+        }
+    }
+
+    @Test
+    void textAfterClickablePlaceholderIsNotClickable() {
+        Component component = MiniMessage.miniMessage().deserialize(
+                "Use <command>. Note",
+                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.runCommand("/plot load")))
+        );
+        Component command = component.children().get(0);
+        Assertions.assertEquals(ClickEvent.runCommand("/plot load"), command.clickEvent());
+        Assertions.assertTrue(command.children().isEmpty());
+        Assertions.assertNull(component.children().get(1).clickEvent());
     }
 
 }

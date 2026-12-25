@@ -83,7 +83,7 @@ public class Setup extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(ComponentHelper.suggestCommand(Component.text("Use /plot setup to start a setup process."), "/plot setup"))
+                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand(Component.text("Use /plot setup to start a setup process."), "/plot setup"))
                             )
                     );
                     return true;

@@ -282,9 +282,9 @@ public abstract class Command {
                         .tag("cur", Tag.inserting(Component.text(page + 1)))
                         .tag(
                                 "command1",
-                                Tag.preProcessParsed(baseCommand + " " + page)
+                                Tag.preProcessParsed(ComponentHelper.visibleCommand(baseCommand + " " + page))
                         )
-                        .tag("command2", Tag.preProcessParsed(baseCommand + " " + (page + 2)))
+                        .tag("command2", Tag.preProcessParsed(ComponentHelper.visibleCommand(baseCommand + " " + (page + 2))))
                         .tag(
                                 "clickable",
                                 Tag.inserting(TranslatableCaption.of("list.clickable").toComponent(player))
@@ -342,7 +342,7 @@ public abstract class Command {
             if (commands.isEmpty()) {
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.did_you_mean"),
-                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(MainCommand.getInstance().help.getUsage())))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(MainCommand.getInstance().help.getUsage())))
                 );
                 return CompletableFuture.completedFuture(false);
             }
@@ -364,7 +364,7 @@ public abstract class Command {
             }
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.did_you_mean"),
-                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(cmd.getUsage())))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(cmd.getUsage())))
             );
             return CompletableFuture.completedFuture(false);
         }
@@ -399,7 +399,7 @@ public abstract class Command {
                 // TODO improve or remove the Argument system
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(StringMan.join(fullSplit, " "))))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(StringMan.join(fullSplit, " "))))
                 );
                 return false;
             }
@@ -513,7 +513,7 @@ public abstract class Command {
     public void sendUsage(PlotPlayer<?> player) {
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
         );
     }
 

@@ -153,7 +153,7 @@ public class Area extends SubCommand {
                 if (args.length < 2) {
                     player.sendMessage(
                             TranslatableCaption.of("single.single_area_needs_name"),
-                            TagResolver.resolver("command", Tag.inserting(ComponentHelper.suggestCommand("/plot area single <name>")))
+                            TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot area single <name>")))
                     );
                     return false;
                 }
@@ -309,7 +309,7 @@ public class Area extends SubCommand {
                                 TranslatableCaption.of("commandconfig.command_syntax"),
                                 TagResolver.resolver(
                                         "value",
-                                        Tag.inserting(ComponentHelper.suggestCommand("/plot area create [world[:id]] [<modifier>=<value>]..."))
+                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot area create [world[:id]] [<modifier>=<value>]..."))
                                 )
                         );
                         return false;
@@ -326,7 +326,7 @@ public class Area extends SubCommand {
                                             TranslatableCaption.of("commandconfig.command_syntax"),
                                             TagResolver.resolver(
                                                     "value",
-                                                    Tag.inserting(ComponentHelper.suggestCommand(
+                                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand(
                                                             "/plot area create [world[:id]] [<modifier>=<value>]..."))
                                             )
                                     );
@@ -350,7 +350,7 @@ public class Area extends SubCommand {
                                 );
                                 player.sendMessage(
                                         TranslatableCaption.of("area.set_pos2"),
-                                        TagResolver.resolver("command", Tag.inserting(ComponentHelper.suggestCommand("/plot area create pos2")))
+                                        TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot area create pos2")))
                                 );
                                 return true;
                             }
@@ -366,7 +366,7 @@ public class Area extends SubCommand {
                                             TranslatableCaption.of("commandconfig.command_syntax"),
                                             TagResolver.resolver(
                                                     "value",
-                                                    Tag.inserting(ComponentHelper.suggestCommand(
+                                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand(
                                                             "/plot area create [world[:id]] [<modifier>=<value>]..."))
                                             )
                                     );
@@ -486,7 +486,7 @@ public class Area extends SubCommand {
                                 player.sendMessage(
                                         TranslatableCaption.of("commandconfig.command_syntax_extended"),
                                         TagResolver.builder()
-                                                .tag("value1", Tag.inserting(ComponentHelper.suggestCommand(getCommandString())))
+                                                .tag("value1", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getCommandString())))
                                                 .tag(
                                                         "value2",
                                                         Tag.inserting(Component.text("create [world[:id]] [<modifier>=<value>]..."))
@@ -528,7 +528,7 @@ public class Area extends SubCommand {
                                     player.sendMessage(
                                             TranslatableCaption.of("commandconfig.command_syntax_extended"),
                                             TagResolver.builder()
-                                                    .tag("value1", Tag.inserting(ComponentHelper.suggestCommand(getCommandString())))
+                                                    .tag("value1", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getCommandString())))
                                                     .tag(
                                                             "value2",
                                                             Tag.inserting(Component.text(
@@ -584,12 +584,12 @@ public class Area extends SubCommand {
                         if (pa.getId() == null) {
                             player.sendMessage(
                                     TranslatableCaption.of("commandconfig.command_syntax"),
-                                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
+                                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
                             );
                             player.sendMessage(
                                     TranslatableCaption.of("commandconfig.command_syntax_extended"),
                                     TagResolver.builder()
-                                            .tag("value1", Tag.inserting(ComponentHelper.suggestCommand(getCommandString())))
+                                            .tag("value1", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getCommandString())))
                                             .tag(
                                                     "value2",
                                                     Tag.inserting(Component.text(
@@ -612,7 +612,7 @@ public class Area extends SubCommand {
                         metaData.computeIfAbsent(player.getUUID(), missingUUID -> new HashMap<>()).put("area_create_area", pa);
                         player.sendMessage(
                                 TranslatableCaption.of("single.get_position"),
-                                TagResolver.resolver("command", Tag.inserting(ComponentHelper.suggestCommand(getCommandString())))
+                                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getCommandString())))
                         );
                         break;
                 }
@@ -637,7 +637,7 @@ public class Area extends SubCommand {
                         player.sendMessage(
                                 TranslatableCaption.of("commandconfig.command_syntax_extended"),
                                 TagResolver.builder()
-                                        .tag("value1", Tag.inserting(ComponentHelper.suggestCommand(getCommandString())))
+                                        .tag("value1", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getCommandString())))
                                         .tag("value2", Tag.inserting(Component.text(" info [area]")))
                                         .build()
                         );
@@ -719,7 +719,7 @@ public class Area extends SubCommand {
                         player.sendMessage(
                                 TranslatableCaption.of("commandconfig.command_syntax_extended"),
                                 TagResolver.builder()
-                                        .tag("value1", Tag.inserting(ComponentHelper.suggestCommand(getCommandString())))
+                                        .tag("value1", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getCommandString())))
                                         .tag("value2", Tag.inserting(Component.text(" list [#]")))
                                         .build()
                         );
@@ -759,8 +759,8 @@ public class Area extends SubCommand {
                         );
                         TagResolver resolver = TagResolver.builder()
                                 .tag("hover_info", Tag.inserting(tooltip))
-                                .tag("command_tp", Tag.preProcessParsed("/plot area tp " + name))
-                                .tag("command_info", Tag.preProcessParsed("/plot area info " + name))
+                                .tag("command_tp", Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot area tp " + name)))
+                                .tag("command_info", Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot area info " + name)))
                                 .tag("number", Tag.inserting(Component.text(i)))
                                 .tag("area_name", Tag.inserting(Component.text(name)))
                                 .tag("area_type", Tag.inserting(Component.text(area.getType().name())))
@@ -818,7 +818,7 @@ public class Area extends SubCommand {
                 if (args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot area tp [area]")))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot area tp [area]")))
                     );
                     return false;
                 }

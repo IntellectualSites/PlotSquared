@@ -61,7 +61,7 @@ public class DebugRoadRegen extends SubCommand {
         if (args.length < 1) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
             );
             return false;
         }
@@ -83,7 +83,7 @@ public class DebugRoadRegen extends SubCommand {
             default -> {
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
                 );
                 return false;
             }
@@ -111,7 +111,7 @@ public class DebugRoadRegen extends SubCommand {
                 );
                 player.sendMessage(
                         TranslatableCaption.of("debugroadregen.regen_all"),
-                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot regenallroads")))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot regenallroads")))
                 );
             });
             manager.createRoadEast(plot, queue);
@@ -134,14 +134,14 @@ public class DebugRoadRegen extends SubCommand {
                 );
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
                 );
                 return false;
             }
         } else if (args.length != 0) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
             );
             return false;
         }
@@ -159,11 +159,11 @@ public class DebugRoadRegen extends SubCommand {
         }
         player.sendMessage(
                 TranslatableCaption.of("debugroadregen.schematic"),
-                TagResolver.resolver("command", Tag.inserting(ComponentHelper.suggestCommand("/plot createroadschematic")))
+                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot createroadschematic")))
         );
         player.sendMessage(
                 TranslatableCaption.of("debugroadregen.regenallroads"),
-                TagResolver.resolver("command", Tag.inserting(ComponentHelper.suggestCommand("/plot regenallroads")))
+                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot regenallroads")))
         );
         boolean result = this.hybridUtils.scheduleSingleRegionRoadUpdate(plot, height);
         if (!result) {

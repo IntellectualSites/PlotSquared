@@ -195,7 +195,7 @@ public class SchematicCmd extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(ComponentHelper.suggestCommand(Component.text("Use /plot schematic exportall <area>"), "/plot schematic exportall <area>"))
+                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand(Component.text("Use /plot schematic exportall <area>"), "/plot schematic exportall <area>"))
                             )
                     );
                     return false;
@@ -213,7 +213,7 @@ public class SchematicCmd extends SubCommand {
                     player.sendMessage(TranslatableCaption.of("schematic.schematic_exportall_world"));
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(Component.text("Use /plot sch exportall <area>"), "/plot sch exportall <area>")))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(Component.text("Use /plot sch exportall <area>"), "/plot sch exportall <area>")))
                     );
                     return false;
                 }

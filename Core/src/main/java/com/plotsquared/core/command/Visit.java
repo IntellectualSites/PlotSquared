@@ -222,7 +222,7 @@ public class Visit extends Command {
                         } else if (throwable != null || uuids.size() != 1) {
                             player.sendMessage(
                                     TranslatableCaption.of("commandconfig.command_syntax"),
-                                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
+                                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
                             );
                         } else {
                             final UUID uuid = uuids.toArray(new UUID[0])[0];
@@ -309,7 +309,7 @@ public class Visit extends Command {
                 // /p v is invalid
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
                 );
                 return CompletableFuture.completedFuture(false);
             default:
@@ -343,7 +343,7 @@ public class Visit extends Command {
         );
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
         );
     }
 

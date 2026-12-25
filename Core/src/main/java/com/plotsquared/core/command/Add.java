@@ -80,7 +80,7 @@ public class Add extends Command {
         checkTrue(
                 args.length == 1,
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot add <player | *>")))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot add <player | *>")))
         );
         final CompletableFuture<Boolean> future = new CompletableFuture<>();
         PlayerManager.getUUIDsFromString(args[0], (uuids, throwable) -> {
