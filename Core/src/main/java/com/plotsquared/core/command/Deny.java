@@ -142,6 +142,14 @@ public class Deny extends SubCommand {
                         plot.addDenied(uuid);
                         this.eventDispatcher.callDenied(player, plot, uuid, true);
                         this.eventDispatcher.callPostDenied(player, plot, uuid, true, PlayerPlotAddRemoveEvent.Reason.COMMAND);
+                        player.sendMessage(
+                                TranslatableCaption.of("deny.denied_added"),
+                                PlotSquared.platform().playerManager().getUsernameCaption(uuid)
+                                        .thenApply(caption -> TagResolver.resolver(
+                                                "player",
+                                                Tag.inserting(caption.toComponent(player))
+                                        ))
+                        );
                         if (!uuid.equals(DBFunc.EVERYONE)) {
                             handleKick(PlotSquared.platform().playerManager().getPlayerIfExists(uuid), plot);
                         } else {
@@ -153,7 +161,6 @@ public class Deny extends SubCommand {
                         }
                     }
                 }
-                player.sendMessage(TranslatableCaption.of("deny.denied_added"));
             }
         });
 

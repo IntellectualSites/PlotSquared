@@ -192,7 +192,14 @@ public class Add extends Command {
                                             false,
                                             PlayerPlotAddRemoveEvent.Reason.COMMAND
                                     );
-                                    player.sendMessage(TranslatableCaption.of("member.member_added"));
+                                    player.sendMessage(
+                                            TranslatableCaption.of("member.member_added"),
+                                            PlotSquared.platform().playerManager().getUsernameCaption(uuid)
+                                                    .thenApply(caption -> TagResolver.resolver(
+                                                            "player",
+                                                            Tag.inserting(caption.toComponent(player))
+                                                    ))
+                                    );
                                 }
                             }, null
                     );
