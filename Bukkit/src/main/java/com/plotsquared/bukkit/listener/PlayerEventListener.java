@@ -21,6 +21,7 @@ package com.plotsquared.bukkit.listener;
 import com.destroystokyo.paper.MaterialTags;
 import com.google.common.base.Charsets;
 import com.google.inject.Inject;
+import com.plotsquared.bukkit.BukkitCommand;
 import com.plotsquared.bukkit.player.BukkitPlayer;
 import com.plotsquared.bukkit.util.BukkitEntityUtil;
 import com.plotsquared.bukkit.util.BukkitUtil;
@@ -127,6 +128,7 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
@@ -478,6 +480,18 @@ public class PlayerEventListener implements Listener {
                 return;
             }
         }
+    }
+
+    @EventHandler
+    public void onCommandSend(final PlayerCommandSendEvent event) {
+        event.getCommands().removeIf(name -> {
+            final String alias = name.substring(name.indexOf(':') + 1).toLowerCase(Locale.ENGLISH);
+            if (Settings.Enabled_Components.TAB_COMPLETED_ALIASES.contains(alias)) {
+                return false;
+            }
+            final PluginCommand command = Bukkit.getPluginCommand(name);
+            return command != null && command.getExecutor() instanceof BukkitCommand;
+        });
     }
 
     private String replaceAliases(String msg, String part) {

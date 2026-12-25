@@ -824,19 +824,17 @@ public class Settings extends Config {
         public static String DEFAULT_LOCALE = "en";
         @Comment("Use UUID cache to complete usernames")
         public static boolean EXTENDED_USERNAME_COMPLETION = true;
-        @Comment("Command aliases that will be tab completed")
+        @Comment({"Only the aliases listed here are tab completed, others are hidden but can still be used.",
+                "Custom aliases can't be added. Supported aliases: plot, plots, p, plotsquared, p2, ps, 2, plotme"})
         public static List<String> TAB_COMPLETED_ALIASES = Arrays.asList(
                 "plot",
                 "plots",
                 "p",
                 "plotsquared",
-                "plot2",
                 "p2",
                 "ps",
                 "2",
-                "plotme",
-                "plotz",
-                "ap"
+                "plotme"
         );
         @Comment("Whether PlotSquared should hook into MvDWPlaceholderAPI or not")
         public static boolean USE_MVDWAPI = true;
