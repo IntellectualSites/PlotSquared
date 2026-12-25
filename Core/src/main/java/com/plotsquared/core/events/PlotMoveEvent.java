@@ -67,10 +67,16 @@ public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEve
      *
      * @param x The X coordinate of the {@link PlotId}
      * @param y The Y coordinate of the {@link PlotId}
+     * @throws IllegalArgumentException if there is no plot with the given coordinates in the area, e.g. because it is out of bounds
      * @since TODO
      */
     public void setDestination(final int x, final int y) {
-        this.destination = Objects.requireNonNull(this.destination.getArea()).getPlot(PlotId.of(x, y));
+        final PlotId id = PlotId.of(x, y);
+        final Plot plot = Objects.requireNonNull(this.destination.getArea()).getPlot(id);
+        if (plot == null) {
+            throw new IllegalArgumentException("No plot with id " + id + " in area " + this.destination.getArea());
+        }
+        this.setDestination(plot);
     }
 
     /**

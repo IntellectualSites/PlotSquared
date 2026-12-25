@@ -87,6 +87,10 @@ public class Move extends SubCommand {
             }
         } else {
             tmpTargetPlot = area.getPlotAbs(plot1.getId());
+            if (tmpTargetPlot == null) { // the plot id is outside the bounds of the target area
+                player.sendMessage(TranslatableCaption.of("invalid.not_valid_plot_id"));
+                return CompletableFuture.completedFuture(false);
+            }
         }
         final PlotMoveEvent moveEvent = this.eventDispatcher.callMove(player, plot1, tmpTargetPlot);
         final Plot targetPlot = moveEvent.destination();
@@ -129,7 +133,8 @@ public class Move extends SubCommand {
                                 .tag("target", Tag.inserting(Component.text(p2)))
                                 .build()
                 );
-                this.eventDispatcher.callPostMove(player, oldPlotId, targetPlot);
+                // plot1 now has the id of the destination, while targetPlot is only an unowned placeholder
+                this.eventDispatcher.callPostMove(player, oldPlotId, plot1);
                 return true;
             } else {
                 player.sendMessage(TranslatableCaption.of("move.requires_unowned"));
