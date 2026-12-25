@@ -105,6 +105,26 @@ public final class PlaceholderRegistry {
                 .count();
     }
 
+    /**
+     * Count the likes or dislikes a player received on all of their plots. Merged plots are only counted once.
+     *
+     * @param player the player to count the reactions for
+     * @param like   {@code true} to count the likes, {@code false} to count the dislikes
+     * @return the number of reactions, or {@code 0} if {@link Settings.Ratings#USE_LIKES} is disabled
+     */
+    private static long countReactions(final @NonNull PlotPlayer<?> player, final boolean like) {
+        if (!Settings.Ratings.USE_LIKES) {
+            return 0;
+        }
+        return PlotQuery.newQuery()
+                .ownedBy(player)
+                .whereBasePlot()
+                .asStream()
+                .flatMap(plot -> plot.getLikes().values().stream())
+                .filter(reaction -> reaction == like)
+                .count();
+    }
+
     private void registerDefault() {
         final GlobalFlagContainer globalFlagContainer = GlobalFlagContainer.getInstance();
         for (final PlotFlag<?, ?> flag : globalFlagContainer.getRecognizedPlotFlags()) {
@@ -130,6 +150,8 @@ public final class PlaceholderRegistry {
                 .count())
         );
         this.createPlaceholder("plot_count", player -> Integer.toString(getGlobalPlotCount(player)));
+        this.createPlaceholder("plot_likes", player -> Long.toString(countReactions(player, true)));
+        this.createPlaceholder("plot_dislikes", player -> Long.toString(countReactions(player, false)));
         this.createPlaceholder("currentplot_alias", (player, plot) -> {
             if (plot.getAlias().isEmpty()) {
                 return legacyComponent(TranslatableCaption.of("info.none"), player);
