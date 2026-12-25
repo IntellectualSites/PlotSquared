@@ -255,24 +255,29 @@ public final class CaptionLoader {
      * @return {@code true} if the map was patched.
      */
     private boolean patch(final Map<String, String> map, final Locale locale) {
-        boolean modified = false;
-        Map<String, String> languageSpecific;
-        if (locale.equals(this.defaultLocale)) {
-            languageSpecific = this.defaultMessages;
-        } else {
-            languageSpecific = this.captionProvider.loadDefaults(locale);
-            if (languageSpecific == null) { // fallback for languages not provided
-                languageSpecific = this.defaultMessages;
+        final List<String> missingKeys = this.defaultMessages.keySet().stream()
+                .filter(key -> !map.containsKey(key))
+                .toList();
+        if (missingKeys.isEmpty()) {
+            return false;
+        }
+        Map<String, String> languageSpecific = this.defaultMessages;
+        if (!locale.equals(this.defaultLocale)) {
+            final Map<String, String> provided = this.captionProvider.loadDefaults(locale);
+            if (provided != null) {
+                languageSpecific = provided;
+            } else { // fallback for languages not provided
+                LOGGER.info(
+                        "The message file for locale '{}' is missing {} message(s), using the '{}' defaults for them. " +
+                                "You may be able to find updated translations at https://intellectualsites.crowdin.com/plotsquared",
+                        locale, missingKeys.size(), this.defaultLocale
+                );
             }
         }
-        for (Map.Entry<String, String> entry : this.defaultMessages.entrySet()) {
-            if (!map.containsKey(entry.getKey())) {
-                final String value = languageSpecific.getOrDefault(entry.getKey(), entry.getValue());
-                map.put(entry.getKey(), value);
-                modified = true;
-            }
+        for (final String key : missingKeys) {
+            map.put(key, languageSpecific.getOrDefault(key, this.defaultMessages.get(key)));
         }
-        return modified;
+        return true;
     }
 
 }
