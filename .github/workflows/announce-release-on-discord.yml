@@ -6,9 +6,29 @@ jobs:
   send_announcement:
     runs-on: ubuntu-latest
     steps:
+      - name: build changelog embed
+        id: changelog
+        # Discord limits the description of an embed to 4096 characters.
+        run: |
+          embeds=$(jq -c '
+            .release
+            | .html_url as $url
+            | reduce ((.body // "") | gsub("\r"; "") | split("\n")[]) as $line (
+                {skip: false, lines: []};
+                if ($line | test("^##? ")) then .skip = ($line | test("dependency updates"; "i")) else . end
+                | if .skip or ($line | test("^</?(details|summary)>")) then . else .lines += [$line] end
+              )
+            | .lines
+            | map(sub(" @(\\[\\S+\\]\\(\\S+\\)|[\\w-]+)(?<pr> \\(#\\d+\\))$"; "\(.pr)"))
+            | join("\n") | gsub("\n{3,}"; "\n\n") | sub("^\\s+"; "") | sub("\\s+$"; "")
+            | if length > 4000 then .[:4000] | sub("\n[^\n]*$"; "") | sub("(\\s*\n##? [^\n]*)?\\s*$"; "") + "\n…" else . end
+            | if . == "" then empty else [{title: "Changelog", url: $url, description: .}] end
+          ' "$GITHUB_EVENT_PATH")
+          echo "embeds=$embeds" >> "$GITHUB_OUTPUT"
       - name: send custom message with args
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_EMBEDS: ${{ steps.changelog.outputs.embeds }}
           DISCORD_USERNAME: PlotSquared Release
           DISCORD_AVATAR: https://raw.githubusercontent.com/IntellectualSites/Assets/main/plugins/PlotSquared/PlotSquared.png
         uses: Ilshidur/action-discord@0.4.0
