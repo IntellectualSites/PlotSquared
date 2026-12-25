@@ -29,6 +29,7 @@ import com.plotsquared.core.location.Location;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.StringMan;
@@ -116,7 +117,7 @@ public class Merge extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
                     TagResolver.resolver(
-                            "value", Tag.inserting(Component.text(
+                            "value", Tag.inserting(ComponentHelper.suggestCommand(
                                     "/plot merge <" + StringMan.join(values, " | ") + "> [removeroads]"
                             ))
                     )

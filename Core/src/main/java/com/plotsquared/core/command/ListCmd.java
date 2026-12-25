@@ -33,6 +33,7 @@ import com.plotsquared.core.plot.flag.implementations.DoneFlag;
 import com.plotsquared.core.plot.flag.implementations.PriceFlag;
 import com.plotsquared.core.plot.flag.implementations.ServerPlotFlag;
 import com.plotsquared.core.plot.world.PlotAreaManager;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.PlayerManager;
@@ -121,9 +122,16 @@ public class ListCmd extends SubCommand {
     }
 
     public void noArgs(PlotPlayer<?> player) {
+        final List<Component> values = new ArrayList<>();
+        for (final String argument : getArgumentList(player)) {
+            final String command = "/plot list " + argument;
+            values.add(argument.contains("<")
+                    ? ComponentHelper.suggestCommand(Component.text(argument), command)
+                    : ComponentHelper.runCommand(Component.text(argument), command));
+        }
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.subcommand_set_options_header"),
-                TagResolver.resolver("values", Tag.inserting(Component.text(Arrays.toString(getArgumentList(player)))))
+                TagResolver.resolver("values", Tag.inserting(ComponentHelper.join(values, Component.text(", "))))
         );
     }
 
@@ -157,16 +165,15 @@ public class ListCmd extends SubCommand {
 
         final Consumer<PlotQuery> plotConsumer = query -> {
             if (query == null) {
+                final String suggestion = new StringComparison<>(
+                        args[0],
+                        new String[]{"mine", "shared", "world", "all"}
+                ).getBestMatch();
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.did_you_mean"),
                         TagResolver.resolver(
                                 "value",
-                                Tag.inserting(Component.text(
-                                        new StringComparison<>(
-                                                args[0],
-                                                new String[]{"mine", "shared", "world", "all"}
-                                        ).getBestMatch()
-                                ))
+                                Tag.inserting(ComponentHelper.runCommand(Component.text(suggestion), "/plot list " + suggestion))
                         )
                 );
                 return;
@@ -340,7 +347,7 @@ public class ListCmd extends SubCommand {
                 if (args.length < (page == -1 ? 2 : 3)) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot list fuzzy <search...> [#]")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot list fuzzy <search...> [#]")))
                     );
                     return false;
                 }

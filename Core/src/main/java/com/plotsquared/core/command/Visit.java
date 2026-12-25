@@ -29,6 +29,7 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.flag.implementations.UntrustedVisitFlag;
 import com.plotsquared.core.plot.world.PlotAreaManager;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.TabCompletions;
@@ -221,7 +222,7 @@ public class Visit extends Command {
                         } else if (throwable != null || uuids.size() != 1) {
                             player.sendMessage(
                                     TranslatableCaption.of("commandconfig.command_syntax"),
-                                    TagResolver.resolver("value", Tag.inserting(Component.text(getUsage())))
+                                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
                             );
                         } else {
                             final UUID uuid = uuids.toArray(new UUID[0])[0];
@@ -308,7 +309,7 @@ public class Visit extends Command {
                 // /p v is invalid
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(Component.text(getUsage())))
+                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
                 );
                 return CompletableFuture.completedFuture(false);
             default:
@@ -342,7 +343,7 @@ public class Visit extends Command {
         );
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(Component.text(getUsage())))
+                TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
         );
     }
 

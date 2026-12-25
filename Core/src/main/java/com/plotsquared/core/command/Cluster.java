@@ -62,7 +62,10 @@ public class Cluster extends SubCommand {
 
     private static final Component[] AVAILABLE_ARGS = Stream.of(
             "list", "create", "delete", "resize", "invite", "kick", "leave", "helpers", "tp", "sethome"
-    ).map(s -> Component.text(s).style(Style.style(NamedTextColor.DARK_AQUA))).toArray(Component[]::new);
+    ).map(s -> ComponentHelper.suggestCommand(
+            Component.text(s, NamedTextColor.DARK_AQUA),
+            "list".equals(s) ? "/plot cluster list" : "/plot cluster " + s + " "
+    )).toArray(Component[]::new);
     private static final Component SEPARATOR = Component.text(", ").style(Style.style(NamedTextColor.GRAY));
 
     // list, create, delete, resize, invite, kick, leave, helpers, tp, sethome
@@ -92,7 +95,7 @@ public class Cluster extends SubCommand {
                 if (args.length != 1) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot cluster list")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot cluster list")))
                     );
                     return false;
                 }
@@ -112,22 +115,22 @@ public class Cluster extends SubCommand {
                     if (player.getUUID().equals(cluster.owner)) {
                         player.sendMessage(
                                 TranslatableCaption.of("cluster.cluster_list_element_owner"),
-                                TagResolver.resolver("cluster", Tag.inserting(Component.text(name)))
+                                TagResolver.resolver("cluster", Tag.inserting(clusterName(name, cluster)))
                         );
                     } else if (cluster.helpers.contains(player.getUUID())) {
                         player.sendMessage(
                                 TranslatableCaption.of("cluster.cluster_list_element_helpers"),
-                                TagResolver.resolver("cluster", Tag.inserting(Component.text(name)))
+                                TagResolver.resolver("cluster", Tag.inserting(clusterName(name, cluster)))
                         );
                     } else if (cluster.invited.contains(player.getUUID())) {
                         player.sendMessage(
                                 TranslatableCaption.of("cluster.cluster_list_element_invited"),
-                                TagResolver.resolver("cluster", Tag.inserting(Component.text(name)))
+                                TagResolver.resolver("cluster", Tag.inserting(clusterName(name, cluster)))
                         );
                     } else {
                         player.sendMessage(
                                 TranslatableCaption.of("cluster.cluster_list_element"),
-                                TagResolver.resolver("cluster", Tag.inserting(Component.text(cluster.toString())))
+                                TagResolver.resolver("cluster", Tag.inserting(clusterName(cluster.toString(), cluster)))
                         );
                     }
                 }
@@ -154,7 +157,7 @@ public class Cluster extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("/plot cluster create <name> <id-bot> <id-top>"))
+                                    Tag.inserting(ComponentHelper.suggestCommand("/plot cluster create <name> <id-bot> <id-top>"))
                             )
                     );
                     return false;
@@ -282,7 +285,7 @@ public class Cluster extends SubCommand {
                 if (args.length != 1 && args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot cluster delete [name]")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot cluster delete [name]")))
                     );
                     return false;
                 }
@@ -341,7 +344,7 @@ public class Cluster extends SubCommand {
                 if (args.length != 3) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot cluster resize [name]")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot cluster resize [name]")))
                     );
                     return false;
                 }
@@ -462,7 +465,7 @@ public class Cluster extends SubCommand {
                 if (args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot cluster invite <player>")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot cluster invite <player>")))
                     );
                     return false;
                 }
@@ -531,7 +534,7 @@ public class Cluster extends SubCommand {
                 if (args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot cluster kick <player>")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot cluster kick <player>")))
                     );
                     return false;
                 }
@@ -611,7 +614,7 @@ public class Cluster extends SubCommand {
                 if (args.length != 1 && args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot cluster leave [name]")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot cluster leave [name]")))
                     );
                     return false;
                 }
@@ -674,7 +677,7 @@ public class Cluster extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("/plot cluster members <add | remove> <player>"))
+                                    Tag.inserting(ComponentHelper.suggestCommand("/plot cluster members <add | remove> <player>"))
                             )
                     );
                     return false;
@@ -710,7 +713,7 @@ public class Cluster extends SubCommand {
                                 } else {
                                     player.sendMessage(
                                             TranslatableCaption.of("commandconfig.command_syntax"),
-                                            TagResolver.resolver("value", Tag.inserting(Component.text(
+                                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(
                                                     "/plot cluster members <add | remove> <player>"
                                             )))
                                     );
@@ -733,7 +736,7 @@ public class Cluster extends SubCommand {
                 if (args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot cluster tp <name>")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot cluster tp <name>")))
                     );
                     return false;
                 }
@@ -781,7 +784,7 @@ public class Cluster extends SubCommand {
                 if (args.length != 1 && args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot cluster info [name]")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot cluster info [name]")))
                     );
                 }
                 PlotArea area = player.getApplicablePlotArea();
@@ -843,7 +846,7 @@ public class Cluster extends SubCommand {
                 if (args.length != 1 && args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot cluster sethome")))
+                            TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot cluster sethome")))
                     );
                     return false;
                 }
@@ -885,6 +888,18 @@ public class Cluster extends SubCommand {
                 TagResolver.resolver("list", Tag.inserting(ComponentHelper.join(AVAILABLE_ARGS, SEPARATOR)))
         );
         return false;
+    }
+
+    /**
+     * Displays a cluster in a list, showing its information when clicked.
+     *
+     * @param text    the text to display
+     * @param cluster the cluster to show the information of
+     * @return the clickable text
+     * @since TODO
+     */
+    private static Component clusterName(final String text, final PlotCluster cluster) {
+        return ComponentHelper.runCommand(Component.text(text), "/plot cluster info " + cluster.getName());
     }
 
     private void removePlayerPlots(final PlotCluster cluster, final UUID uuid, final String world) {

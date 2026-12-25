@@ -36,6 +36,7 @@ import com.plotsquared.core.plot.flag.InternalFlag;
 import com.plotsquared.core.plot.flag.PlotFlag;
 import com.plotsquared.core.plot.flag.types.IntegerFlag;
 import com.plotsquared.core.plot.flag.types.ListFlag;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.StringComparison;
@@ -93,7 +94,7 @@ public final class FlagCommand extends Command {
                 TranslatableCaption.of("commandconfig.command_syntax"),
                 TagResolver.resolver(
                         "value",
-                        Tag.inserting(Component.text("/plot flag <set | remove | add | list | info> <flag> <value>"))
+                        Tag.inserting(ComponentHelper.suggestCommand("/plot flag <set | remove | add | list | info> <flag> <value>"))
                 )
         );
         return true;
@@ -232,7 +233,7 @@ public final class FlagCommand extends Command {
                     if (best != null) {
                         player.sendMessage(
                                 TranslatableCaption.of("flag.not_valid_flag_suggested"),
-                                TagResolver.resolver("value", Tag.inserting(Component.text(best)))
+                                TagResolver.resolver("value", Tag.inserting(ComponentHelper.runCommand(Component.text(best), "/plot flag info " + best)))
                         );
                         suggested = true;
                     }
@@ -343,7 +344,7 @@ public final class FlagCommand extends Command {
         if (args.length < 2) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("/plot flag set <flag> <value>")))
+                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot flag set <flag> <value>")))
             );
             return;
         }
@@ -408,7 +409,7 @@ public final class FlagCommand extends Command {
         if (args.length < 2) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("/plot flag add <flag> <values>")))
+                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot flag add <flag> <values>")))
             );
             return;
         }
@@ -483,7 +484,7 @@ public final class FlagCommand extends Command {
         if (args.length != 1 && args.length != 2) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("/plot flag remove <flag> [values]")))
+                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot flag remove <flag> [values]")))
             );
             return;
         }
@@ -660,7 +661,7 @@ public final class FlagCommand extends Command {
         if (args.length < 1) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("/plot flag info <flag>")))
+                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand("/plot flag info <flag>")))
             );
             return;
         }

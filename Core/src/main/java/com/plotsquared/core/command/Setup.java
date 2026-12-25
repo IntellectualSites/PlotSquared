@@ -28,6 +28,7 @@ import com.plotsquared.core.player.PlayerMetaDataKeys;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.setup.SetupProcess;
 import com.plotsquared.core.setup.SetupStep;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.SetupUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
@@ -82,7 +83,7 @@ public class Setup extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("Use /plot setup to start a setup process."))
+                                    Tag.inserting(ComponentHelper.suggestCommand(Component.text("Use /plot setup to start a setup process."), "/plot setup"))
                             )
                     );
                     return true;

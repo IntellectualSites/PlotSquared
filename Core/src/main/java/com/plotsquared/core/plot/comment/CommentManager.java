@@ -26,6 +26,7 @@ import com.plotsquared.core.player.MetaDataAccess;
 import com.plotsquared.core.player.MetaDataKey;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.task.RunnableVal;
 import com.plotsquared.core.util.task.TaskManager;
 import com.plotsquared.core.util.task.TaskTime;
@@ -67,14 +68,17 @@ public class CommentManager {
                             total = count.get();
                         }
                         if ((size.decrementAndGet() == 0) && (total > 0)) {
+                            TagResolver resolver = TagResolver.builder()
+                                    .tag("amount", Tag.inserting(Component.text(total)))
+                                    .tag("command", Tag.inserting(ComponentHelper.runCommand("/plot inbox")))
+                                    .build();
                             player.sendTitle(
                                     StaticCaption.of(""),
                                     TranslatableCaption.of("comment.inbox_notification"),
-                                    TagResolver.builder()
-                                            .tag("amount", Tag.inserting(Component.text(total)))
-                                            .tag("command", Tag.inserting(Component.text("/plot inbox")))
-                                            .build()
+                                    resolver
                             );
+                            // Titles can't be clicked, so the notification is sent to the chat as well
+                            player.sendMessage(TranslatableCaption.of("comment.inbox_notification"), resolver);
                         }
                     }
                 });

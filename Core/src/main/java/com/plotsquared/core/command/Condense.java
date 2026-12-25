@@ -25,6 +25,7 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotId;
 import com.plotsquared.core.plot.world.PlotAreaManager;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.WorldUtil;
 import com.plotsquared.core.util.task.TaskManager;
@@ -70,7 +71,7 @@ public class Condense extends SubCommand {
         if (args.length != 2 && args.length != 3) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text(
+                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(
                             "/plot condense <area> <start | stop | info> [radius]"
                     )))
             );
@@ -88,7 +89,7 @@ public class Condense extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("/plot condense" + area + " start " + "<radius>"))
+                                    Tag.inserting(ComponentHelper.suggestCommand("/plot condense " + area + " start <radius>"))
                             )
                     );
                     return false;
@@ -234,7 +235,7 @@ public class Condense extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("/plot condense " + area + " info <radius>"))
+                                    Tag.inserting(ComponentHelper.suggestCommand("/plot condense " + area + " info <radius>"))
                             )
                     );
                     return false;
@@ -280,7 +281,7 @@ public class Condense extends SubCommand {
                 TranslatableCaption.of("commandconfig.command_syntax"),
                 TagResolver.resolver(
                         "value",
-                        Tag.inserting(Component.text("/plot condense " + area.getWorldName() + " <start | stop | info> [radius]"))
+                        Tag.inserting(ComponentHelper.suggestCommand("/plot condense " + area.getWorldName() + " <start | stop | info> [radius]"))
                 )
         );
         return false;

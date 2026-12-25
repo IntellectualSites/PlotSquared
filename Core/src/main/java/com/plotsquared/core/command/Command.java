@@ -24,6 +24,7 @@ import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.permissions.PermissionHolder;
 import com.plotsquared.core.player.PlotPlayer;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.StringComparison;
 import com.plotsquared.core.util.StringMan;
@@ -248,7 +249,7 @@ public abstract class Command {
         if (page < 0) {
             page = 0;
         }
-        int totalPages = (int) Math.floor((double) c.size() / size);
+        int totalPages = Math.max((c.size() - 1) / size, 0);
         if (page > totalPages) {
             page = totalPages;
         }
@@ -341,7 +342,7 @@ public abstract class Command {
             if (commands.isEmpty()) {
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.did_you_mean"),
-                        TagResolver.resolver("value", Tag.inserting(Component.text(MainCommand.getInstance().help.getUsage())))
+                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(MainCommand.getInstance().help.getUsage())))
                 );
                 return CompletableFuture.completedFuture(false);
             }
@@ -354,6 +355,7 @@ public abstract class Command {
             for (Command current : commands) {
                 int match = getMatch(allArgs, current, player);
                 if (match > best) {
+                    best = match;
                     cmd = current;
                 }
             }
@@ -362,7 +364,7 @@ public abstract class Command {
             }
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.did_you_mean"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text(cmd.getUsage())))
+                    TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(cmd.getUsage())))
             );
             return CompletableFuture.completedFuture(false);
         }
@@ -397,7 +399,7 @@ public abstract class Command {
                 // TODO improve or remove the Argument system
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(Component.text(StringMan.join(fullSplit, " "))))
+                        TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(StringMan.join(fullSplit, " "))))
                 );
                 return false;
             }
@@ -511,7 +513,7 @@ public abstract class Command {
     public void sendUsage(PlotPlayer<?> player) {
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(Component.text(getUsage())))
+                TagResolver.resolver("value", Tag.inserting(ComponentHelper.suggestCommand(getUsage())))
         );
     }
 

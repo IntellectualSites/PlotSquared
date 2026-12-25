@@ -26,6 +26,8 @@ import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.util.task.TaskManager;
 import com.plotsquared.core.util.task.TaskTime;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -57,7 +59,11 @@ public class CmdConfirm {
                     TagResolver.builder()
                             .tag("command", Tag.inserting(Component.text(commandStr)))
                             .tag("timeout", Tag.inserting(Component.text(Settings.Confirmation.CONFIRMATION_TIMEOUT_SECONDS)))
-                            .tag("value", Tag.inserting(Component.text("/plot confirm")))
+                            .tag("value", Tag.inserting(Component.text("/plot confirm")
+                                    .clickEvent(ClickEvent.runCommand("/plot confirm"))
+                                    .hoverEvent(HoverEvent.showText(TranslatableCaption
+                                            .of("confirm.confirm_hover")
+                                            .toComponent(player)))))
                             .build()
             );
         }

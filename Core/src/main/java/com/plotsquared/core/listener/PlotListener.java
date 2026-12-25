@@ -54,6 +54,7 @@ import com.plotsquared.core.plot.flag.implementations.TimeFlag;
 import com.plotsquared.core.plot.flag.implementations.TitlesFlag;
 import com.plotsquared.core.plot.flag.implementations.WeatherFlag;
 import com.plotsquared.core.plot.flag.types.TimedFlag;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.task.TaskManager;
 import com.plotsquared.core.util.task.TaskTime;
@@ -551,7 +552,10 @@ public class PlotListener {
     private void notifyPlotOwner(final PlotPlayer<?> player, final Plot plot, final PlotPlayer<?> owner, final Caption caption) {
         TagResolver resolver = TagResolver.builder()
                 .tag("player", Tag.inserting(Component.text(player.getName())))
-                .tag("plot", Tag.inserting(Component.text(plot.getId().toString())))
+                .tag("plot", Tag.inserting(ComponentHelper.runCommand(
+                        Component.text(plot.getId().toString()),
+                        "/plot visit " + plot.getArea() + ";" + plot.getId()
+                )))
                 .tag("area", Tag.inserting(Component.text(String.valueOf(plot.getArea()))))
                 .build();
         if (!Settings.Chat.NOTIFICATION_AS_ACTIONBAR) {
