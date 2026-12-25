@@ -30,15 +30,22 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class HelpPage {
 
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
     private final List<HelpObject> helpObjects;
     private final TagResolver pageHeaderResolver;
+    private final String baseCommand;
+    private final int currentPage;
+    private final int maxPages;
 
     public HelpPage(CommandCategory category, int currentPage, int maxPages) {
         this.helpObjects = new ArrayList<>();
+        this.baseCommand = "/plot help " + (category == null ? "all" : category.name().toLowerCase(Locale.ENGLISH));
+        this.currentPage = currentPage;
+        this.maxPages = maxPages;
         this.pageHeaderResolver = TagResolver.builder()
                 .tag("category", Tag.inserting(Component.text(category == null ? "ALL" : category.name())))
                 .tag("current", Tag.inserting(Component.text(currentPage + 1)))
@@ -58,12 +65,38 @@ public class HelpPage {
                     )))
                     .tag("help_objects", Tag.inserting(ComponentHelper.join(this.helpObjects, Component.text("\n"))))
                     .tag("footer", Tag.inserting(TranslatableCaption.of("help.help_footer").toComponent(player)))
+                    .tag("navigation", Tag.inserting(buildNavigation(player)))
                     .build();
             player.sendMessage(
-                    StaticCaption.of("<header>\n<page_header>\n<help_objects>\n<footer>"),
+                    StaticCaption.of("<header>\n<page_header>\n<help_objects>\n<navigation><footer>"),
                     contentResolver
             );
         }
+    }
+
+    /**
+     * Builds the line with the clickable links to the previous and next page.
+     *
+     * @param player the player to build the navigation for
+     * @return the navigation including a trailing line break, or an empty component if there is only one page
+     * @since TODO
+     */
+    private Component buildNavigation(PlotPlayer<?> player) {
+        if (this.maxPages == 0) {
+            return Component.empty();
+        }
+        int previous = Math.max(this.currentPage, 1);
+        int next = Math.min(this.currentPage + 2, this.maxPages + 1);
+        return Component.text()
+                .append(TranslatableCaption.of("list.page_turn").toComponent(
+                        player, TagResolver.builder()
+                                .tag("command1", Tag.preProcessParsed(this.baseCommand + " " + previous))
+                                .tag("command2", Tag.preProcessParsed(this.baseCommand + " " + next))
+                                .tag("clickable", Tag.inserting(TranslatableCaption.of("list.clickable").toComponent(player)))
+                                .build()
+                ))
+                .append(Component.newline())
+                .build();
     }
 
     public void addHelpItem(HelpObject object) {
