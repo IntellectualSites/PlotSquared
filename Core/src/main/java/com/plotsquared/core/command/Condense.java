@@ -78,7 +78,7 @@ public class Condense extends SubCommand {
         }
         PlotArea area = this.plotAreaManager.getPlotAreaByString(args[0]);
         if (area == null || !this.worldUtil.isWorld(area.getWorldName())) {
-            player.sendMessage(TranslatableCaption.of("invalid.invalid_area"));
+            player.sendMessage(TranslatableCaption.of("condense.invalid_area"));
             return false;
         }
         switch (args[1].toLowerCase()) {

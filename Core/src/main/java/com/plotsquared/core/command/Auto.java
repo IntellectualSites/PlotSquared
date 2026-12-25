@@ -304,7 +304,10 @@ public class Auto extends SubCommand {
             ) && !player.hasPermission("plots.admin.command.schematic")) {
                 player.sendMessage(
                         TranslatableCaption.of("permission.no_permission"),
-                        TagResolver.resolver("node", Tag.inserting(Component.text("plots.claim.%s0")))
+                        TagResolver.resolver(
+                                "node",
+                                Tag.inserting(Component.text(Permission.PERMISSION_CLAIM_SCHEMATIC.format(schematic)))
+                        )
                 );
                 return true;
             }
