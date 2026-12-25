@@ -512,6 +512,16 @@ public class Settings extends Config {
         @Comment("Should the plot chat be logged to console?")
         public static boolean LOG_PLOTCHAT_TO_CONSOLE = true;
 
+        @Comment({"Whether a boss bar should be shown to players while they are on a plot and their messages are sent to plot chat.",
+                "The text can be changed with the lang key \"chat.plot_chat_bossbar\"."})
+        public static boolean PLOT_CHAT_BOSSBAR = false;
+
+        @Comment("The color of the plot chat boss bar. One of: pink, blue, red, green, yellow, purple, white")
+        public static String PLOT_CHAT_BOSSBAR_COLOR = "yellow";
+
+        @Comment("The style of the plot chat boss bar. One of: progress, notched_6, notched_10, notched_12, notched_20")
+        public static String PLOT_CHAT_BOSSBAR_STYLE = "progress";
+
         @Comment({"Whether an action bar message should be send over a chat message for notification purposes such for the ",
                 "notify-enter, notify-leave, greeting or farewell flag."})
         public static boolean NOTIFICATION_AS_ACTIONBAR = false;
