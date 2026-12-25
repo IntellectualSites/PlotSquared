@@ -129,16 +129,18 @@ public class Comment extends SubCommand {
 
     @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
-        if (args.length == 1) {
-            return CommentManager.inboxes.keySet().stream()
-                    .filter(inbox -> inbox.startsWith(args[0].toLowerCase(Locale.ROOT)))
-                    .sorted()
-                    .map(inbox -> new Command(null, true, inbox, "", RequiredType.PLAYER, CommandCategory.CHAT) {
-                    })
-                    .collect(Collectors.toCollection(LinkedList::new));
+        // A trailing space is either passed as an empty last argument or, by the async tab completion, only indicated by "space"
+        final int completedArgs = space ? args.length : args.length - 1;
+        if (completedArgs > 0) {
+            return Collections.emptyList();
         }
-        // The remaining arguments are the free-form comment message
-        return Collections.emptyList();
+        final String input = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        return CommentManager.inboxes.keySet().stream()
+                .filter(inbox -> inbox.startsWith(input))
+                .sorted()
+                .map(inbox -> new Command(null, true, inbox, "", RequiredType.PLAYER, CommandCategory.CHAT) {
+                })
+                .collect(Collectors.toCollection(LinkedList::new));
     }
 
 }
