@@ -26,6 +26,9 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+import java.util.Collection;
+import java.util.List;
+
 public class FeedFlag extends TimedFlag<Integer, FeedFlag> {
 
     public static final FeedFlag FEED_NOTHING = new FeedFlag(new Timed<>(0, 0));
@@ -66,6 +69,11 @@ public class FeedFlag extends TimedFlag<Integer, FeedFlag> {
     @Override
     public String getExample() {
         return "10 5";
+    }
+
+    @Override
+    public Collection<String> getTabCompletions() {
+        return List.of("1 1", "5 1", "10 5", "30 10", "60 20");
     }
 
     @Override

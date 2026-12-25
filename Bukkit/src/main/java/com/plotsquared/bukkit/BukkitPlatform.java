@@ -36,6 +36,7 @@ import com.plotsquared.bukkit.listener.EntityEventListener;
 import com.plotsquared.bukkit.listener.ProjectileEventListener1211;
 import com.plotsquared.bukkit.listener.EntitySpawnListener;
 import com.plotsquared.bukkit.listener.HighFreqBlockEventListener;
+import com.plotsquared.bukkit.listener.EntityBreakEventBridge;
 import com.plotsquared.bukkit.listener.PaperListener;
 import com.plotsquared.bukkit.listener.PlayerEventListener;
 import com.plotsquared.bukkit.listener.PlayerEventListener1201;
@@ -371,7 +372,9 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
         }
 
         if (Settings.Enabled_Components.EVENTS) {
-            getServer().getPluginManager().registerEvents(injector().getInstance(PlayerEventListener.class), this);
+            PlayerEventListener playerEventListener = injector().getInstance(PlayerEventListener.class);
+            getServer().getPluginManager().registerEvents(playerEventListener, this);
+            EntityBreakEventBridge.register(this, playerEventListener);
             if (minecraftVersion().isNewerOrEqualThan(21, 9)) {
                 getServer().getPluginManager().registerEvents(injector().getInstance(EntityEventListener1219.class), this);
             }
@@ -1328,6 +1331,11 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                 LOGGER.info("Copied language file 'messages_{}.json'", language);
             }
         }
+    }
+
+    @Override
+    public void updateCommands() {
+        Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
     }
 
     @NonNull

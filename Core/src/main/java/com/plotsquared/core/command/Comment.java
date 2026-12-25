@@ -32,7 +32,11 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 @CommandDeclaration(command = "comment",
         aliases = {"msg"},
@@ -121,6 +125,22 @@ public class Comment extends SubCommand {
 
         player.sendMessage(TranslatableCaption.of("comment.comment_added"));
         return true;
+    }
+
+    @Override
+    public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
+        // A trailing space is either passed as an empty last argument or, by the async tab completion, only indicated by "space"
+        final int completedArgs = space ? args.length : args.length - 1;
+        if (completedArgs > 0) {
+            return Collections.emptyList();
+        }
+        final String input = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        return CommentManager.inboxes.keySet().stream()
+                .filter(inbox -> inbox.startsWith(input))
+                .sorted()
+                .map(inbox -> new Command(null, true, inbox, "", RequiredType.PLAYER, CommandCategory.CHAT) {
+                })
+                .collect(Collectors.toCollection(LinkedList::new));
     }
 
 }

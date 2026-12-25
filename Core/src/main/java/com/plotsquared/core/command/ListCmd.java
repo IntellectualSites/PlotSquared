@@ -314,7 +314,7 @@ public class ListCmd extends SubCommand {
                     );
                     return false;
                 }
-                if (this.econHandler.isSupported()) {
+                if (!this.econHandler.isSupported()) {
                     break;
                 }
                 plotConsumer.accept(PlotQuery.newQuery().allPlots().thatPasses(plot -> plot.getFlag(PriceFlag.class) > 0));

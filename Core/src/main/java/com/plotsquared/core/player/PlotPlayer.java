@@ -35,6 +35,7 @@ import com.plotsquared.core.database.DBFunc;
 import com.plotsquared.core.events.TeleportCause;
 import com.plotsquared.core.location.Location;
 import com.plotsquared.core.permissions.NullPermissionProfile;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.permissions.PermissionHandler;
 import com.plotsquared.core.permissions.PermissionProfile;
 import com.plotsquared.core.plot.Plot;
@@ -42,6 +43,7 @@ import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotCluster;
 import com.plotsquared.core.plot.PlotId;
 import com.plotsquared.core.plot.PlotWeather;
+import com.plotsquared.core.plot.flag.implementations.ChatFlag;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.plot.world.SinglePlotArea;
@@ -560,6 +562,25 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      */
     public void removeAttribute(String key) {
         removePersistentMeta("attrib_" + key);
+    }
+
+    /**
+     * Check if messages this player sends on the given plot are sent to plot chat instead of the regular chat.
+     *
+     * @param plot the plot the player is on
+     * @return {@code true} if messages are sent to plot chat
+     * @since TODO
+     */
+    public boolean isInPlotChat(final @NonNull Plot plot) {
+        final PlotArea area = plot.getArea();
+        if (area == null) {
+            return false;
+        }
+        if (!area.isForcingPlotChat()
+                && !(plot.getFlag(ChatFlag.class) && area.isPlotChat() && this.getAttribute("chat"))) {
+            return false;
+        }
+        return !plot.isDenied(this.getUUID()) || this.hasPermission(Permission.PERMISSION_ADMIN_CHAT_BYPASS);
     }
 
     /**

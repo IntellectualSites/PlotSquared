@@ -21,6 +21,7 @@ package com.plotsquared.bukkit.listener;
 import com.destroystokyo.paper.MaterialTags;
 import com.google.common.base.Charsets;
 import com.google.inject.Inject;
+import com.plotsquared.bukkit.BukkitCommand;
 import com.plotsquared.bukkit.player.BukkitPlayer;
 import com.plotsquared.bukkit.util.BukkitEntityUtil;
 import com.plotsquared.bukkit.util.BukkitUtil;
@@ -45,7 +46,6 @@ import com.plotsquared.core.plot.PlotInventory;
 import com.plotsquared.core.plot.flag.FlagContainer;
 import com.plotsquared.core.plot.flag.implementations.AnimalInteractFlag;
 import com.plotsquared.core.plot.flag.implementations.BlockedCmdsFlag;
-import com.plotsquared.core.plot.flag.implementations.ChatFlag;
 import com.plotsquared.core.plot.flag.implementations.DenyPortalTravelFlag;
 import com.plotsquared.core.plot.flag.implementations.DenyPortalsFlag;
 import com.plotsquared.core.plot.flag.implementations.DenyTeleportFlag;
@@ -128,6 +128,7 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
@@ -479,6 +480,18 @@ public class PlayerEventListener implements Listener {
                 return;
             }
         }
+    }
+
+    @EventHandler
+    public void onCommandSend(final PlayerCommandSendEvent event) {
+        event.getCommands().removeIf(name -> {
+            final String alias = name.substring(name.indexOf(':') + 1).toLowerCase(Locale.ENGLISH);
+            if (Settings.Enabled_Components.TAB_COMPLETED_ALIASES.contains(alias)) {
+                return false;
+            }
+            final PluginCommand command = Bukkit.getPluginCommand(name);
+            return command != null && command.getExecutor() instanceof BukkitCommand;
+        });
     }
 
     private String replaceAliases(String msg, String part) {
@@ -931,11 +944,7 @@ public class PlayerEventListener implements Listener {
         if (plot == null) {
             return;
         }
-        if (!((plot.getFlag(ChatFlag.class) && area.isPlotChat() && plotPlayer.getAttribute("chat"))
-                || area.isForcingPlotChat())) {
-            return;
-        }
-        if (plot.isDenied(plotPlayer.getUUID()) && !plotPlayer.hasPermission(Permission.PERMISSION_ADMIN_CHAT_BYPASS)) {
+        if (!plotPlayer.isInPlotChat(plot)) {
             return;
         }
         event.setCancelled(true);
@@ -1622,12 +1631,25 @@ public class PlayerEventListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHangingBreakByEntity(HangingBreakByEntityEvent event) {
-        Entity remover = event.getRemover();
+        if (shouldCancelEntityBreak(event.getRemover(), event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Checks whether an entity (hanging entities, but also other block-attached entities such as cushions) may be broken by
+     * the given remover. Sends the no-permission message to the player if not.
+     *
+     * @param remover the entity breaking it (player, projectile, ...)
+     * @param entity  the entity being broken
+     * @return {@code true} if the break should be cancelled
+     */
+    boolean shouldCancelEntityBreak(Entity remover, Entity entity) {
         if (remover instanceof Player p) {
-            Location location = BukkitUtil.adapt(event.getEntity().getLocation());
+            Location location = BukkitUtil.adapt(entity.getLocation());
             PlotArea area = location.getPlotArea();
             if (area == null) {
-                return;
+                return false;
             }
             BukkitPlayer pp = BukkitUtil.adapt(p);
             Plot plot = area.getPlot(location);
@@ -1640,7 +1662,7 @@ public class PlayerEventListener implements Listener {
                                     Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_ROAD)
                             )
                     );
-                    event.setCancelled(true);
+                    return true;
                 }
             } else if (!plot.hasOwner()) {
                 if (!pp.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)) {
@@ -1651,11 +1673,11 @@ public class PlayerEventListener implements Listener {
                                     Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)
                             )
                     );
-                    event.setCancelled(true);
+                    return true;
                 }
             } else if (!plot.isAdded(pp.getUUID())) {
                 if (plot.getFlag(HangingBreakFlag.class)) {
-                    return;
+                    return false;
                 }
                 if (!pp.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_OTHER)) {
                     pp.sendMessage(
@@ -1665,20 +1687,20 @@ public class PlayerEventListener implements Listener {
                                     Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_OTHER)
                             )
                     );
-                    event.setCancelled(true);
                     plot.debug(p.getName()
                             + " could not break hanging entity because hanging-break = false");
+                    return true;
                 }
             }
         } else if (remover instanceof Projectile p) {
             if (p.getShooter() instanceof Player shooter) {
-                Location location = BukkitUtil.adapt(event.getEntity().getLocation());
+                Location location = BukkitUtil.adapt(entity.getLocation());
                 PlotArea area = location.getPlotArea();
                 if (area == null) {
-                    return;
+                    return false;
                 }
                 BukkitPlayer player = BukkitUtil.adapt(shooter);
-                Plot plot = area.getPlot(BukkitUtil.adapt(event.getEntity().getLocation()));
+                Plot plot = area.getPlot(BukkitUtil.adapt(entity.getLocation()));
                 if (plot != null) {
                     if (!plot.hasOwner()) {
                         if (!player.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)) {
@@ -1689,7 +1711,7 @@ public class PlayerEventListener implements Listener {
                                             Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)
                                     )
                             );
-                            event.setCancelled(true);
+                            return true;
                         }
                     } else if (!plot.isAdded(player.getUUID())) {
                         if (!plot.getFlag(HangingBreakFlag.class)) {
@@ -1701,17 +1723,18 @@ public class PlayerEventListener implements Listener {
                                                 Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_OTHER)
                                         )
                                 );
-                                event.setCancelled(true);
                                 plot.debug(player.getName()
                                         + " could not break hanging entity because hanging-break = false");
+                                return true;
                             }
                         }
                     }
                 }
             }
         } else {
-            event.setCancelled(true);
+            return true;
         }
+        return false;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
