@@ -617,6 +617,10 @@ public class BlockEventListener implements Listener {
             if (!plot.getFlag(FrogspawnHatchFlag.class)) {
                 plot.debug("Frogspawn could not hatch because frogspawn-hatch = false");
                 event.setCancelled(true);
+                // Unlike sniffer eggs, frogspawn doesn't try to hatch again after being cancelled.
+                // Placing it again schedules a new attempt, so it can still hatch once the flag is changed.
+                block.setType(Material.AIR, false);
+                block.setType(Material.FROGSPAWN);
             }
             return;
         }
