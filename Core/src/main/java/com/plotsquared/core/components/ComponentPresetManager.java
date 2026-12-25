@@ -195,6 +195,23 @@ public class ComponentPresetManager {
                     return false;
                 }
 
+                final String componentName = componentPreset.component().name().toLowerCase();
+                if (!player.hasPermission(Permission.PERMISSION_SET_COMPONENT.format(componentName))) {
+                    getPlayer().sendMessage(
+                            TranslatableCaption.of("permission.no_permission"),
+                            TagResolver.resolver(
+                                    "node",
+                                    Tag.inserting(Component.text(
+                                            Permission.PERMISSION_SET_COMPONENT.format(componentName)
+                                    ))
+                            )
+                    );
+                    return false;
+                }
+                if (!PatternUtil.checkMaterialPermissions(player, componentName, componentPreset.pattern())) {
+                    return false;
+                }
+
                 if (plot.getRunning() > 0) {
                     getPlayer().sendMessage(TranslatableCaption.of("errors.wait_for_timer"));
                     return false;

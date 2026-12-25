@@ -20,8 +20,10 @@ package com.plotsquared.core.command;
 
 import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.PatternUtil;
 import com.plotsquared.core.util.StringMan;
 import com.sk89q.worldedit.command.util.SuggestionHelper;
 import com.sk89q.worldedit.world.biome.BiomeType;
@@ -56,6 +58,20 @@ public class Biome extends SetCommand {
                     StaticCaption.of(
                             TranslatableCaption.of("commandconfig.subcommand_set_options_header_only").getComponent(player)
                                     + StringMan.join(BiomeType.REGISTRY.values(), separator)
+                    )
+            );
+            return false;
+        }
+        String biomeId = biome.getId().toLowerCase(Locale.ENGLISH);
+        if (biomeId.startsWith("minecraft:")) {
+            biomeId = biomeId.substring(10);
+        }
+        if (!PatternUtil.hasMaterialPermission(player, Permission.PERMISSION_SET_BIOME.toString(), biomeId)) {
+            player.sendMessage(
+                    TranslatableCaption.of("permission.no_permission"),
+                    TagResolver.resolver(
+                            "node",
+                            Tag.inserting(Component.text(Permission.PERMISSION_SET_BIOME + "." + biomeId))
                     )
             );
             return false;

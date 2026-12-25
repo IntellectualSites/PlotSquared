@@ -202,6 +202,11 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
     }
 
     @Override
+    public final boolean isPermissionNegated(final @NonNull String permission) {
+        return this.permissionProfile.isPermissionNegated(permission);
+    }
+
+    @Override
     public final boolean hasPermission(@NonNull String permission, boolean notify) {
         if (!hasPermission(permission)) {
             if (notify) {

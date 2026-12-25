@@ -156,6 +156,10 @@ public class Set extends SubCommand {
                             return true;
                         }
 
+                        if (!PatternUtil.checkMaterialPermissions(player, component, material)) {
+                            return false;
+                        }
+
                         Pattern pattern = PatternUtil.parse(player, material, false);
 
                         if (plot.getRunning() > 0) {

@@ -207,7 +207,9 @@ public enum Permission implements ComponentLike {
     PERMISSION_ADMIN_FLIGHT("plots.admin.flight"),
     PERMISSION_ADMIN_COMPONENTS_OTHER("plots.admin.component.other"),
     PERMISSION_ADMIN_BYPASS_BORDER("plots.admin.border.bypass"),
-    PERMISSION_ADMIN_BYPASS_ECON("plots.admin.econ.bypass");
+    PERMISSION_ADMIN_BYPASS_ECON("plots.admin.econ.bypass"),
+    PERMISSION_SET_COMPONENT_VALUE("plots.set.%s.%s"),
+    PERMISSION_ADMIN_SET_UNRESTRICTED("plots.admin.set.unrestricted");
     //</editor-fold>
 
     private final String text;
