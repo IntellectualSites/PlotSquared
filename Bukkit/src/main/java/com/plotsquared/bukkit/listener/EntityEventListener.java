@@ -431,7 +431,8 @@ public class EntityEventListener implements Listener {
                 }
                 return;
             }
-        } else if (e.getType().name().equals("COPPER_GOLEM")) {
+        } else if (e.getType().name().equals("COPPER_GOLEM")
+                && event.getTo().name().endsWith("COPPER_GOLEM_STATUE")) {
             // see another flag
             return;
         }

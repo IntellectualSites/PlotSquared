@@ -104,6 +104,11 @@ public class EntityEventListener1219 implements Listener {
             return;
         }
 
+        // Ignore event calling by other mechanics like Copper Golem poste switching:
+        if (event.getTo() != Material.AIR && event.getTo() != Material.WATER) {
+            return;
+        }
+
         if (event.getEntity().getType() != EntityType.PLAYER) {
             return;
         }
