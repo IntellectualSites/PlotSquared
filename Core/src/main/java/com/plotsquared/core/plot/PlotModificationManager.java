@@ -688,6 +688,47 @@ public final class PlotModificationManager {
     }
 
     /**
+     * Count the plots {@link #autoMerge(Direction, int, UUID, PlotPlayer, boolean)} would add to this plot, without merging
+     * anything. Roads between plots that are already merged together don't count. In rare cases, fewer plots may end up being
+     * added when merging.
+     *
+     * @param dir  the direction to merge
+     * @param max  the max number of merges to do
+     * @param uuid the UUID it is allowed to merge with
+     * @return the number of plots that are expected to be added
+     * @since TODO
+     */
+    public int countAutoMerge(final @NonNull Direction dir, final int max, final @NonNull UUID uuid) {
+        if (!this.plot.hasOwner() || max <= 0) {
+            return 0;
+        }
+        // Has to visit the plots in the same order as autoMerge, as that decides which plots still fit into the limit
+        final Direction[] directions = dir == Direction.ALL
+                ? new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}
+                : new Direction[]{dir};
+        final Set<Plot> connected = this.plot.getConnectedPlots();
+        final Set<Plot> merged = new HashSet<>(connected);
+        final ArrayDeque<Plot> frontier = new ArrayDeque<>(connected);
+        int added = 0;
+        Plot current;
+        while ((current = frontier.poll()) != null) {
+            for (final Direction direction : directions) {
+                final Plot other = current.getRelative(direction);
+                if (other == null || merged.contains(other) || !other.isOwner(uuid)) {
+                    continue;
+                }
+                final Set<Plot> plots = other.getConnectedPlots();
+                if (plots.size() <= max - added) {
+                    merged.addAll(plots);
+                    frontier.addAll(plots);
+                    added += plots.size();
+                }
+            }
+        }
+        return added;
+    }
+
+    /**
      * Moves a plot physically, as well as the corresponding settings.
      *
      * @param destination Plot moved to
