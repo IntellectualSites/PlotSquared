@@ -732,13 +732,13 @@ public class BlockEventListener implements Listener {
                 <-----O-----> x
              */
             if (BukkitUtil.adapt(location.clone().add(-1, 0, 1)  /* A */).getPlot() != null
-                    || BukkitUtil.adapt(location.clone().add(1, 0, 0)   /* B */).getPlot() != null
+                    || BukkitUtil.adapt(location.clone().add(0, 0, 1)   /* B */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(1, 0, 1)   /* C */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(-1, 0, 0)  /* D */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(1, 0, 0)   /* E */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(-1, 0, -1) /* F */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(0, 0, -1)  /* G */).getPlot() != null
-                    || BukkitUtil.adapt(location.clone().add(1, 0, 1)   /* H */).getPlot() != null) {
+                    || BukkitUtil.adapt(location.clone().add(1, 0, -1)  /* H */).getPlot() != null) {
                 event.setCancelled(true);
             }
         }
