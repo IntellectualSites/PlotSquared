@@ -492,6 +492,10 @@ public abstract class PlotArea implements ComponentLike {
         options.put("economy.prices.claim", 100);
         options.put("economy.prices.merge", 100);
         options.put("economy.prices.sell", 100);
+        options.put("economy.prices.add", 0);
+        options.put("economy.prices.trust", 0);
+        options.put("economy.prices.biome", 0);
+        options.put("economy.prices.clear", 0);
         options.put("chat.enabled", this.isPlotChat());
         options.put("chat.forced", this.isForcingPlotChat());
         options.put("flags.default", null);

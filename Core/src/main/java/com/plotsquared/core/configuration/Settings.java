@@ -280,6 +280,9 @@ public class Settings extends Config {
 
         @Comment("Display scientific numbers (4.2E8)")
         public static boolean SCIENTIFIC = false;
+        @Comment({"Flags to hide from the flags shown in `/plot info`, e.g. 'use'",
+                "This is a visual change only, the flags still apply and remain visible in `/plot info flags`"})
+        public static List<String> HIDDEN_PLOT_INFO_FLAGS = new ArrayList<>();
         @Comment("Replace wall when merging")
         public static boolean MERGE_REPLACE_WALL = true;
         @Comment("Always show explosion Particles, even if explosion flag is set to false")

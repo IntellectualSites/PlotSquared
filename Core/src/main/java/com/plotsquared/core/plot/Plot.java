@@ -2926,6 +2926,12 @@ public class Plot {
 
                     ComponentLike flags;
                     Collection<PlotFlag<?, ?>> flagCollection = this.getApplicableFlags(true);
+                    if (!full) {
+                        flagCollection = flagCollection.stream()
+                                .filter(flag -> Settings.General.HIDDEN_PLOT_INFO_FLAGS.stream()
+                                        .noneMatch(flag.getName()::equalsIgnoreCase))
+                                .toList();
+                    }
                     if (flagCollection.isEmpty()) {
                         flags = TranslatableCaption.of("info.none").toComponent(player);
                     } else {
