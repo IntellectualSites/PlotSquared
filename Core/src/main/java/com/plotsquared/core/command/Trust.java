@@ -28,6 +28,7 @@ import com.plotsquared.core.events.Result;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.TabCompletions;
@@ -53,11 +54,13 @@ import java.util.concurrent.TimeoutException;
 public class Trust extends Command {
 
     private final EventDispatcher eventDispatcher;
+    private final EconHandler econHandler;
 
     @Inject
-    public Trust(final @NonNull EventDispatcher eventDispatcher) {
+    public Trust(final @NonNull EventDispatcher eventDispatcher, final @NonNull EconHandler econHandler) {
         super(MainCommand.getInstance(), true);
         this.eventDispatcher = eventDispatcher;
+        this.econHandler = econHandler;
     }
 
     @Override
@@ -151,6 +154,10 @@ public class Trust extends Command {
                     );
                     return;
                 }
+                final double price = CommandPrice.get(this.econHandler, player, currentPlot, "trust");
+                if (!CommandPrice.checkAffordable(this.econHandler, player, price * uuids.size())) {
+                    return;
+                }
                 // Success
                 confirm.run(
                         this, () -> {
@@ -173,6 +180,7 @@ public class Trust extends Command {
                                     }
                                 }
                                 currentPlot.addTrusted(uuid);
+                                CommandPrice.withdraw(this.econHandler, player, price);
                                 this.eventDispatcher.callTrusted(player, currentPlot, uuid, true);
                                 this.eventDispatcher.callPostTrusted(
                                         player,

@@ -18,10 +18,12 @@
  */
 package com.plotsquared.core.command;
 
+import com.google.inject.Inject;
 import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.StringMan;
 import com.sk89q.worldedit.command.util.SuggestionHelper;
 import com.sk89q.worldedit.world.biome.BiomeType;
@@ -29,6 +31,7 @@ import com.sk89q.worldedit.world.biome.BiomeTypes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.Collection;
 import java.util.Locale;
@@ -41,6 +44,13 @@ import java.util.stream.Collectors;
         category = CommandCategory.APPEARANCE,
         requiredType = RequiredType.NONE)
 public class Biome extends SetCommand {
+
+    private final EconHandler econHandler;
+
+    @Inject
+    public Biome(final @NonNull EconHandler econHandler) {
+        this.econHandler = econHandler;
+    }
 
     @Override
     public boolean set(final PlotPlayer<?> player, final Plot plot, final String value) {
@@ -68,6 +78,11 @@ public class Biome extends SetCommand {
             player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return false;
         }
+        final double price = CommandPrice.get(this.econHandler, player, plot, "biome");
+        if (!CommandPrice.checkAffordable(this.econHandler, player, price)) {
+            return false;
+        }
+        CommandPrice.withdraw(this.econHandler, player, price);
         plot.addRunning();
         plot.getPlotModificationManager().setBiome(biome, () -> {
             plot.removeRunning();
