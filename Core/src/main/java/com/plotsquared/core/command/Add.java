@@ -28,6 +28,7 @@ import com.plotsquared.core.events.Result;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.TabCompletions;
@@ -53,11 +54,13 @@ import java.util.concurrent.TimeoutException;
 public class Add extends Command {
 
     private final EventDispatcher eventDispatcher;
+    private final EconHandler econHandler;
 
     @Inject
-    public Add(final @NonNull EventDispatcher eventDispatcher) {
+    public Add(final @NonNull EventDispatcher eventDispatcher, final @NonNull EconHandler econHandler) {
         super(MainCommand.getInstance(), true);
         this.eventDispatcher = eventDispatcher;
+        this.econHandler = econHandler;
     }
 
     @Override
@@ -152,6 +155,10 @@ public class Add extends Command {
                         );
                         return;
                     }
+                    final double price = CommandPrice.get(this.econHandler, player, plot, "add");
+                    if (!CommandPrice.checkAffordable(this.econHandler, player, price * uuids.size())) {
+                        return;
+                    }
                     // Success
                     confirm.run(
                             this, () -> {
@@ -176,6 +183,7 @@ public class Add extends Command {
                                         }
                                     }
                                     plot.addMember(uuid);
+                                    CommandPrice.withdraw(this.econHandler, player, price);
                                     this.eventDispatcher.callMember(player, plot, uuid, true);
                                     this.eventDispatcher.callPostAdded(
                                             player,
