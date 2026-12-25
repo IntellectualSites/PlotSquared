@@ -28,6 +28,8 @@ import com.plotsquared.bukkit.util.BukkitUtil;
 import com.plotsquared.bukkit.util.PaperSupport;
 import com.plotsquared.bukkit.util.UpdateUtility;
 import com.plotsquared.core.PlotSquared;
+import com.plotsquared.core.command.Auto;
+import com.plotsquared.core.command.MainCommand;
 import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.Caption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
@@ -570,6 +572,16 @@ public class PlayerEventListener implements Listener {
                     this.eventDispatcher.doJoinTask(pp);
                 }, TaskTime.seconds(1L)
         );
+
+        if (Settings.Claim.AUTO_CLAIM_ON_FIRST_JOIN && !player.hasPlayedBefore()) {
+            TaskManager.runTaskLater(
+                    () -> {
+                        if (player.isOnline() && MainCommand.getInstance().getCommand(Auto.class) instanceof Auto auto) {
+                            auto.claimOnFirstJoin(pp);
+                        }
+                    }, TaskTime.seconds(1L)
+            );
+        }
 
         if (pp.hasPermission(Permission.PERMISSION_ADMIN_UPDATE_NOTIFICATION.toString()) && Settings.Enabled_Components.UPDATE_NOTIFICATIONS
                 && PremiumVerification.isPremium() && UpdateUtility.hasUpdate) {

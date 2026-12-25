@@ -624,6 +624,12 @@ public class Settings extends Config {
         @Comment("The max plots claimed in a single `/plot auto <size>` command")
         public static int
                 MAX_AUTO_AREA = 4;
+        @Comment({"Automatically claim a plot for players joining the server for the first time",
+                "This works like `/plot auto`, so the `plots.auto` permission, plot limits and claim prices apply"})
+        public static boolean AUTO_CLAIM_ON_FIRST_JOIN = false;
+        @Comment({"The plot world to use for `auto-claim-on-first-join`, or `world;area` if the world has multiple plot areas",
+                "Can be left empty if there is only one plot area"})
+        public static String AUTO_CLAIM_ON_FIRST_JOIN_WORLD = "";
 
     }
 
