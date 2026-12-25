@@ -30,6 +30,8 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+import java.util.function.IntToDoubleFunction;
+
 /**
  * Handles the prices of commands that are configured in the {@code economy.prices} section of a {@link PlotArea}.
  */
@@ -53,12 +55,56 @@ final class CommandPrice {
             final @NonNull Plot plot,
             final @NonNull String key
     ) {
+        return get(econHandler, player, plot, key, plot.getConnectedPlots().size(), 1);
+    }
+
+    /**
+     * Get the price a player has to pay for a command that adds plots to the plot it is executed on. Each added plot is
+     * charged separately, passing the amount of plots merged together at that point to the configured price expression.
+     *
+     * @param econHandler the economy handler
+     * @param player      the player executing the command
+     * @param plot        the plot the command is executed on
+     * @param key         the key in the price section
+     * @param plots       the amount of plots merged together before adding any
+     * @param added       the amount of plots to pay for
+     * @return the price, or {@code 0} if the player doesn't have to pay
+     * @since TODO
+     */
+    static double get(
+            final @NonNull EconHandler econHandler,
+            final @NonNull PlotPlayer<?> player,
+            final @NonNull Plot plot,
+            final @NonNull String key,
+            final int plots,
+            final int added
+    ) {
         final PlotArea area = plot.getArea();
         if (area == null || !econHandler.isEnabled(area) || player.hasPermission(Permission.PERMISSION_ADMIN_BYPASS_ECON)) {
             return 0d;
         }
         final PlotExpression expression = area.getPrices().get(key);
-        return expression == null ? 0d : Math.max(0d, expression.evaluate(plot.getConnectedPlots().size()));
+        return expression == null ? 0d : sum(expression::evaluate, plots, added);
+    }
+
+    /**
+     * Sum up the price of adding plots one by one. Prices that aren't positive are free.
+     *
+     * @param priceFunction calculates the price for the amount of plots merged together
+     * @param plots         the amount of plots merged together before adding any
+     * @param added         the amount of plots to pay for
+     * @return the total price
+     * @since TODO
+     */
+    static double sum(final @NonNull IntToDoubleFunction priceFunction, final int plots, final int added) {
+        double total = 0d;
+        for (int i = 0; i < added; i++) {
+            final double price = priceFunction.applyAsDouble(plots + i);
+            if (price > 0d) {
+                total += price;
+            }
+        }
+        return total;
     }
 
     /**
