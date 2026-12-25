@@ -91,6 +91,20 @@ public final class PlaceholderRegistry {
         return PlotSquared.platform().toLegacyPlatformString(caption.toComponent(localeHolder).asComponent());
     }
 
+    /**
+     * Get the number of plots a player owns across all worlds. Unlike {@link PlotPlayer#getPlotCount()}, this does not
+     * depend on {@link Settings.Limit#GLOBAL}.
+     *
+     * @param player the player to count the plots of
+     * @return the number of plots owned by the player
+     */
+    private static int getGlobalPlotCount(final @NonNull PlotPlayer<?> player) {
+        return PlotQuery.newQuery()
+                .ownedBy(player)
+                .thatPasses(plot -> Settings.Done.COUNTS_TOWARDS_LIMIT || !DoneFlag.isDone(plot))
+                .count();
+    }
+
     private void registerDefault() {
         final GlobalFlagContainer globalFlagContainer = GlobalFlagContainer.getInstance();
         for (final PlotFlag<?, ?> flag : globalFlagContainer.getRecognizedPlotFlags()) {
@@ -102,7 +116,7 @@ public final class PlaceholderRegistry {
             this.registerPlaceholder(new PlotFlagPlaceholder(flag, false));
         });
         this.createPlaceholder("world_name", player -> player.getLocation().getWorldName());
-        this.createPlaceholder("has_plot", player -> player.getPlotCount() > 0 ? "true" : "false");
+        this.createPlaceholder("has_plot", player -> getGlobalPlotCount(player) > 0 ? "true" : "false");
         this.createPlaceholder("allowed_plot_count", (player) -> {
             if (player.getAllowedPlots() >= Integer.MAX_VALUE) { // Beautifies cases with '*' permission
                 return legacyComponent(TranslatableCaption.of("info.infinite"), player);
@@ -115,7 +129,7 @@ public final class PlaceholderRegistry {
                 .thatPasses(plot -> !DoneFlag.isDone(plot))
                 .count())
         );
-        this.createPlaceholder("plot_count", player -> Integer.toString(player.getPlotCount()));
+        this.createPlaceholder("plot_count", player -> Integer.toString(getGlobalPlotCount(player)));
         this.createPlaceholder("currentplot_alias", (player, plot) -> {
             if (plot.getAlias().isEmpty()) {
                 return legacyComponent(TranslatableCaption.of("info.none"), player);
