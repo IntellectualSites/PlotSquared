@@ -133,7 +133,10 @@ public class DebugExec extends SubCommand {
                                 TranslatableCaption.of("debugexec.invalid_threshold"),
                                 TagResolver.resolver("value", Tag.inserting(Component.text(args[1])))
                         );
-                        player.sendMessage(TranslatableCaption.of("debugexec.threshold_default_double"));
+                        player.sendMessage(
+                                TranslatableCaption.of("debugexec.threshold_default_double"),
+                                TagResolver.resolver("threshold", Tag.inserting(Component.text("threshold")))
+                        );
                         return false;
                     }
                     PlotAnalysis.calcOptimalModifiers(

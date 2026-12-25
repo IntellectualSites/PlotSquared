@@ -572,7 +572,7 @@ public class Cluster extends SubCommand {
                                         || !cluster.isAdded(uuid)) {
                                     player.sendMessage(
                                             TranslatableCaption.of("cluster.cannot_kick_player"),
-                                            TagResolver.resolver("value", Tag.inserting(Component.text(cluster.getName())))
+                                            TagResolver.resolver("name", Tag.inserting(Component.text(args[1])))
                                     );
                                 } else {
                                     if (cluster.helpers.contains(uuid)) {
@@ -585,12 +585,12 @@ public class Cluster extends SubCommand {
                                     final PlotPlayer<?> player2 =
                                             PlotSquared.platform().playerManager().getPlayerIfExists(uuid);
                                     if (player2 != null) {
-                                        player.sendMessage(
+                                        player2.sendMessage(
                                                 TranslatableCaption.of("cluster.cluster_removed"),
                                                 TagResolver.resolver("cluster", Tag.inserting(Component.text(cluster.getName())))
                                         );
                                     }
-                                    removePlayerPlots(cluster, uuid, player2.getLocation().getWorldName());
+                                    removePlayerPlots(cluster, uuid, cluster.area.getWorldName());
                                     player.sendMessage(TranslatableCaption.of("cluster.cluster_kicked_user"));
                                 }
                             }

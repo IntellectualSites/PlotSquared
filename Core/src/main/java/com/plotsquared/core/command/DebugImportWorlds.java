@@ -98,7 +98,7 @@ public class DebugImportWorlds extends Command {
             LOGGER.error("Failed to import world", e);
             throw new CommandException(StaticCaption.of("<red>World import failed. Check console.</red>"));
         }
-        player.sendMessage(TranslatableCaption.of("players.done"));
+        player.sendMessage(TranslatableCaption.of("debugimportworlds.done"));
         return CompletableFuture.completedFuture(true);
     }
 

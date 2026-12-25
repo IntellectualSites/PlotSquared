@@ -31,7 +31,7 @@ permissions:
     default: op
   plots.merge.other:
     default: op
-  plots.merge.keeproad.denied:
+  plots.merge.keeproad:
     default: op
   plots.trust.everyone:
     default: op
@@ -86,8 +86,6 @@ permissions:
   plots.cluster.sethome:
     default: op
   plots.cluster.sethome.other:
-    default: op
-  plots.cluster.command.continue:
     default: op
   plots.deny.everyone:
     default: op
@@ -197,6 +195,7 @@ permissions:
   plots.admin:
     default: false
     children:
+      plots.admin.command.claim: true
       plots.admin.command.continue: true
       plots.admin.command.delete: true
       plots.admin.command.deny: true
@@ -205,6 +204,7 @@ permissions:
       plots.admin.command.kick: true
       plots.admin.command.load: true
       plots.admin.command.merge: true
+      plots.admin.command.merge.other.offline: true
       plots.admin.command.setowner: true
       plots.admin.command.remove: true
       plots.admin.command.save: true
@@ -240,16 +240,32 @@ permissions:
       plots.admin.build.heightlimit: true
       plots.admin.command.purge.ratings: true
       plots.admin.command.trust: true
-      plots.admin.command.add: true
       plots.admin.info.force: true
       plots.admin.command.schematic: true
       plots.admin.command.clear: true
+      plots.admin.command.reload: true
+      plots.admin.command.setup: true
+      plots.admin.command.autoclear: true
       plots.admin.flight: true
       plots.admin.command.blocked-cmds.shared: true
       plots.admin.command.blocked-cmds.road: true
-      plots.admin.components.other: true
+      plots.admin.component.other: true
+      plots.admin.vehicle.break.road: true
       plots.admin.vehicle.break.unowned: true
+      plots.admin.vehicle.break.other: true
+      plots.admin.vehicle.place.road: true
+      plots.admin.vehicle.place.unowned: true
+      plots.admin.vehicle.place.other: true
+      plots.admin.pve.road: true
       plots.admin.pve.unowned: true
+      plots.admin.pve.other: true
+      plots.admin.pvp.road: true
+      plots.admin.pvp.unowned: true
+      plots.admin.pvp.other: true
+      plots.admin.projectile.road: true
+      plots.admin.projectile.unowned: true
+      plots.admin.projectile.other: true
+      plots.admin.econ.bypass: true
       plots.admin.border.bypass: true
 
   plots.teleport.delay.bypass:

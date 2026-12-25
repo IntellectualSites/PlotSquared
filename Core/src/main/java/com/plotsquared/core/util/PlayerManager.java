@@ -130,7 +130,7 @@ public abstract class PlayerManager<P extends PlotPlayer<? extends T>, T> {
             } else if (DBFunc.EVERYONE.equals(uuid)) {
                 users.add(TranslatableCaption.of("info.everyone").toComponent(localeHolder));
             } else if (DBFunc.SERVER.equals(uuid)) {
-                users.add(TranslatableCaption.of("info.console").toComponent(localeHolder));
+                users.add(TranslatableCaption.of("info.server").toComponent(localeHolder));
             } else {
                 players.add(uuid);
             }
