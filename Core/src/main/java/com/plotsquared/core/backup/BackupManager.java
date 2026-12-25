@@ -30,7 +30,15 @@ import java.util.Objects;
 public interface BackupManager {
 
     /**
-     * This will perform an automatic backup of the plot iff the plot has an owner,
+     * Command flag that skips the automatic backup. Requires
+     * {@link com.plotsquared.core.permissions.Permission#PERMISSION_BACKUP_BYPASS}
+     *
+     * @since TODO
+     */
+    String SKIP_BACKUP_FLAG = "-b";
+
+    /**
+     * This will perform an automatic backup of the plot if the plot has an owner,
      * automatic backups are enabled.
      * Otherwise it will complete immediately.
      *
@@ -40,6 +48,28 @@ public interface BackupManager {
      */
     static void backup(@Nullable PlotPlayer<?> player, final @NonNull Plot plot, @NonNull Runnable whenDone) {
         Objects.requireNonNull(PlotSquared.platform()).backupManager().automaticBackup(player, plot, whenDone);
+    }
+
+    /**
+     * This will perform an automatic backup of the plot, unless the backup should be skipped, in which case
+     * the action is run immediately. This does not check whether the player is permitted to skip backups.
+     *
+     * @param player     Player that triggered the backup
+     * @param plot       Plot to perform the automatic backup on
+     * @param skipBackup {@code true} if no backup should be created
+     * @param whenDone   Action that runs when the automatic backup has been completed or skipped
+     * @see #backup(PlotPlayer, Plot, Runnable)
+     * @since TODO
+     */
+    static void backup(
+            @Nullable PlotPlayer<?> player, final @NonNull Plot plot, final boolean skipBackup,
+            @NonNull Runnable whenDone
+    ) {
+        if (skipBackup) {
+            whenDone.run();
+        } else {
+            backup(player, plot, whenDone);
+        }
     }
 
     /**

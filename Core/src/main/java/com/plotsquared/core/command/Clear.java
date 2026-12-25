@@ -25,6 +25,7 @@ import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.events.PlotFlagRemoveEvent;
 import com.plotsquared.core.events.Result;
 import com.plotsquared.core.events.TeleportCause;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.flag.PlotFlag;
@@ -32,6 +33,7 @@ import com.plotsquared.core.plot.flag.implementations.AnalysisFlag;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
 import com.plotsquared.core.queue.GlobalBlockQueue;
 import com.plotsquared.core.util.EventDispatcher;
+import com.plotsquared.core.util.TabCompletions;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
 import com.plotsquared.core.util.task.TaskManager;
@@ -40,13 +42,15 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 
 @CommandDeclaration(command = "clear",
         requiredType = RequiredType.NONE,
         permission = "plots.clear",
         category = CommandCategory.APPEARANCE,
-        usage = "/plot clear",
+        usage = "/plot clear [-b to skip the backup]",
         aliases = "reset",
         confirmation = true)
 public class Clear extends Command {
@@ -71,8 +75,12 @@ public class Clear extends Command {
             RunnableVal3<Command, Runnable, Runnable> confirm,
             RunnableVal2<Command, CommandResult> whenDone
     ) throws CommandException {
-        if (args.length != 0) {
+        final boolean skipBackup = args.length == 1 && args[0].equalsIgnoreCase(BackupManager.SKIP_BACKUP_FLAG);
+        if (args.length != 0 && !skipBackup) {
             sendUsage(player);
+            return CompletableFuture.completedFuture(false);
+        }
+        if (skipBackup && !player.hasPermission(Permission.PERMISSION_BACKUP_BYPASS, true)) {
             return CompletableFuture.completedFuture(false);
         }
         final Plot plot = check(player.getCurrentPlot(), TranslatableCaption.of("errors.not_in_plot"));
@@ -105,7 +113,7 @@ public class Clear extends Command {
                         }
                 ));
             }
-            BackupManager.backup(player, plot, () -> {
+            BackupManager.backup(player, plot, skipBackup, () -> {
                 final long start = System.currentTimeMillis();
                 boolean result = plot.getPlotModificationManager().clear(true, false, player, () -> TaskManager.runTask(() -> {
                     plot.removeRunning();
@@ -146,6 +154,14 @@ public class Clear extends Command {
             });
         }, null);
         return CompletableFuture.completedFuture(true);
+    }
+
+    @Override
+    public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
+        if (args.length != 1) {
+            return Collections.emptyList();
+        }
+        return TabCompletions.completeSkipBackupFlag(player, args[0]);
     }
 
 }

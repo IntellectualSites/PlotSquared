@@ -21,10 +21,12 @@ package com.plotsquared.core.util;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.plotsquared.core.PlotSquared;
+import com.plotsquared.core.backup.BackupManager;
 import com.plotsquared.core.command.Command;
 import com.plotsquared.core.command.CommandCategory;
 import com.plotsquared.core.command.RequiredType;
 import com.plotsquared.core.configuration.Settings;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
@@ -138,6 +140,25 @@ public final class TabCompletions {
                 .filter(value -> value.startsWith(input.toLowerCase(Locale.ENGLISH)))
                 .map(value -> new Command(null, false, value, "", RequiredType.NONE, null) {
                 }).collect(Collectors.toList());
+    }
+
+    /**
+     * Get the completion for {@link BackupManager#SKIP_BACKUP_FLAG}, if it matches the input and the player may use it
+     *
+     * @param player The player who issued the tab completion
+     * @param input  Command input
+     * @return List containing the flag, or an empty list
+     * @since TODO
+     */
+    public static @NonNull List<Command> completeSkipBackupFlag(
+            final @NonNull PlotPlayer<?> player,
+            final @NonNull String input
+    ) {
+        if (BackupManager.SKIP_BACKUP_FLAG.startsWith(input.toLowerCase(Locale.ENGLISH))
+                && player.hasPermission(Permission.PERMISSION_BACKUP_BYPASS)) {
+            return asCompletions(BackupManager.SKIP_BACKUP_FLAG);
+        }
+        return Collections.emptyList();
     }
 
     public static @NonNull List<Command> completeBoolean(final @NonNull String input) {

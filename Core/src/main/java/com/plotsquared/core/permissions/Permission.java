@@ -199,6 +199,7 @@ public enum Permission implements ComponentLike {
     PERMISSION_BACKUP_SAVE("plots.backup.save"),
     PERMISSION_BACKUP_LIST("plots.backup.list"),
     PERMISSION_BACKUP_LOAD("plots.backup.load"),
+    PERMISSION_BACKUP_BYPASS("plots.backup.bypass"),
     PERMISSION_ADMIN_BACKUP_OTHER("plots.admin.backup.other"),
     PERMISSION_ADMIN_ALLOW_UNSAFE("plots.admin.unsafe"),
     PERMISSION_ADMIN_DEBUG_OTHER("plots.admin.debug.other"),
