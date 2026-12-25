@@ -45,7 +45,6 @@ import com.plotsquared.core.plot.PlotInventory;
 import com.plotsquared.core.plot.flag.FlagContainer;
 import com.plotsquared.core.plot.flag.implementations.AnimalInteractFlag;
 import com.plotsquared.core.plot.flag.implementations.BlockedCmdsFlag;
-import com.plotsquared.core.plot.flag.implementations.ChatFlag;
 import com.plotsquared.core.plot.flag.implementations.DenyPortalTravelFlag;
 import com.plotsquared.core.plot.flag.implementations.DenyPortalsFlag;
 import com.plotsquared.core.plot.flag.implementations.DenyTeleportFlag;
@@ -931,11 +930,7 @@ public class PlayerEventListener implements Listener {
         if (plot == null) {
             return;
         }
-        if (!((plot.getFlag(ChatFlag.class) && area.isPlotChat() && plotPlayer.getAttribute("chat"))
-                || area.isForcingPlotChat())) {
-            return;
-        }
-        if (plot.isDenied(plotPlayer.getUUID()) && !plotPlayer.hasPermission(Permission.PERMISSION_ADMIN_CHAT_BYPASS)) {
+        if (!plotPlayer.isInPlotChat(plot)) {
             return;
         }
         event.setCancelled(true);
