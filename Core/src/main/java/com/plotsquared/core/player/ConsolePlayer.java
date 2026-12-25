@@ -39,7 +39,6 @@ import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.world.gamemode.GameMode;
 import com.sk89q.worldedit.world.gamemode.GameModes;
-import com.sk89q.worldedit.world.item.ItemType;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -225,7 +224,11 @@ public class ConsolePlayer extends PlotPlayer<Actor> {
     }
 
     @Override
-    public void playMusic(@NonNull Location location, @NonNull ItemType id) {
+    public void playMusic(@NonNull Location location, @NonNull String sound, float volume) {
+    }
+
+    @Override
+    public void stopMusic() {
     }
 
     @Override

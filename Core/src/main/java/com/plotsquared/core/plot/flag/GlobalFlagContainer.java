@@ -83,6 +83,7 @@ import com.plotsquared.core.plot.flag.implementations.MobBreakFlag;
 import com.plotsquared.core.plot.flag.implementations.MobCapFlag;
 import com.plotsquared.core.plot.flag.implementations.MobPlaceFlag;
 import com.plotsquared.core.plot.flag.implementations.MusicFlag;
+import com.plotsquared.core.plot.flag.implementations.MusicVolumeFlag;
 import com.plotsquared.core.plot.flag.implementations.MycelGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.NoWorldeditFlag;
 import com.plotsquared.core.plot.flag.implementations.NotifyEnterFlag;
@@ -245,6 +246,7 @@ public final class GlobalFlagContainer extends FlagContainer {
         this.addFlag(GuestGamemodeFlag.GUEST_GAMEMODE_FLAG_DEFAULT);
         this.addFlag(KeepFlag.KEEP_FLAG_FALSE);
         this.addFlag(MusicFlag.MUSIC_FLAG_NONE);
+        this.addFlag(MusicVolumeFlag.MUSIC_VOLUME_FULL);
 
         // String flags
         this.addFlag(DescriptionFlag.DESCRIPTION_FLAG_EMPTY);

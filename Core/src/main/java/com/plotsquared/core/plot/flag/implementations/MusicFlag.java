@@ -18,55 +18,50 @@
  */
 package com.plotsquared.core.plot.flag.implementations;
 
+import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.plot.flag.FlagParseException;
 import com.plotsquared.core.plot.flag.PlotFlag;
-import com.plotsquared.core.util.ItemUtil;
-import com.sk89q.worldedit.world.item.ItemType;
-import com.sk89q.worldedit.world.item.ItemTypes;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
-public class MusicFlag extends PlotFlag<ItemType, MusicFlag> {
+import java.util.Collection;
 
-    public static final MusicFlag MUSIC_FLAG_NONE = new MusicFlag(ItemTypes.AIR);
+/**
+ * Holds the ID of the track played on a plot. Use {@link com.plotsquared.core.music.MusicManager#getSound(String)} to resolve
+ * the ID to a sound.
+ */
+public class MusicFlag extends PlotFlag<String, MusicFlag> {
+
+    private static final String NONE = "minecraft:air";
+
+    public static final MusicFlag MUSIC_FLAG_NONE = new MusicFlag(NONE);
 
     /**
      * Construct a new flag instance.
      *
      * @param value Flag value
      */
-    protected MusicFlag(ItemType value) {
+    protected MusicFlag(@NonNull String value) {
         super(value, TranslatableCaption.of("flags.flag_category_music"), TranslatableCaption.of("flags.flag_description_music"));
     }
 
     @Override
     public MusicFlag parse(@NonNull String input) throws FlagParseException {
-        if (!input.isEmpty() && !input.contains("music_disc_")) {
-            input = "music_disc_" + input;
+        if (input.isEmpty() || input.equalsIgnoreCase(NONE)) {
+            return MUSIC_FLAG_NONE;
         }
-        final ItemType itemType = ItemUtil.get(input);
-        if (itemType != null && itemType.getId() != null && (itemType == ItemTypes.AIR || itemType
-                .getId().contains("music_disc_"))) {
-            return new MusicFlag(ItemUtil.get(input));
-        } else {
-            throw new FlagParseException(this, input, TranslatableCaption.of("flags.flag_error_music"));
-        }
+        return PlotSquared.platform().musicManager().findId(input).map(MusicFlag::new).orElseThrow(
+                () -> new FlagParseException(this, input, TranslatableCaption.of("flags.flag_error_music")));
     }
 
     @Override
-    public MusicFlag merge(@NonNull ItemType newValue) {
-        if (getValue().equals(ItemTypes.AIR)) {
-            return new MusicFlag(newValue);
-        } else if (newValue.equals(ItemTypes.AIR)) {
-            return this;
-        } else {
-            return new MusicFlag(newValue);
-        }
+    public MusicFlag merge(@NonNull String newValue) {
+        return newValue.equals(NONE) ? this : new MusicFlag(newValue);
     }
 
     @Override
     public String toString() {
-        return getValue().getId();
+        return getValue();
     }
 
     @Override
@@ -75,7 +70,12 @@ public class MusicFlag extends PlotFlag<ItemType, MusicFlag> {
     }
 
     @Override
-    protected MusicFlag flagOf(@NonNull ItemType value) {
+    public Collection<String> getTabCompletions() {
+        return PlotSquared.platform().musicManager().getSuggestions();
+    }
+
+    @Override
+    protected MusicFlag flagOf(@NonNull String value) {
         return new MusicFlag(value);
     }
 

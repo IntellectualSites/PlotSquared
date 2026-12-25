@@ -23,6 +23,8 @@ import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.events.PlotFlagAddEvent;
 import com.plotsquared.core.events.PlotFlagRemoveEvent;
 import com.plotsquared.core.events.Result;
+import com.plotsquared.core.music.MusicManager;
+import com.plotsquared.core.music.MusicTrack;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
@@ -32,6 +34,9 @@ import com.plotsquared.core.plot.flag.PlotFlag;
 import com.plotsquared.core.plot.flag.implementations.MusicFlag;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.InventoryUtil;
+import com.plotsquared.core.util.ItemUtil;
+import com.plotsquared.core.util.task.TaskManager;
+import com.plotsquared.core.util.task.TaskTime;
 import com.sk89q.worldedit.world.item.ItemType;
 import com.sk89q.worldedit.world.item.ItemTypes;
 import net.kyori.adventure.text.Component;
@@ -40,9 +45,10 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 import javax.annotation.Nullable;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Locale;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @CommandDeclaration(command = "music",
         permission = "plots.music",
@@ -51,24 +57,22 @@ import java.util.Locale;
         requiredType = RequiredType.PLAYER)
 public class Music extends SubCommand {
 
-    private static final Collection<String> DISCS = Arrays
-            .asList("music_disc_13", "music_disc_cat", "music_disc_blocks", "music_disc_chirp",
-                    "music_disc_far", "music_disc_mall", "music_disc_mellohi", "music_disc_stal",
-                    "music_disc_strad", "music_disc_ward", "music_disc_11", "music_disc_wait", "music_disc_otherside",
-                    "music_disc_pigstep", "music_disc_5", "music_disc_relic", "music_disc_creator",
-                    "music_disc_creator_music_box", "music_disc_precipice", "music_disc_tears", "music_disc_lava_chicken"
-            );
-
-    // make sure all discs and the bedrock ("cancel") fit into the inventory
-    private static final int INVENTORY_ROWS = (int) Math.ceil((DISCS.size() + 1) / 9.0);
+    private static final int ROW_SIZE = 9;
+    private static final int MAX_ROWS = 6;
 
     private final InventoryUtil inventoryUtil;
     private final EventDispatcher eventDispatcher;
+    private final MusicManager musicManager;
 
     @Inject
-    public Music(final @Nullable InventoryUtil inventoryUtil, final @NonNull EventDispatcher eventDispatcher) {
+    public Music(
+            final @Nullable InventoryUtil inventoryUtil,
+            final @NonNull EventDispatcher eventDispatcher,
+            final @NonNull MusicManager musicManager
+    ) {
         this.inventoryUtil = inventoryUtil;
         this.eventDispatcher = eventDispatcher;
+        this.musicManager = musicManager;
     }
 
     @Override
@@ -92,86 +96,125 @@ public class Music extends SubCommand {
             );
             return true;
         }
-        PlotInventory inv = new PlotInventory(
+        openMenu(player, plot, getAvailableTracks(), 0);
+        return true;
+    }
+
+    /**
+     * Get the menu item for each track, leaving out music discs that don't exist in the current version
+     */
+    private Map<MusicTrack, ItemType> getAvailableTracks() {
+        final Map<MusicTrack, ItemType> tracks = new LinkedHashMap<>();
+        for (final MusicTrack track : this.musicManager.getMenuTracks()) {
+            ItemType icon = ItemUtil.get(track.icon());
+            if (icon == null || icon == ItemTypes.AIR) {
+                if (track.icon().contains("music_disc_")) {
+                    continue;
+                }
+                icon = ItemTypes.JUKEBOX;
+            }
+            tracks.put(track, icon);
+        }
+        return tracks;
+    }
+
+    private void openMenu(final PlotPlayer<?> player, final Plot plot, final Map<MusicTrack, ItemType> tracks, final int page) {
+        final boolean paginated = tracks.size() + 1 > MAX_ROWS * ROW_SIZE;
+        final int pageSize = paginated ? (MAX_ROWS - 1) * ROW_SIZE : tracks.size();
+        final int rows = paginated ? MAX_ROWS : (int) Math.ceil((tracks.size() + 1) / (double) ROW_SIZE);
+        final int buttonRow = (MAX_ROWS - 1) * ROW_SIZE;
+        final int previousSlot = paginated && page > 0 ? buttonRow : -1;
+        final int nextSlot = paginated && (page + 1) * pageSize < tracks.size() ? buttonRow + ROW_SIZE - 1 : -1;
+        final int cancelSlot = paginated ? buttonRow + ROW_SIZE / 2 : tracks.size();
+        final List<MusicTrack> pageTracks = tracks.keySet().stream().skip((long) page * pageSize).limit(pageSize).toList();
+
+        final PlotInventory inv = new PlotInventory(
                 this.inventoryUtil,
                 player,
-                INVENTORY_ROWS,
+                rows,
                 TranslatableCaption.of("plotjukebox.jukebox_header").getComponent(player)
         ) {
             @Override
             public boolean onClick(int index) {
-                PlotItemStack item = getItem(index);
-                if (item == null) {
+                if (getItem(index) == null) {
                     return true;
                 }
-                if (item.getType() == ItemTypes.BEDROCK) {
-                    PlotFlag<?, ?> plotFlag = plot.getFlagContainer().getFlag(MusicFlag.class)
-                            .createFlagInstance(item.getType());
-                    PlotFlagRemoveEvent event = eventDispatcher.callFlagRemove(plotFlag, plot);
-                    if (event.getEventResult() == Result.DENY) {
-                        getPlayer().sendMessage(
-                                TranslatableCaption.of("events.event_denied"),
-                                TagResolver.resolver("value", Tag.inserting(Component.text("Music removal")))
-                        );
-                        return true;
-                    }
-                    plot.removeFlag(event.getFlag());
-                    getPlayer().sendMessage(
-                            TranslatableCaption.of("flag.flag_removed"),
-                            TagResolver.builder()
-                                    .tag("flag", Tag.inserting(Component.text("music")))
-                                    .tag("value", Tag.inserting(Component.text("music_disc")))
-                                    .build()
-                    );
-                } else if (item.getName().toLowerCase(Locale.ENGLISH).contains("disc")) {
-                    PlotFlag<?, ?> plotFlag = plot.getFlagContainer().getFlag(MusicFlag.class)
-                            .createFlagInstance(item.getType());
-                    PlotFlagAddEvent event = eventDispatcher.callFlagAdd(plotFlag, plot);
-                    if (event.getEventResult() == Result.DENY) {
-                        getPlayer().sendMessage(
-                                TranslatableCaption.of("events.event_denied"),
-                                TagResolver.resolver("value", Tag.inserting(Component.text("Music addition")))
-                        );
-                        return true;
-                    }
-                    plot.setFlag(event.getFlag());
-                    getPlayer().sendMessage(
-                            TranslatableCaption.of("flag.flag_added"),
-                            TagResolver.builder()
-                                    .tag("flag", Tag.inserting(Component.text("music")))
-                                    .tag("value", Tag.inserting(Component.text(event.getFlag().getValue().toString())))
-                                    .build()
-                    );
+                if (index == previousSlot || index == nextSlot) {
+                    final int newPage = index == nextSlot ? page + 1 : page - 1;
+                    TaskManager.runTaskLater(() -> openMenu(player, plot, tracks, newPage), TaskTime.ticks(1L));
+                } else if (index == cancelSlot) {
+                    removeMusic(player, plot);
                 } else {
-                    getPlayer().sendMessage(TranslatableCaption.of("flag.flag_not_added"));
+                    setMusic(player, plot, pageTracks.get(index));
                 }
                 return false;
             }
         };
-        int index = 0;
 
-        for (final String disc : DISCS) {
-            final String name = String.format("<gold>%s</gold>", disc);
-            final String[] lore = {TranslatableCaption.of("plotjukebox.click_to_play").getComponent(player)};
-            ItemType type = ItemTypes.get(disc);
-            if (type == null) {
-                continue;
-            }
-            final PlotItemStack item = new PlotItemStack(type, 1, name, lore);
-            if (inv.setItemChecked(index, item)) {
-                index++;
-            }
+        final String clickToPlay = TranslatableCaption.of("plotjukebox.click_to_play").getComponent(player);
+        for (int slot = 0; slot < pageTracks.size(); slot++) {
+            final MusicTrack track = pageTracks.get(slot);
+            final List<String> lore = new ArrayList<>(track.description());
+            lore.add(clickToPlay);
+            inv.setItem(slot, new PlotItemStack(tracks.get(track), 1, track.name(), lore.toArray(new String[0])));
         }
 
-        // Always add the cancel button
-        // if (player.getMeta("music") != null) {
-        String name = TranslatableCaption.of("plotjukebox.cancel_music").getComponent(player);
-        String[] lore = {TranslatableCaption.of("plotjukebox.reset_music").getComponent(player)};
-        inv.setItem(index, new PlotItemStack("bedrock", 1, name, lore));
-        // }
+        inv.setItem(cancelSlot, new PlotItemStack(
+                ItemTypes.BEDROCK,
+                1,
+                TranslatableCaption.of("plotjukebox.cancel_music").getComponent(player),
+                TranslatableCaption.of("plotjukebox.reset_music").getComponent(player)
+        ));
+        if (previousSlot != -1) {
+            inv.setItem(previousSlot, new PlotItemStack(
+                    ItemTypes.ARROW, 1, TranslatableCaption.of("plotjukebox.previous_page").getComponent(player)));
+        }
+        if (nextSlot != -1) {
+            inv.setItem(nextSlot, new PlotItemStack(
+                    ItemTypes.ARROW, 1, TranslatableCaption.of("plotjukebox.next_page").getComponent(player)));
+        }
 
         inv.openInventory();
-        return true;
+    }
+
+    private void removeMusic(final PlotPlayer<?> player, final Plot plot) {
+        final PlotFlagRemoveEvent event = this.eventDispatcher.callFlagRemove(
+                plot.getFlagContainer().getFlag(MusicFlag.class), plot);
+        if (event.getEventResult() == Result.DENY) {
+            player.sendMessage(
+                    TranslatableCaption.of("events.event_denied"),
+                    TagResolver.resolver("value", Tag.inserting(Component.text("Music removal")))
+            );
+            return;
+        }
+        plot.removeFlag(event.getFlag());
+        player.sendMessage(
+                TranslatableCaption.of("flag.flag_removed"),
+                TagResolver.builder()
+                        .tag("flag", Tag.inserting(Component.text("music")))
+                        .tag("value", Tag.inserting(Component.text("music_disc")))
+                        .build()
+        );
+    }
+
+    private void setMusic(final PlotPlayer<?> player, final Plot plot, final MusicTrack track) {
+        final PlotFlag<?, ?> plotFlag = plot.getFlagContainer().getFlag(MusicFlag.class).createFlagInstance(track.id());
+        final PlotFlagAddEvent event = this.eventDispatcher.callFlagAdd(plotFlag, plot);
+        if (event.getEventResult() == Result.DENY) {
+            player.sendMessage(
+                    TranslatableCaption.of("events.event_denied"),
+                    TagResolver.resolver("value", Tag.inserting(Component.text("Music addition")))
+            );
+            return;
+        }
+        plot.setFlag(event.getFlag());
+        player.sendMessage(
+                TranslatableCaption.of("flag.flag_added"),
+                TagResolver.builder()
+                        .tag("flag", Tag.inserting(Component.text("music")))
+                        .tag("value", Tag.inserting(Component.text(event.getFlag().getValue().toString())))
+                        .build()
+        );
     }
 
 }
