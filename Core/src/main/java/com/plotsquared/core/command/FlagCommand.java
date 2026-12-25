@@ -60,6 +60,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -72,6 +73,12 @@ import java.util.stream.Stream;
         permission = "plots.flag")
 @SuppressWarnings("unused")
 public final class FlagCommand extends Command {
+
+    private static final Set<String> SUBCOMMANDS = Set.of(
+            "set", "s", "list", "l", "delete", "remove", "r", "add", "a", "info", "i"
+    );
+    private static final Set<String> FLAG_SUBCOMMANDS = Set.of("set", "s", "add", "a", "remove", "r", "delete", "info", "i");
+    private static final Set<String> VALUE_SUBCOMMANDS = Set.of("set", "s", "add", "a", "remove", "r", "delete");
 
     private final EventDispatcher eventDispatcher;
 
@@ -246,9 +253,7 @@ public final class FlagCommand extends Command {
             RunnableVal3<Command, Runnable, Runnable> confirm,
             RunnableVal2<Command, CommandResult> whenDone
     ) throws CommandException {
-        if (args.length == 0 || !Arrays
-                .asList("set", "s", "list", "l", "delete", "remove", "r", "add", "a", "info", "i")
-                .contains(args[0].toLowerCase(Locale.ENGLISH))) {
+        if (args.length == 0 || !SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
             new HelpMenu(player).setCategory(CommandCategory.SETTINGS)
                     .setCommands(this.getCommands()).generateMaxPages()
                     .generatePage(0, getParent().toString(), player).render();
@@ -259,24 +264,28 @@ public final class FlagCommand extends Command {
 
     @Override
     public Collection<Command> tab(
-            final PlotPlayer<?> player, final String[] args,
+            final PlotPlayer<?> player, String[] arguments,
             final boolean space
     ) {
+        // The async tab completion drops the empty argument after a trailing space and only indicates it by "space"
+        if (space && (arguments.length == 0 || !arguments[arguments.length - 1].isEmpty())) {
+            arguments = Arrays.copyOf(arguments, arguments.length + 1);
+            arguments[arguments.length - 1] = "";
+        }
+        final String[] args = arguments;
         if (args.length == 1) {
             return Stream
                     .of("set", "add", "remove", "delete", "info", "list")
                     .filter(value -> value.startsWith(args[0].toLowerCase(Locale.ENGLISH)))
                     .map(value -> new Command(null, false, value, "", RequiredType.NONE, null) {
                     }).collect(Collectors.toList());
-        } else if (Arrays.asList("set", "add", "remove", "delete", "info")
-                .contains(args[0].toLowerCase(Locale.ENGLISH)) && args.length == 2) {
+        } else if (args.length == 2 && FLAG_SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
             return GlobalFlagContainer.getInstance().getRecognizedPlotFlags().stream()
                     .filter(flag -> !(flag instanceof InternalFlag))
                     .filter(flag -> flag.getName().startsWith(args[1].toLowerCase(Locale.ENGLISH)))
                     .map(flag -> new Command(null, false, flag.getName(), "", RequiredType.NONE, null) {
                     }).collect(Collectors.toList());
-        } else if (Arrays.asList("set", "add", "remove", "delete")
-                .contains(args[0].toLowerCase(Locale.ENGLISH)) && args.length == 3) {
+        } else if (args.length == 3 && VALUE_SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
             try {
                 final PlotFlag<?, ?> flag =
                         GlobalFlagContainer.getInstance().getFlagFromString(args[1]);
@@ -314,7 +323,7 @@ public final class FlagCommand extends Command {
             } catch (final Exception ignored) {
             }
         }
-        return tabOf(player, args, space);
+        return Collections.emptyList();
     }
 
     @CommandDeclaration(command = "set",
