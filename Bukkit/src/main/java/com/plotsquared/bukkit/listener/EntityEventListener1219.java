@@ -39,6 +39,11 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import java.util.EnumSet;
 import java.util.Set;
 
+/**
+ * For events since 1.21.9
+ *
+ * @since TODO
+ */
 @SuppressWarnings("unused")
 public class EntityEventListener1219 implements Listener {
 
@@ -92,7 +97,7 @@ public class EntityEventListener1219 implements Listener {
             return;
         }
         if (!plot.getFlag(CopperGolemTransformFlag.class)) {
-            plot.debug(event.getEntityType() + " could not spawn because copper-golem-transform = false");
+            plot.debug("Copper Golem could not turn into a statue because copper-golem-transform = false");
             event.setCancelled(true);
         }
     }
@@ -126,7 +131,7 @@ public class EntityEventListener1219 implements Listener {
             return;
         }
         if (!plot.getFlag(CopperGolemTransformFlag.class)) {
-            plot.debug(event.getEntityType() + " could not spawn because copper-golem-transform = false");
+            plot.debug("Copper Golem statue could not be reanimated because copper-golem-transform = false");
             event.setCancelled(true);
         }
     }

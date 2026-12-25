@@ -22,6 +22,11 @@ import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.plot.flag.types.BooleanFlag;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+/**
+ * Controls whether Copper Golems can turn into statues and whether statues can be reanimated.
+ *
+ * @since TODO
+ */
 public class CopperGolemTransformFlag extends BooleanFlag<CopperGolemTransformFlag> {
 
     public static final CopperGolemTransformFlag COPPER_GOLEM_TRANSFORM_TRUE = new CopperGolemTransformFlag(true);
