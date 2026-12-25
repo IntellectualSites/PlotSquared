@@ -189,7 +189,14 @@ public class Trust extends Command {
                                         false,
                                         PlayerPlotAddRemoveEvent.Reason.COMMAND
                                 );
-                                player.sendMessage(TranslatableCaption.of("trusted.trusted_added"));
+                                player.sendMessage(
+                                        TranslatableCaption.of("trusted.trusted_added"),
+                                        PlotSquared.platform().playerManager().getUsernameCaption(uuid)
+                                                .thenApply(caption -> TagResolver.resolver(
+                                                        "player",
+                                                        Tag.inserting(caption.toComponent(player))
+                                                ))
+                                );
                             }
                         }, null
                 );
