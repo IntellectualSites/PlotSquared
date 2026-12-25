@@ -141,7 +141,7 @@ public enum Permission implements ComponentLike {
     PERMISSION_TARGET("plots.target"),
     PERMISSION_TEMPLATE("plots.template"),
     PERMISSION_TEMPLATE_IMPORT("plots.template.import"),
-    PERMISSION_TEMPLATE_EXPORT("plots.template.import"),
+    PERMISSION_TEMPLATE_EXPORT("plots.template.export"),
     PERMISSION_FLAG_REMOVE("plots.flag.remove"),
     PERMISSION_FLAG_ADD("plots.flag.add"),
     PERMISSION_FLAG_LIST("plots.flag.list"),
