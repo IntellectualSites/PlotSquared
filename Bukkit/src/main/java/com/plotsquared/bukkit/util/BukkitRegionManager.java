@@ -314,7 +314,11 @@ public class BukkitRegionManager extends RegionManager {
             if (!(entity instanceof Player)) {
                 // Use the bounding box, so entities on the edge blocks or partially inside the wall are removed too
                 BoundingBox box = entity.getBoundingBox();
-                if (box.getMaxX() > bx && box.getMinX() < tx && box.getMaxZ() > bz && box.getMinZ() < tz) {
+                boolean overlaps = box.getMaxX() > bx && box.getMinX() < tx && box.getMaxZ() > bz && box.getMinZ() < tz;
+                // Entities without a width (e.g. marker armor stands) don't overlap when they are exactly on the minimum edge
+                org.bukkit.Location location = entity.getLocation();
+                boolean inside = location.getX() >= bx && location.getX() < tx && location.getZ() >= bz && location.getZ() < tz;
+                if (overlaps || inside) {
                     if (entity.hasMetadata("ps-tmp-teleport")) {
                         continue;
                     }
