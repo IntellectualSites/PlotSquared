@@ -431,8 +431,13 @@ public class EntityEventListener implements Listener {
                 }
                 return;
             }
-            // fall back to entity-change-block flag
+        } else if (e.getType().name().equals("COPPER_GOLEM")
+                && event.getTo().name().endsWith("COPPER_GOLEM_STATUE")) {
+            // see another flag
+            return;
         }
+
+        // fall back to entity-change-block flag
 
         Plot plot = area.getOwnedPlot(location);
         if (plot == null) {

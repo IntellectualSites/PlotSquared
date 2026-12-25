@@ -33,6 +33,7 @@ import com.plotsquared.bukkit.listener.BlockEventListener;
 import com.plotsquared.bukkit.listener.BlockEventListener117;
 import com.plotsquared.bukkit.listener.ChunkListener;
 import com.plotsquared.bukkit.listener.EntityEventListener;
+import com.plotsquared.bukkit.listener.EntityEventListener1219;
 import com.plotsquared.bukkit.listener.ProjectileEventListener1211;
 import com.plotsquared.bukkit.listener.EntitySpawnListener;
 import com.plotsquared.bukkit.listener.HighFreqBlockEventListener;
@@ -374,6 +375,9 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
             PlayerEventListener playerEventListener = injector().getInstance(PlayerEventListener.class);
             getServer().getPluginManager().registerEvents(playerEventListener, this);
             EntityBreakEventBridge.register(this, playerEventListener);
+            if (minecraftVersion().isNewerOrEqualThan(21, 9)) {
+                getServer().getPluginManager().registerEvents(injector().getInstance(EntityEventListener1219.class), this);
+            }
             if (minecraftVersion().isNewerOrEqualThan(21, 1)) {
                 getServer().getPluginManager().registerEvents(injector().getInstance(ProjectileEventListener1211.class), this);
             }
