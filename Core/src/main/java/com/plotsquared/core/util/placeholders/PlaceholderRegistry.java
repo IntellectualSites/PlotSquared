@@ -31,13 +31,16 @@ import com.plotsquared.core.player.MetaDataAccess;
 import com.plotsquared.core.player.PlayerMetaDataKeys;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.flag.GlobalFlagContainer;
 import com.plotsquared.core.plot.flag.PlotFlag;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
+import com.plotsquared.core.plot.flag.implementations.PriceFlag;
 import com.plotsquared.core.plot.flag.implementations.ServerPlotFlag;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.query.PlotQuery;
+import com.plotsquared.core.util.query.SortingStrategy;
 import net.kyori.adventure.text.Component;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -49,16 +52,23 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
 /**
  * Registry that contains {@link Placeholder placeholders}
  */
 @Singleton
 public final class PlaceholderRegistry {
+
+    /**
+     * Maximum amount of plots in a plot list placeholder, equal to the page size of /plot list
+     */
+    private static final int PLOT_LIST_LIMIT = 12;
 
     private final Map<String, Placeholder> placeholders;
     private final EventDispatcher eventDispatcher;
@@ -81,6 +91,20 @@ public final class PlaceholderRegistry {
         return PlotSquared.platform().toLegacyPlatformString(caption.toComponent(localeHolder).asComponent());
     }
 
+    /**
+     * Get the number of plots a player owns across all worlds. Unlike {@link PlotPlayer#getPlotCount()}, this does not
+     * depend on {@link Settings.Limit#GLOBAL}.
+     *
+     * @param player the player to count the plots of
+     * @return the number of plots owned by the player
+     */
+    private static int getGlobalPlotCount(final @NonNull PlotPlayer<?> player) {
+        return PlotQuery.newQuery()
+                .ownedBy(player)
+                .thatPasses(plot -> Settings.Done.COUNTS_TOWARDS_LIMIT || !DoneFlag.isDone(plot))
+                .count();
+    }
+
     private void registerDefault() {
         final GlobalFlagContainer globalFlagContainer = GlobalFlagContainer.getInstance();
         for (final PlotFlag<?, ?> flag : globalFlagContainer.getRecognizedPlotFlags()) {
@@ -92,7 +116,7 @@ public final class PlaceholderRegistry {
             this.registerPlaceholder(new PlotFlagPlaceholder(flag, false));
         });
         this.createPlaceholder("world_name", player -> player.getLocation().getWorldName());
-        this.createPlaceholder("has_plot", player -> player.getPlotCount() > 0 ? "true" : "false");
+        this.createPlaceholder("has_plot", player -> getGlobalPlotCount(player) > 0 ? "true" : "false");
         this.createPlaceholder("allowed_plot_count", (player) -> {
             if (player.getAllowedPlots() >= Integer.MAX_VALUE) { // Beautifies cases with '*' permission
                 return legacyComponent(TranslatableCaption.of("info.infinite"), player);
@@ -105,7 +129,7 @@ public final class PlaceholderRegistry {
                 .thatPasses(plot -> !DoneFlag.isDone(plot))
                 .count())
         );
-        this.createPlaceholder("plot_count", player -> Integer.toString(player.getPlotCount()));
+        this.createPlaceholder("plot_count", player -> Integer.toString(getGlobalPlotCount(player)));
         this.createPlaceholder("currentplot_alias", (player, plot) -> {
             if (plot.getAlias().isEmpty()) {
                 return legacyComponent(TranslatableCaption.of("info.none"), player);
@@ -126,6 +150,22 @@ public final class PlaceholderRegistry {
             } catch (final Exception ignored) {
             }
             return legacyComponent(TranslatableCaption.of("info.unknown"), player);
+        });
+        this.createPlaceholder("currentplot_owners", (player, plot) -> {
+            if (plot.getFlag(ServerPlotFlag.class)) {
+                return legacyComponent(TranslatableCaption.of("info.server"), player);
+            }
+            final Set<UUID> plotOwners = plot.getOwners();
+            if (plotOwners.isEmpty()) {
+                return legacyComponent(TranslatableCaption.of("generic.generic_unowned"), player);
+            }
+            return plotOwners.stream().map(PlotSquared.platform().playerManager()::getUsernameCaption).map(f -> {
+                try {
+                    return f.get(Settings.UUID.BLOCKING_TIMEOUT, TimeUnit.MILLISECONDS).getComponent(player);
+                } catch (final Exception ignored) {
+                    return legacyComponent(TranslatableCaption.of("info.unknown"), player);
+                }
+            }).collect(Collectors.joining(", "));
         });
         this.createPlaceholder("currentplot_members", (player, plot) -> {
             if (plot.getMembers().isEmpty() && plot.getTrusted().isEmpty()) {
@@ -186,6 +226,9 @@ public final class PlaceholderRegistry {
         this.createPlaceholder("currentplot_x", (player, plot) -> Integer.toString(plot.getId().getX()));
         this.createPlaceholder("currentplot_y", (player, plot) -> Integer.toString(plot.getId().getY()));
         this.createPlaceholder("currentplot_xy", (player, plot) -> plot.getId().toString());
+        this.createPlaceholder("currentplot_abs_x", (player, plot) -> Integer.toString(plot.getId().getX()), true);
+        this.createPlaceholder("currentplot_abs_y", (player, plot) -> Integer.toString(plot.getId().getY()), true);
+        this.createPlaceholder("currentplot_abs_xy", (player, plot) -> plot.getId().toString(), true);
         this.createPlaceholder("currentplot_rating", (player, plot) -> {
             if (Double.isNaN(plot.getAverageRating())) {
                 return legacyComponent(TranslatableCaption.of("placeholder.nan"), player);
@@ -204,6 +247,67 @@ public final class PlaceholderRegistry {
                 return Integer.toString(metaDataAccess.get().orElse(0));
             }
         });
+        this.createPlaceholder("server_plot_count", player -> Integer.toString(PlotQuery.newQuery()
+                .allPlots()
+                .count())
+        );
+        this.createPlaceholder("server_base_plot_count", player -> Integer.toString(PlotQuery.newQuery()
+                .allPlots()
+                .whereBasePlot()
+                .count())
+        );
+        this.createPlaceholder("list_all", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .allPlots()
+                .withSortingStrategy(SortingStrategy.SORT_BY_CREATION))
+        );
+        this.createPlaceholder("list_forsale", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .allPlots()
+                .thatPasses(plot -> plot.getFlag(PriceFlag.class) > 0)
+                .withSortingStrategy(SortingStrategy.SORT_BY_CREATION))
+        );
+        this.createPlaceholder("list_expired", player -> {
+            final PlotQuery query = PlotQuery.newQuery();
+            if (PlotSquared.platform().expireManager() == null) {
+                query.noPlots();
+            } else {
+                query.expiredPlots();
+            }
+            return this.formatPlotList(player, query.withSortingStrategy(SortingStrategy.SORT_BY_CREATION));
+        });
+        this.createPlaceholder("list_top", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .allPlots()
+                .withSortingStrategy(SortingStrategy.SORT_BY_RATING))
+        );
+        this.createPlaceholder("list_shared", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .withMember(player.getUUID())
+                .thatPasses(plot -> !plot.isOwnerAbs(player.getUUID()))
+                .withSortingStrategy(SortingStrategy.SORT_BY_CREATION))
+        );
+        this.createPlaceholder("list_mine", player -> this.formatPlotList(player, PlotQuery.newQuery()
+                .ownersInclude(player)
+                .withSortingStrategy(SortingStrategy.SORT_BY_TEMP))
+        );
+    }
+
+    /**
+     * Format the first base plots matching a query as a comma-separated list. Plots are represented by their alias if
+     * they have one, else by their area and ID. The list is limited to the size of one page of /plot list.
+     *
+     * @param player Player to format the list for
+     * @param query  Query to get the plots from. Will be modified to only include base plots
+     * @return Formatted list, or the "none" caption if no plots match the query
+     * @since TODO
+     */
+    public @NonNull String formatPlotList(final @NonNull PlotPlayer<?> player, final @NonNull PlotQuery query) {
+        final PlotArea area = player.getContextualPlotArea();
+        if (area != null) {
+            query.relativeToArea(area);
+        }
+        final String list = query.whereBasePlot().asStream()
+                .limit(PLOT_LIST_LIMIT)
+                .map(Plot::toString)
+                .collect(Collectors.joining(", "));
+        return list.isEmpty() ? legacyComponent(TranslatableCaption.of("info.none"), player) : list;
     }
 
     /**
@@ -235,7 +339,23 @@ public final class PlaceholderRegistry {
             final @NonNull String key,
             final @NonNull BiFunction<PlotPlayer<?>, Plot, String> placeholderFunction
     ) {
-        this.registerPlaceholder(new PlotSpecificPlaceholder(key) {
+        this.createPlaceholder(key, placeholderFunction, false);
+    }
+
+    /**
+     * Create a functional placeholder
+     *
+     * @param key                 Placeholder key
+     * @param placeholderFunction Placeholder generator. Cannot return null
+     * @param requireAbsolute     If the plot given to the placeholder should be the absolute (not base) plot
+     * @since 7.5.9
+     */
+    public void createPlaceholder(
+            final @NonNull String key,
+            final @NonNull BiFunction<PlotPlayer<?>, Plot, String> placeholderFunction,
+            final boolean requireAbsolute
+    ) {
+        this.registerPlaceholder(new PlotSpecificPlaceholder(key, requireAbsolute) {
             @Override
             public @NonNull String getValue(final @NonNull PlotPlayer<?> player, final @NonNull Plot plot) {
                 return placeholderFunction.apply(player, plot);

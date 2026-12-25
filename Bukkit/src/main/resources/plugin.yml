@@ -181,6 +181,8 @@ permissions:
     default: op
   plots.backup.load:
     default: op
+  plots.backup.bypass:
+    default: op
   plots.rate:
     default: op
   plots.template.export:

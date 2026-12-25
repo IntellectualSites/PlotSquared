@@ -435,6 +435,11 @@ public class Settings extends Config {
 
         public static String SCHEMATICS = "schematics";
         public static String TEMPLATES = "templates";
+        @Comment({"If schematics used for generation should be searched for in the path.schematics location",
+                " - This setting exists and is `false` by default for backwards compatibility.",
+                " - If false then generation schematics must be located in `schematics`",
+                " - Schematics must still always be under GEN_ROAD_SCHEMATIC/<world> etc."})
+        public static boolean USE_SCHEMATICS_PATH_FOR_GEN_SCHEMATICS = false;
 
     }
 
@@ -506,6 +511,16 @@ public class Settings extends Config {
 
         @Comment("Should the plot chat be logged to console?")
         public static boolean LOG_PLOTCHAT_TO_CONSOLE = true;
+
+        @Comment({"Whether a boss bar should be shown to players while they are on a plot and their messages are sent to plot chat.",
+                "The text can be changed with the lang key \"chat.plot_chat_bossbar\"."})
+        public static boolean PLOT_CHAT_BOSSBAR = false;
+
+        @Comment("The color of the plot chat boss bar. One of: pink, blue, red, green, yellow, purple, white")
+        public static String PLOT_CHAT_BOSSBAR_COLOR = "yellow";
+
+        @Comment("The style of the plot chat boss bar. One of: progress, notched_6, notched_10, notched_12, notched_20")
+        public static String PLOT_CHAT_BOSSBAR_STYLE = "progress";
 
         @Comment({"Whether an action bar message should be send over a chat message for notification purposes such for the ",
                 "notify-enter, notify-leave, greeting or farewell flag."})
@@ -582,6 +597,8 @@ public class Settings extends Config {
         public static boolean PER_WORLD_VISIT = false;
         @Comment("Search merged plots for having multiple owners when using the visit command")
         public static boolean VISIT_MERGED_OWNERS = true;
+        @Comment("Allows to teleport based on block size instead to spawn on the highest block at the home command")
+        public static boolean SIZED_BASED = true;
 
     }
 
@@ -651,6 +668,8 @@ public class Settings extends Config {
         public static boolean PAPER_LISTENERS = true;
         @Comment("Prevent entities from leaving plots")
         public static boolean ENTITY_PATHING = true;
+        @Comment("Prevent entities from leaving plots, even by pushing or pulling")
+        public static boolean ENTITY_MOVEMENT = false;
         @Comment(
                 "Cancel entity spawns when the chunk is loaded if the PlotArea's mob spawning is off")
         public static boolean CANCEL_CHUNK_SPAWN = true;
