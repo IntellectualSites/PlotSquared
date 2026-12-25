@@ -402,6 +402,7 @@ permissions:
       plots.set.home: true
       plots.alias.set: true
       plots.alias.remove: true
+      plots.set.desc: true
       plots.set.description: true
       plots.description: true
       plots.alias: true
