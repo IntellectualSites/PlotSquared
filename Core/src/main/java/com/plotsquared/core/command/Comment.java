@@ -26,6 +26,7 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.comment.CommentInbox;
 import com.plotsquared.core.plot.comment.CommentManager;
 import com.plotsquared.core.plot.comment.PlotComment;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.StringMan;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
@@ -51,7 +52,7 @@ public class Comment extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))
+                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                             .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                             .build()
             );
@@ -73,7 +74,7 @@ public class Comment extends SubCommand {
                 player.sendMessage(
                         TranslatableCaption.of("comment.comment_syntax"),
                         TagResolver.builder()
-                                .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))
+                                .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                                 .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                                 .build()
                 );
@@ -87,7 +88,7 @@ public class Comment extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))
+                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                             .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                             .build()
             );
@@ -110,7 +111,7 @@ public class Comment extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))
+                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                             .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                             .build()
             );

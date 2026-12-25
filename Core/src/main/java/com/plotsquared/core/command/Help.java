@@ -21,6 +21,7 @@ package com.plotsquared.core.command;
 import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.player.PlotPlayer;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.StringMan;
 import com.plotsquared.core.util.helpmenu.HelpMenu;
@@ -119,16 +120,16 @@ public class Help extends Command {
                         continue;
                     }
                     builder.append(Component.newline());
-                    builder.append(TranslatableCaption.of("help.help_info_item").toComponent(
+                    builder.append(ComponentHelper.runCommand(TranslatableCaption.of("help.help_info_item").toComponent(
                             player, TagResolver.builder()
                                     .tag("command", Tag.inserting(Component.text("/plot help")))
                                     .tag("category", Tag.inserting(Component.text(c.name().toLowerCase())))
                                     .tag("category_desc", Tag.inserting(c.toComponent(player)))
                                     .build()
-                    ));
+                    ), "/plot help " + c.name().toLowerCase(Locale.ENGLISH)));
                 }
                 builder.append(Component.newline());
-                builder.append(TranslatableCaption.of("help.help_info_item").toComponent(
+                builder.append(ComponentHelper.runCommand(TranslatableCaption.of("help.help_info_item").toComponent(
                         player, TagResolver.builder()
                                 .tag("command", Tag.inserting(Component.text("/plot help")))
                                 .tag("category", Tag.inserting(Component.text("all")))
@@ -138,7 +139,7 @@ public class Help extends Command {
                                                 .toComponent(player))
                                 )
                                 .build()
-                ));
+                ), "/plot help all"));
                 builder.append(Component.newline());
                 builder.append(TranslatableCaption.of("help.help_footer").toComponent(player));
                 player.sendMessage(StaticCaption.of(MINI_MESSAGE.serialize(builder.asComponent())));

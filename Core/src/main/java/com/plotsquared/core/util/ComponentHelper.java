@@ -18,11 +18,20 @@
  */
 package com.plotsquared.core.util;
 
+import com.plotsquared.core.configuration.Settings;
+import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.player.PlotPlayer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.Tag;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * A utility class for modifying components.
@@ -30,6 +39,8 @@ import java.util.Collection;
  * @since 7.0.0
  */
 public class ComponentHelper {
+
+    private static final List<String> COMMAND_ALIASES = List.of("plot", "plots", "plotsquared", "plotme", "ps", "p2", "p", "2");
 
     /**
      * Joins multiple {@link Component}s into one final {@link ComponentLike}
@@ -60,6 +71,116 @@ public class ComponentHelper {
             builder.append(components[i]);
         }
         return builder.build();
+    }
+
+    /**
+     * Displays a command that is executed when clicked.
+     *
+     * @param command The command, including the leading slash
+     * @return The clickable command
+     * @since TODO
+     */
+    public static Component runCommand(String command) {
+        return runCommand(Component.text(command), command);
+    }
+
+    /**
+     * Executes a command when the given component is clicked. The command is shown when hovering over the component.
+     *
+     * @param component The component to make clickable
+     * @param command   The command, including the leading slash
+     * @return The clickable component
+     * @since TODO
+     */
+    public static Component runCommand(Component component, String command) {
+        String visibleCommand = visibleCommand(command);
+        return component
+                .clickEvent(ClickEvent.runCommand(visibleCommand))
+                .hoverEvent(HoverEvent.showText(Component.text(visibleCommand, NamedTextColor.GOLD)));
+    }
+
+    /**
+     * Displays the usage of a command. Clicking it puts the command into the chat box, without executing it.
+     *
+     * @param usage The usage of the command, including the leading slash
+     * @return The clickable usage
+     * @see #suggestCommand(Component, String)
+     * @since TODO
+     */
+    public static Component suggestCommand(String usage) {
+        return suggestCommand(Component.text(usage), usage);
+    }
+
+    /**
+     * Puts a command into the chat box when the given component is clicked, without executing it. Placeholders for arguments,
+     * such as {@code <player>} or {@code [page]}, and everything after them are left out.
+     *
+     * @param component The component to make clickable
+     * @param usage     The usage of the command, including the leading slash
+     * @return The clickable component
+     * @since TODO
+     */
+    public static Component suggestCommand(Component component, String usage) {
+        String command = visibleCommand(stripPlaceholders(usage));
+        return component
+                .clickEvent(ClickEvent.suggestCommand(command))
+                .hoverEvent(HoverEvent.showText(Component.text(command, NamedTextColor.GOLD)));
+    }
+
+    /**
+     * Replaces {@code /plot} with an alias that is visible to players. The client asks for a confirmation when clicking on
+     * a command it doesn't know, which are those hidden by {@link Settings.Enabled_Components#TAB_COMPLETED_ALIASES}.
+     *
+     * @param command The command, including the leading slash
+     * @return The command using a visible alias, or the unchanged command if there is none
+     * @since TODO
+     */
+    public static String visibleCommand(String command) {
+        if (!command.equals("/plot") && !command.startsWith("/plot ")) {
+            return command;
+        }
+        for (String alias : COMMAND_ALIASES) {
+            if (Settings.Enabled_Components.TAB_COMPLETED_ALIASES.contains(alias)) {
+                return "/" + alias + command.substring("/plot".length());
+            }
+        }
+        return command;
+    }
+
+    /**
+     * Builds the clickable arrows leading to the previous and next page.
+     *
+     * @param player      The player to build the arrows for
+     * @param baseCommand The command the page number is appended to
+     * @param page        The current page, starting at 1
+     * @param maxPage     The last page
+     * @return The clickable arrows
+     * @since TODO
+     */
+    public static Component pageTurn(PlotPlayer<?> player, String baseCommand, int page, int maxPage) {
+        return TranslatableCaption.of("list.page_turn").toComponent(
+                player, TagResolver.builder()
+                        .tag("command1", Tag.preProcessParsed(visibleCommand(baseCommand + " " + Math.max(page - 1, 1))))
+                        .tag("command2", Tag.preProcessParsed(visibleCommand(baseCommand + " " + Math.min(page + 1, maxPage))))
+                        .tag("clickable", Tag.inserting(TranslatableCaption.of("list.clickable").toComponent(player)))
+                        .build()
+        );
+    }
+
+    /**
+     * Cuts a command usage off at its first placeholder.
+     *
+     * @param usage The usage of the command
+     * @return The part of the usage that can be typed as is
+     * @since TODO
+     */
+    static String stripPlaceholders(String usage) {
+        for (int i = 0; i < usage.length(); i++) {
+            if ("<[|#".indexOf(usage.charAt(i)) != -1) {
+                return usage.substring(0, usage.lastIndexOf(' ', i) + 1);
+            }
+        }
+        return usage;
     }
 
 }

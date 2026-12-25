@@ -85,16 +85,8 @@ public class HelpPage {
         if (this.maxPages == 0) {
             return Component.empty();
         }
-        int previous = Math.max(this.currentPage, 1);
-        int next = Math.min(this.currentPage + 2, this.maxPages + 1);
         return Component.text()
-                .append(TranslatableCaption.of("list.page_turn").toComponent(
-                        player, TagResolver.builder()
-                                .tag("command1", Tag.preProcessParsed(this.baseCommand + " " + previous))
-                                .tag("command2", Tag.preProcessParsed(this.baseCommand + " " + next))
-                                .tag("clickable", Tag.inserting(TranslatableCaption.of("list.clickable").toComponent(player)))
-                                .build()
-                ))
+                .append(ComponentHelper.pageTurn(player, this.baseCommand, this.currentPage + 1, this.maxPages + 1))
                 .append(Component.newline())
                 .build();
     }
