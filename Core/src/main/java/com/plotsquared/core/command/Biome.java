@@ -23,8 +23,8 @@ import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EconHandler;
-import com.plotsquared.core.util.StringMan;
 import com.sk89q.worldedit.command.util.SuggestionHelper;
 import com.sk89q.worldedit.world.biome.BiomeType;
 import com.sk89q.worldedit.world.biome.BiomeTypes;
@@ -59,14 +59,26 @@ public class Biome extends SetCommand {
             biome = BiomeTypes.get(value.toLowerCase());
         } catch (final Exception ignore) {
         }
+        final double price = CommandPrice.get(this.econHandler, player, plot, "biome");
         if (biome == null) {
             String separator = TranslatableCaption.of("blocklist.block_list_separator").getComponent(player);
             player.sendMessage(TranslatableCaption.of("biome.need_biome"));
             player.sendMessage(
                     StaticCaption.of(
                             TranslatableCaption.of("commandconfig.subcommand_set_options_header_only").getComponent(player)
-                                    + StringMan.join(BiomeType.REGISTRY.values(), separator)
-                    )
+                                    + BiomeType.REGISTRY.values().stream()
+                                    .map(type -> type.getId().replace("minecraft:", ""))
+                                    .sorted()
+                                    .map(name -> "<biome:'" + name + "'>")
+                                    .collect(Collectors.joining(separator))
+                    ),
+                    TagResolver.resolver("biome", (arguments, context) -> {
+                        final String name = arguments.popOr("Missing biome").value();
+                        final String command = "/plot biome " + name;
+                        return Tag.selfClosingInserting(price > 0d
+                                ? ComponentHelper.suggestCommand(Component.text(name), command)
+                                : ComponentHelper.runCommand(Component.text(name), command));
+                    })
             );
             return false;
         }
@@ -78,7 +90,6 @@ public class Biome extends SetCommand {
             player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return false;
         }
-        final double price = CommandPrice.get(this.econHandler, player, plot, "biome");
         if (!CommandPrice.checkAffordable(this.econHandler, player, price)) {
             return false;
         }
