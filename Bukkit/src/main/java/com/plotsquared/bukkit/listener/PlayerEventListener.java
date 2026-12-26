@@ -1303,13 +1303,13 @@ public class PlayerEventListener implements Listener {
                          "SWEET_BERRIES", "GLOW_BERRIES" -> {
                         return;
                     }
-                    // the clicked block is not the target (e.g. plot wall or bedrock), onBucketEmpty/onBucketFill check the real target block
-                    case "WATER_BUCKET", "LAVA_BUCKET", "BUCKET" -> {
-                        return;
-                    }
                     default -> {
                         //eventType = PlayerBlockEventType.PLACE_BLOCK;
                         if (type.isBlock()) {
+                            return;
+                        }
+                        // the clicked block is not the target (e.g. plot wall), the bucket and block place events check the real one
+                        if (type.name().endsWith("BUCKET")) {
                             return;
                         }
                     }
