@@ -1133,6 +1133,11 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                 "worldedit_implementation",
                 () -> Bukkit.getPluginManager().getPlugin("FastAsyncWorldEdit") != null ? "FastAsyncWorldEdit" : "WorldEdit"
         ));
+        metrics.addCustomChart(new SimplePie(
+                "mvdw_placeholder_api",
+                () -> Settings.Enabled_Components.USE_MVDWAPI
+                        && Bukkit.getPluginManager().getPlugin("MVdWPlaceholderAPI") != null ? "true" : "false"
+        ));
         metrics.addCustomChart(new SimplePie("offline_mode", () -> Settings.UUID.OFFLINE ? "true" : "false"));
         metrics.addCustomChart(new SimplePie("offline_mode_force", () -> Settings.UUID.FORCE_LOWERCASE ? "true" : "false"));
     }
