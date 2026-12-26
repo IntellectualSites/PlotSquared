@@ -38,6 +38,7 @@ import com.plotsquared.core.plot.flag.FlagContainer;
 import com.plotsquared.core.plot.flag.FlagParseException;
 import com.plotsquared.core.plot.flag.GlobalFlagContainer;
 import com.plotsquared.core.plot.flag.PlotFlag;
+import com.plotsquared.core.plot.flag.implementations.MusicFlag;
 import com.plotsquared.core.plot.flag.types.BlockTypeListFlag;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.HashUtil;
@@ -2065,7 +2066,11 @@ public class SQLManager implements AbstractDB {
                             } else {
                                 value = CaptionUtility.stripClickEvents(plotFlag, value);
                                 try {
-                                    plot.getFlagContainer().addFlag(plotFlag.parse(value));
+                                    if (plotFlag instanceof final MusicFlag musicFlag) {
+                                        plot.getFlagContainer().addFlag(musicFlag.parseStored(value));
+                                    } else {
+                                        plot.getFlagContainer().addFlag(plotFlag.parse(value));
+                                    }
                                 } catch (final FlagParseException e) {
                                     e.printStackTrace();
                                     LOGGER.error("Plot with ID {} has an invalid value:", id);

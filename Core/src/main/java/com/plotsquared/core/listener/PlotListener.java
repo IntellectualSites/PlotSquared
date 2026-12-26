@@ -287,8 +287,16 @@ public class PlotListener {
                 final int volume = plot.getFlag(MusicVolumeFlag.class);
                 if (volume > 0) {
                     PlotSquared.platform().musicManager().getSound(plot.getFlag(MusicFlag.class)).ifPresent(sound -> {
-                        musicMeta.set(player.getLocation());
-                        plot.getCenter(center -> player.playMusic(center.add(0, Short.MAX_VALUE, 0), sound, volume / 100f));
+                        final Location entryLocation = player.getLocation();
+                        musicMeta.set(entryLocation);
+                        plot.getCenter(center -> {
+                            try (final MetaDataAccess<Location> currentMusic =
+                                         player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_MUSIC)) {
+                                if (currentMusic.get().orElse(null) == entryLocation) {
+                                    player.playMusic(center.add(0, Short.MAX_VALUE, 0), sound, volume / 100f);
+                                }
+                            }
+                        });
                     });
                 }
             }

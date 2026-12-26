@@ -37,7 +37,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Manages the music that can be played on plots. Tracks are configured in {@code config/music.yml}, and are complemented by
@@ -55,7 +57,7 @@ public class MusicManager {
     private static final Pattern VALID_ID = Pattern.compile("([a-z0-9_.-]+:)?[a-z0-9_./-]+");
     private static final List<String> DEFAULT_DISCS = List.of(
             "13", "cat", "blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "ward", "11", "wait", "otherside",
-            "pigstep", "5", "relic", "creator", "creator_music_box", "precipice", "tears", "lava_chicken"
+            "pigstep", "5", "relic", "creator", "creator_music_box", "precipice", "tears", "lava_chicken", "bounce"
     );
     private static final String HEADER = """
             Configure the music available in the `/plot music` menu and the `music` flag.
@@ -160,6 +162,9 @@ public class MusicManager {
                 continue;
             }
             final Object rawSound = map.get("sound");
+            if (rawSound == null && isDisc(id) && !songs.isEmpty() && !songs.containsKey(discSong(id))) {
+                continue;
+            }
             final String sound = rawSound == null ? defaultSound(id, songs) : rawSound.toString().toLowerCase(Locale.ENGLISH);
             if (!VALID_ID.matcher(sound).matches()) {
                 LOGGER.error("Skipping track '{}' in music.yml, as its sound is invalid: {}", id, sound);
@@ -177,6 +182,16 @@ public class MusicManager {
             if (tracks.putIfAbsent(id, track) != null) {
                 LOGGER.error("Skipping duplicate track '{}' in music.yml", id);
             }
+        }
+
+        final Set<String> sounds = tracks.values().stream().map(MusicTrack::sound).collect(Collectors.toSet());
+        final List<String> unlisted = songs.entrySet().stream()
+                .filter(song -> song.getKey().startsWith(MINECRAFT_NAMESPACE) && !sounds.contains(song.getValue()))
+                .map(Map.Entry::getKey)
+                .sorted()
+                .toList();
+        if (!unlisted.isEmpty()) {
+            LOGGER.info("The following vanilla songs are not listed in music.yml and won't show up in the menu: {}", unlisted);
         }
 
         final List<MusicTrack> menu = new ArrayList<>(tracks.values());
@@ -221,10 +236,29 @@ public class MusicManager {
     private static @NonNull String defaultSound(final @NonNull String id, final @NonNull Map<String, String> songs) {
         if (isDisc(id)) {
             // Prefer the registered song, as data packs are able to replace the vanilla ones
-            final String song = MINECRAFT_NAMESPACE + id.substring(MINECRAFT_NAMESPACE.length() + DISC_PREFIX.length());
-            return songs.getOrDefault(song, getDiscSound(id));
+            return songs.getOrDefault(discSong(id), getDiscSound(id));
         }
-        return songs.getOrDefault(id, id);
+        return songs.getOrDefault(id.contains(":") ? id : MINECRAFT_NAMESPACE + id, id);
+    }
+
+    /**
+     * Get the key of the jukebox song belonging to a music disc
+     *
+     * @since TODO
+     */
+    private static @NonNull String discSong(final @NonNull String discId) {
+        return MINECRAFT_NAMESPACE + discId.substring(MINECRAFT_NAMESPACE.length() + DISC_PREFIX.length());
+    }
+
+    /**
+     * Check if the given string is a well-formed track ID, regardless of whether such a track exists
+     *
+     * @param id ID to check
+     * @return {@code true} if the ID is well-formed
+     * @since TODO
+     */
+    public static boolean isValidId(final @NonNull String id) {
+        return VALID_ID.matcher(id).matches();
     }
 
     /**

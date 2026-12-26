@@ -32,6 +32,7 @@ public class MusicManagerTest {
 
     private static final Map<String, String> SONGS = Map.of(
             "minecraft:ward", "minecraft:music_disc.ward",
+            "minecraft:13", "minecraft:music_disc.13",
             "minecraft:cat", "mypack:replaced_cat",
             "mypack:song", "mypack:music.song"
     );
@@ -50,9 +51,12 @@ public class MusicManagerTest {
         loaded.loadFromString(config.saveToString());
         assertFalse(MusicManager.applyDefaults(loaded));
 
+        assertEquals(22, MusicManager.createState(loaded, Map.of()).tracks().size());
+
+        // Discs unknown to the server are left out
         final MusicManager.State state = MusicManager.createState(loaded, SONGS);
-        assertEquals(21, state.tracks().size());
-        assertEquals("mypack:song", state.menu().get(21).id());
+        assertEquals(3, state.tracks().size());
+        assertEquals("mypack:song", state.menu().get(3).id());
         assertEquals(Optional.of("minecraft:music_disc_ward"), state.findKnownId("ward"));
         assertEquals(Optional.of("minecraft:music_disc_ward"), state.findKnownId("minecraft:music_disc_ward"));
         assertEquals(Optional.of("minecraft:music_disc.13"), state.getSound("minecraft:music_disc_13"));
@@ -84,6 +88,20 @@ public class MusicManagerTest {
         assertEquals(Optional.of("mypack:my_song"), state.getSound("my_song"));
         assertEquals(Optional.of("mypack:other"), state.getSound("mypack:other"));
         assertEquals(Optional.of("mypack:music.song"), state.getSound("mypack:song"));
+    }
+
+    @Test
+    void resolvesVanillaSongsWithoutNamespace() throws Exception {
+        final MusicManager.State state = load("""
+                tracks:
+                - id: ward
+                - id: 13
+                - id: minecraft:cat
+                """);
+        assertEquals(Optional.of("ward"), state.findKnownId("ward"));
+        assertEquals(Optional.of("minecraft:music_disc.ward"), state.getSound("ward"));
+        assertEquals(Optional.of("minecraft:music_disc.13"), state.getSound("13"));
+        assertEquals(Optional.of("mypack:replaced_cat"), state.getSound("minecraft:cat"));
     }
 
     @Test

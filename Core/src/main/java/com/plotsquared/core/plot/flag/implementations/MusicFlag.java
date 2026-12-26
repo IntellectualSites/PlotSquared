@@ -20,8 +20,11 @@ package com.plotsquared.core.plot.flag.implementations;
 
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.music.MusicManager;
 import com.plotsquared.core.plot.flag.FlagParseException;
 import com.plotsquared.core.plot.flag.PlotFlag;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.Collection;
@@ -29,9 +32,13 @@ import java.util.Collection;
 /**
  * Holds the ID of the track played on a plot. Use {@link com.plotsquared.core.music.MusicManager#getSound(String)} to resolve
  * the ID to a sound.
+ * <p>
+ * The value used to be an {@link com.sk89q.worldedit.world.item.ItemType} and is a {@link String} now, as tracks are no longer
+ * limited to music discs.
  */
 public class MusicFlag extends PlotFlag<String, MusicFlag> {
 
+    private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + MusicFlag.class.getSimpleName());
     private static final String NONE = "minecraft:air";
 
     public static final MusicFlag MUSIC_FLAG_NONE = new MusicFlag(NONE);
@@ -52,6 +59,27 @@ public class MusicFlag extends PlotFlag<String, MusicFlag> {
         }
         return PlotSquared.platform().musicManager().findId(input).map(MusicFlag::new).orElseThrow(
                 () -> new FlagParseException(this, input, TranslatableCaption.of("flags.flag_error_music")));
+    }
+
+    /**
+     * Parse a value loaded from the database. In contrast to {@link #parse(String)}, IDs of tracks that currently don't exist
+     * are kept, so that the flag works again once the track is added back to the {@code music.yml} or the server.
+     *
+     * @param value Stored value
+     * @return Parsed flag
+     * @throws FlagParseException if the value is not a well-formed track ID
+     * @since TODO
+     */
+    public @NonNull MusicFlag parseStored(final @NonNull String value) throws FlagParseException {
+        try {
+            return parse(value);
+        } catch (final FlagParseException e) {
+            if (!MusicManager.isValidId(value)) {
+                throw e;
+            }
+            LOGGER.warn("Unknown music track '{}' is used by a plot. No music is played until the track exists again", value);
+            return new MusicFlag(value);
+        }
     }
 
     @Override
