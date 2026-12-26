@@ -26,7 +26,6 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.plot.world.SinglePlotArea;
-import com.plotsquared.core.util.MinecraftVersion;
 import com.plotsquared.core.util.ReflectionUtils;
 import com.plotsquared.core.util.ReflectionUtils.RefClass;
 import com.plotsquared.core.util.ReflectionUtils.RefField;
@@ -84,20 +83,11 @@ public class ChunkListener implements Listener {
             RefClass classCraftChunk = getRefClass("{cb}.CraftChunk");
             ReflectionUtils.RefClass classChunkAccess = getRefClass("net.minecraft.world.level.chunk.IChunkAccess");
             this.methodSetUnsaved = classChunkAccess.getMethod("a", boolean.class);
-            try {
-                this.methodGetHandleChunk = classCraftChunk.getMethod("getHandle");
-            } catch (NoSuchMethodException ignored) {
-                RefClass classChunkStatus = getRefClass("net.minecraft.world.level.chunk.ChunkStatus");
-                this.objChunkStatusFull = classChunkStatus.getRealClass().getField("n").get(null);
-                this.methodGetHandleChunk = classCraftChunk.getMethod("getHandle", classChunkStatus.getRealClass());
-            }
-            if (MinecraftVersion.current().isNewerOrEqualThan(MinecraftVersion.CAVES_AND_CLIFFS)) {
-                RefClass classChunk = getRefClass("net.minecraft.world.level.chunk.Chunk");
-                this.mustNotSave = classChunk.getField("mustNotSave");
-            } else {
-                RefClass classChunk = getRefClass("{nms}.Chunk");
-                this.mustNotSave = classChunk.getField("mustNotSave");
-            }
+            RefClass classChunkStatus = getRefClass("net.minecraft.world.level.chunk.status.ChunkStatus");
+            this.objChunkStatusFull = classChunkStatus.getRealClass().getField("n").get(null);
+            this.methodGetHandleChunk = classCraftChunk.getMethod("getHandle", classChunkStatus.getRealClass());
+            RefClass classChunk = getRefClass("net.minecraft.world.level.chunk.Chunk");
+            this.mustNotSave = classChunk.getField("mustNotSave");
         } catch (Throwable t) {
             Settings.Chunk_Processor.AUTO_TRIM = false;
             LOGGER.error("Failed to initialize NMS access for auto-trimming capabilities. Disabling auto trim", t);
@@ -111,9 +101,7 @@ public class ChunkListener implements Listener {
         if (safe && shouldSave(world, chunk.getX(), chunk.getZ())) {
             return false;
         }
-        Object c = objChunkStatusFull != null
-                ? this.methodGetHandleChunk.of(chunk).call(objChunkStatusFull)
-                : this.methodGetHandleChunk.of(chunk).call();
+        Object c = this.methodGetHandleChunk.of(chunk).call(objChunkStatusFull);
         RefField.RefExecutor field = this.mustNotSave.of(c);
         methodSetUnsaved.of(c).call(false);
         if (!((Boolean) field.get())) {

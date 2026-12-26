@@ -20,29 +20,25 @@ package com.plotsquared.bukkit.generator;
 
 import com.plotsquared.bukkit.queue.GenChunk;
 import com.plotsquared.bukkit.util.BukkitUtil;
-import com.plotsquared.bukkit.util.BukkitWorld;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.generator.ClassicPlotWorld;
 import com.plotsquared.core.generator.GeneratorWrapper;
 import com.plotsquared.core.generator.IndependentPlotGenerator;
-import com.plotsquared.core.generator.SingleWorldGenerator;
 import com.plotsquared.core.location.ChunkWrapper;
 import com.plotsquared.core.location.UncheckedWorldLocation;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.queue.ZeroedDelegateScopedQueueCoordinator;
 import com.plotsquared.core.util.ChunkManager;
-import com.plotsquared.core.util.MinecraftVersion;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.math.BlockVector2;
 import com.sk89q.worldedit.math.BlockVector3;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.bukkit.HeightMap;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
+import org.bukkit.entity.SpawnCategory;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
@@ -53,12 +49,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-
-import static java.util.function.Predicate.not;
 
 public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrapper<ChunkGenerator> {
 
@@ -72,7 +65,6 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
     private final ChunkGenerator platformGenerator;
     private final boolean full;
     private final String levelName;
-    private final boolean useNewGenerationMethods;
     private final BiomeProvider biomeProvider;
     private List<BlockPopulator> populators;
     private boolean loaded = false;
@@ -91,13 +83,8 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
         this.plotGenerator = generator;
         this.platformGenerator = this;
         this.populators = new ArrayList<>();
-        if (MinecraftVersion.current().isNewerOrEqualThan(MinecraftVersion.CAVES_AND_CLIFFS)) {
-            this.populators.add(new BlockStatePopulator(this.plotGenerator));
-        } else {
-            this.populators.add(new LegacyBlockStatePopulator(this.plotGenerator));
-        }
+        this.populators.add(new BlockStatePopulator(this.plotGenerator));
         this.full = true;
-        this.useNewGenerationMethods = MinecraftVersion.current().isNewerOrEqualThan(MinecraftVersion.THE_WILD_UPDATE);
         this.biomeProvider = new BukkitPlotBiomeProvider();
     }
 
@@ -112,7 +99,6 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
         this.full = false;
         this.platformGenerator = cg;
         this.plotGenerator = new DelegatePlotGenerator(cg, world);
-        this.useNewGenerationMethods = MinecraftVersion.current().isNewerOrEqualThan(MinecraftVersion.THE_WILD_UPDATE);
         this.biomeProvider = null;
     }
 
@@ -184,12 +170,11 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
         }
     }
 
-    @SuppressWarnings("deprecation") // Kept for compatibility with <=1.17.1
     private void setSpawnLimits(@NonNull World world, int limit) {
-        world.setAmbientSpawnLimit(limit);
-        world.setAnimalSpawnLimit(limit);
-        world.setMonsterSpawnLimit(limit);
-        world.setWaterAnimalSpawnLimit(limit);
+        world.setSpawnLimit(SpawnCategory.AMBIENT, limit);
+        world.setSpawnLimit(SpawnCategory.ANIMAL, limit);
+        world.setSpawnLimit(SpawnCategory.MONSTER, limit);
+        world.setSpawnLimit(SpawnCategory.WATER_ANIMAL, limit);
     }
 
     @Override
@@ -229,7 +214,7 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
 
         // Catch any exceptions (as exceptions usually thrown)
         try {
-            generate(BlockVector2.at(chunkX, chunkZ), worldInfo.getName(), result, false);
+            generate(BlockVector2.at(chunkX, chunkZ), worldInfo.getName(), result);
         } catch (Throwable e) {
             LOGGER.error("Error attempting to generate chunk.", e);
         }
@@ -286,63 +271,23 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
     }
 
     /**
-     * The entire method is deprecated, but kept for compatibility with versions lower than or equal to 1.16.2.
-     * The method will be removed in future versions, because WorldEdit and FastAsyncWorldEdit only support the latest point
-     * release.
+     * The server probes this deprecated method first to find out which generation API is in use. It is still needed to delegate
+     * to wrapped third-party generators that only implement the old API.
      */
-    @SuppressWarnings("deprecation") // The entire method is deprecated, but kept for compatibility with <=1.16.2
+    @SuppressWarnings("deprecation")
     @Override
     @Deprecated(since = "7.0.0")
     public @NonNull ChunkData generateChunkData(
             @NonNull World world, @NonNull Random random, int x, int z, @NonNull BiomeGrid biome
     ) {
-        if (useNewGenerationMethods) {
-            if (this.platformGenerator != this) {
-                return this.platformGenerator.generateChunkData(world, random, x, z, biome);
-            } else {
-                // Throw exception to be caught by the server that indicates the new generation API is being used.
-                throw new UnsupportedOperationException("Using new generation methods. This method is unsupported.");
-            }
+        if (this.platformGenerator != this) {
+            return this.platformGenerator.generateChunkData(world, random, x, z, biome);
         }
-
-        int minY = BukkitWorld.getMinWorldHeight(world);
-        int maxY = BukkitWorld.getMaxWorldHeight(world);
-        GenChunk result = new GenChunk(minY, maxY);
-        if (this.getPlotGenerator() instanceof SingleWorldGenerator) {
-            if (result.getChunkData() != null) {
-                for (int chunkX = 0; chunkX < 16; chunkX++) {
-                    for (int chunkZ = 0; chunkZ < 16; chunkZ++) {
-                        for (int y = minY; y < maxY; y++) {
-                            biome.setBiome(chunkX, y, chunkZ, Biome.PLAINS);
-                        }
-                    }
-                }
-                return result.getChunkData();
-            }
-        }
-        // Set the chunk location
-        result.setChunk(new ChunkWrapper(world.getName(), x, z));
-        // Set the result data
-        result.setChunkData(createChunkData(world));
-        result.biomeGrid = biome;
-        result.result = null;
-
-        // Catch any exceptions (as exceptions usually thrown)
-        try {
-            // Fill the result data if necessary
-            if (this.platformGenerator != this) {
-                return this.platformGenerator.generateChunkData(world, random, x, z, biome);
-            } else {
-                generate(BlockVector2.at(x, z), world.getName(), result, true);
-            }
-        } catch (Throwable e) {
-            LOGGER.error("Error attempting to load world into PlotSquared.", e);
-        }
-        // Return the result data
-        return result.getChunkData();
+        // Throw exception to be caught by the server that indicates the new generation API is being used.
+        throw new UnsupportedOperationException("Using new generation methods. This method is unsupported.");
     }
 
-    private void generate(BlockVector2 loc, String world, ZeroedDelegateScopedQueueCoordinator result, boolean biomes) {
+    private void generate(BlockVector2 loc, String world, ZeroedDelegateScopedQueueCoordinator result) {
         // Load if improperly loaded
         if (!this.loaded) {
             synchronized (this) {
@@ -355,7 +300,7 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
         }
         PlotArea area = getPlotArea(world, loc.getX(), loc.getZ());
         try {
-            this.plotGenerator.generateChunk(result, area, biomes);
+            this.plotGenerator.generateChunk(result, area, false);
         } catch (Throwable e) {
             // Recover from generator error
             LOGGER.error("Error attempting to generate chunk.", e);
@@ -443,20 +388,9 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
      */
     private final class BukkitPlotBiomeProvider extends BiomeProvider {
 
-        private static final List<Biome> BIOMES;
-
-        static {
-            Set<Biome> disabledBiomes = new HashSet<>(List.of(Biome.CUSTOM));
-            if (MinecraftVersion.current().isOlderOrEqualThan(MinecraftVersion.THE_WILD_UPDATE)) {
-                final Biome cherryGrove = Registry.BIOME.get(NamespacedKey.minecraft("cherry_grove"));
-                if (cherryGrove != null) {
-                    disabledBiomes.add(cherryGrove);
-                }
-            }
-            BIOMES = Arrays.stream(Biome.values())
-                    .filter(not(disabledBiomes::contains))
-                    .toList();
-        }
+        private static final List<Biome> BIOMES = Arrays.stream(Biome.values())
+                .filter(biome -> biome != Biome.CUSTOM)
+                .toList();
 
         @Override
         public @NotNull Biome getBiome(@NotNull final WorldInfo worldInfo, final int x, final int y, final int z) {

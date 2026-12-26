@@ -1,6 +1,6 @@
 name: PlotSquared
 main: com.plotsquared.bukkit.BukkitPlatform
-api-version: "1.13"
+api-version: "1.21.9"
 version: "${version}"
 load: STARTUP
 description: "Easy, yet powerful Plot World generation and management."

@@ -30,7 +30,6 @@ import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.util.BlockUtil;
 import com.plotsquared.core.util.MathMan;
-import com.plotsquared.core.util.MinecraftVersion;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.StringComparison;
 import com.plotsquared.core.util.WorldUtil;
@@ -344,29 +343,22 @@ public class BukkitUtil extends WorldUtil {
             PlotArea area = location.getPlotArea();
             final World world = getWorld(location.getWorldName());
             final Block block = world.getBlockAt(location.getX(), location.getY(), location.getZ());
-            final Material type = block.getType();
-            if (type != Material.LEGACY_SIGN && type != Material.LEGACY_WALL_SIGN) {
-                BlockFace facing = BlockFace.NORTH;
-                if (!world.getBlockAt(location.getX(), location.getY(), location.getZ() + 1).getType().isSolid()) {
-                    if (world.getBlockAt(location.getX() - 1, location.getY(), location.getZ()).getType().isSolid()) {
-                        facing = BlockFace.EAST;
-                    } else if (world.getBlockAt(location.getX() + 1, location.getY(), location.getZ()).getType().isSolid()) {
-                        facing = BlockFace.WEST;
-                    } else if (world.getBlockAt(location.getX(), location.getY(), location.getZ() - 1).getType().isSolid()) {
-                        facing = BlockFace.SOUTH;
-                    }
+            BlockFace facing = BlockFace.NORTH;
+            if (!world.getBlockAt(location.getX(), location.getY(), location.getZ() + 1).getType().isSolid()) {
+                if (world.getBlockAt(location.getX() - 1, location.getY(), location.getZ()).getType().isSolid()) {
+                    facing = BlockFace.EAST;
+                } else if (world.getBlockAt(location.getX() + 1, location.getY(), location.getZ()).getType().isSolid()) {
+                    facing = BlockFace.WEST;
+                } else if (world.getBlockAt(location.getX(), location.getY(), location.getZ() - 1).getType().isSolid()) {
+                    facing = BlockFace.SOUTH;
                 }
-                if (MinecraftVersion.current().isOlderOrEqualThan(13)) {
-                    block.setType(Material.valueOf(area.legacySignMaterial()), false);
-                } else {
-                    block.setType(Material.valueOf(area.signMaterial()), false);
-                }
-                if (!(block.getBlockData() instanceof WallSign sign)) {
-                    throw new RuntimeException("Something went wrong generating a sign");
-                }
-                sign.setFacing(facing);
-                block.setBlockData(sign, false);
             }
+            block.setType(Material.valueOf(area.signMaterial()), false);
+            if (!(block.getBlockData() instanceof WallSign wallSign)) {
+                throw new RuntimeException("Something went wrong generating a sign");
+            }
+            wallSign.setFacing(facing);
+            block.setBlockData(wallSign, false);
             final org.bukkit.block.BlockState blockstate = block.getState();
             if (blockstate instanceof final Sign sign) {
                 for (int i = 0; i < lines.length; i++) {
@@ -443,9 +435,7 @@ public class BukkitUtil extends WorldUtil {
                 allowedInterfaces.add(Animals.class);
                 allowedInterfaces.add(WaterMob.class);
                 allowedInterfaces.add(Ambient.class);
-                if (MinecraftVersion.current().isOlderOrEqualThan(MinecraftVersion.THE_WILD_UPDATE)) {
-                    allowedInterfaces.add(Allay.class);
-                }
+                allowedInterfaces.add(Allay.class);
             }
             case "tameable" -> allowedInterfaces.add(Tameable.class);
             case "vehicle" -> allowedInterfaces.add(Vehicle.class);
@@ -474,11 +464,7 @@ public class BukkitUtil extends WorldUtil {
                 allowedInterfaces.add(Firework.class);
             }
             case "player" -> allowedInterfaces.add(Player.class);
-            case "interaction" -> {
-                if (MinecraftVersion.current().isNewerOrEqualThan(19, 4)) {
-                    allowedInterfaces.add(Interaction.class);
-                }
-            }
+            case "interaction" -> allowedInterfaces.add(Interaction.class);
             default -> LOGGER.error("Unknown entity category requested: {}", category);
         }
         final Set<com.sk89q.worldedit.world.entity.EntityType> types = new HashSet<>();
