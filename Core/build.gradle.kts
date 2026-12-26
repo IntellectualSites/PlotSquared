@@ -53,8 +53,7 @@ fun gitOutput(vararg args: String): String =
 tasks.processResources {
     val properties = mapOf(
             "version" to project.version.toString(),
-            "commit" to gitOutput("rev-parse", "--short=7", "HEAD"),
-            "date" to gitOutput("show", "-s", "--format=%cd", "--date=format:%y.%m.%d", "HEAD")
+            "commit" to gitOutput("rev-parse", "--short=7", "HEAD")
     )
     inputs.properties(properties)
     filesMatching("plugin.properties") {

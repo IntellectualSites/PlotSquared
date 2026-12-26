@@ -1369,8 +1369,7 @@ public class PlotSquared {
             try (BufferedReader br = new BufferedReader(new InputStreamReader(stream))) {
                 String versionString = br.readLine();
                 String commitString = br.readLine();
-                String dateString = br.readLine();
-                this.version = PlotVersion.tryParse(versionString, commitString, dateString);
+                this.version = PlotVersion.tryParse(versionString, commitString);
             }
         } catch (IOException throwable) {
             throwable.printStackTrace();
