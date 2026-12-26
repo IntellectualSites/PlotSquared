@@ -318,7 +318,8 @@ public class BukkitRegionManager extends RegionManager {
                 // Entities without a width (e.g. marker armor stands) don't overlap when they are exactly on the minimum edge
                 org.bukkit.Location location = entity.getLocation();
                 boolean inside = location.getX() >= bx && location.getX() < tx && location.getZ() >= bz && location.getZ() < tz;
-                if (overlaps || inside) {
+                // Keep entities that stand in a neighboring plot and only overhang the border (narrow or no road)
+                if (inside || overlaps && BukkitUtil.adapt(location).getOwnedPlot() == null) {
                     if (entity.hasMetadata("ps-tmp-teleport")) {
                         continue;
                     }
