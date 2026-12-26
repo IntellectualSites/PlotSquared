@@ -211,7 +211,7 @@ tasks.getByName<Jar>("jar") {
     enabled = false
 }
 
-val supportedVersions = listOf("1.21.11", "26.1.2", "26.2")
+val supportedVersions = listOf("1.21.11", "26.1.2", "26.2", "26.3")
 tasks {
     val cacheLatestFaweArtifact = register("cacheLatestFaweArtifact") {
         group = null

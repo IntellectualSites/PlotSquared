@@ -28,7 +28,13 @@ body:
       multiple: false
       options:
         - '26.3'
+        - '26.2'
+        - '26.1.2'
+        - '26.1.1'
+        - '26.1'
         - '1.21.11'
+        - '1.21.10'
+        - '1.21.9'
     validations:
       required: true
 
