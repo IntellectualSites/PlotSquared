@@ -78,7 +78,7 @@ subprojects {
     }
 
     tasks.compileJava.configure {
-        options.release.set(17)
+        options.release.set(21)
     }
 
     configurations.matching { it.name != "signatures" }.configureEach {
