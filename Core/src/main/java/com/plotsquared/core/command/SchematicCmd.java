@@ -31,11 +31,13 @@ import com.plotsquared.core.plot.schematic.Schematic;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.SchematicHandler;
-import com.plotsquared.core.util.StringMan;
 import com.plotsquared.core.util.TabCompletions;
 import com.plotsquared.core.util.task.RunnableVal;
 import com.plotsquared.core.util.task.TaskManager;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -70,12 +72,33 @@ public class SchematicCmd extends SubCommand {
         this.schematicHandler = schematicHandler;
     }
 
+    private static Component possibleValues() {
+        return Component.text()
+                .content("Possible values: ")
+                .append(ComponentHelper.suggestCommand(Component.text("save"), "/plot schematic save"))
+                .append(Component.text(", "))
+                .append(ComponentHelper.suggestCommand(Component.text("paste"), "/plot schematic paste <schematic>"))
+                .append(Component.text(", exportall, "))
+                .append(ComponentHelper.runCommand(Component.text("list"), "/plot schematic list"))
+                .build();
+    }
+
+    private static Component clickableSchematic(String name) {
+        if (name.indexOf(' ') != -1) {
+            return Component.text(name);
+        }
+        String command = ComponentHelper.visibleCommand("/plot schematic paste " + name);
+        return Component.text(name)
+                .clickEvent(ClickEvent.suggestCommand(command))
+                .hoverEvent(HoverEvent.showText(Component.text(command, NamedTextColor.GOLD)));
+    }
+
     @Override
     public boolean onCommand(final PlotPlayer<?> player, String[] args) {
         if (args.length < 1) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("Possible values: save, paste, exportall, list")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(possibleValues()))
             );
             return true;
         }
@@ -97,7 +120,7 @@ public class SchematicCmd extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("Possible values: save, paste, exportall, list"))
+                                    Tag.selfClosingInserting(possibleValues())
                             )
                     );
                     break;
@@ -286,15 +309,19 @@ public class SchematicCmd extends SubCommand {
                     );
                     return false;
                 }
-                final String string = StringMan.join(this.schematicHandler.getSchematicNames(), "$2, $1");
+                final boolean canPaste = player.hasPermission(Permission.PERMISSION_SCHEMATIC_PASTE);
+                final List<Component> schematics = this.schematicHandler.getSchematicNames().stream()
+                        .sorted(String.CASE_INSENSITIVE_ORDER)
+                        .map(name -> canPaste ? clickableSchematic(name) : Component.text(name))
+                        .toList();
                 player.sendMessage(
                         TranslatableCaption.of("schematics.schematic_list"),
-                        TagResolver.resolver("list", Tag.inserting(Component.text(string)))
+                        TagResolver.resolver("list", Tag.selfClosingInserting(ComponentHelper.join(schematics, Component.text(", "))))
                 );
             }
             default -> player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("Possible values: save, paste, exportall, list")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(possibleValues()))
             );
         }
         return true;

@@ -251,20 +251,24 @@ public final class Backup extends Command {
                         );
                         try {
                             for (int i = 0; i < backups.size(); i++) {
+                                String loadCommand = "/plot backup load " + (i + 1);
                                 player.sendMessage(
                                         TranslatableCaption.of("backups.backup_list_entry"),
                                         TagResolver.builder()
                                                 .tag("number", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
                                                         Component.text(i + 1),
-                                                        "/plot backup load " + (i + 1)
+                                                        loadCommand
                                                 )))
                                                 .tag(
                                                         "value",
-                                                        Tag.inserting(Component.text(DateTimeFormatter.RFC_1123_DATE_TIME.format(
-                                                                ZonedDateTime.ofInstant(
-                                                                        Instant.ofEpochMilli(backups.get(i).getCreationTime()),
-                                                                        ZoneId.systemDefault()
-                                                                ))))
+                                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand(
+                                                                Component.text(DateTimeFormatter.RFC_1123_DATE_TIME.format(
+                                                                        ZonedDateTime.ofInstant(
+                                                                                Instant.ofEpochMilli(backups.get(i).getCreationTime()),
+                                                                                ZoneId.systemDefault()
+                                                                        ))),
+                                                                loadCommand
+                                                        ))
                                                 )
                                                 .build()
                                 );
