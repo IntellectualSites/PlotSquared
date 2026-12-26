@@ -725,17 +725,19 @@ public class PlayerEventListener implements Listener {
         if (!(event.getEntered() instanceof Player player)) {
             return;
         }
-        // Entering a vehicle moves the player onto it without a move event, so check the plot the vehicle is in
+        // Entering a vehicle moves the player onto it without a move event, so handle the plot entry here
         Plot plot = BukkitUtil.adapt(event.getVehicle().getLocation()).getPlot();
         if (plot == null) {
             return;
         }
         BukkitPlayer pp = BukkitUtil.adapt(player);
-        if (plot.isDenied(pp.getUUID()) && !pp.hasPermission(Permission.PERMISSION_ADMIN_ENTRY_DENIED)) {
-            pp.sendMessage(
-                    TranslatableCaption.of("deny.no_enter"),
-                    TagResolver.resolver("plot", Tag.inserting(Component.text(plot.toString())))
-            );
+        try (final MetaDataAccess<Plot> lastPlotAccess =
+                     pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_LAST_PLOT)) {
+            if (plot.equals(lastPlotAccess.get().orElse(null))) {
+                return;
+            }
+        }
+        if (!plotListener.plotEntry(pp, plot)) {
             event.setCancelled(true);
         }
     }
