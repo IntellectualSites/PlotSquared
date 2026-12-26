@@ -35,6 +35,7 @@ import com.plotsquared.core.util.ChunkManager;
 import com.plotsquared.core.util.RegionManager;
 import com.plotsquared.core.util.WorldUtil;
 import com.plotsquared.core.util.entity.EntityCategories;
+import com.plotsquared.core.util.task.FailableTask;
 import com.plotsquared.core.util.task.RunnableVal;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.bukkit.BukkitWorld;
@@ -287,7 +288,7 @@ public class BukkitRegionManager extends RegionManager {
             map.restoreEntities(Bukkit.getWorld(world.getName()));
         });
         regenQueue.setCompleteTask(whenDone);
-        queue.setCompleteTask(regenQueue::enqueue);
+        queue.setCompleteTask(FailableTask.forwardFailure(regenQueue::enqueue, whenDone));
         queue.enqueue();
         return true;
     }

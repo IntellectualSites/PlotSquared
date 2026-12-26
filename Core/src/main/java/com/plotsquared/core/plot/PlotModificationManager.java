@@ -41,6 +41,7 @@ import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.flag.PlotFlag;
 import com.plotsquared.core.plot.world.SinglePlotManager;
 import com.plotsquared.core.queue.QueueCoordinator;
+import com.plotsquared.core.util.task.FailableTask;
 import com.plotsquared.core.util.task.TaskManager;
 import com.plotsquared.core.util.task.TaskTime;
 import com.sk89q.worldedit.function.pattern.Pattern;
@@ -220,7 +221,7 @@ public final class PlotModificationManager {
     }
 
     /**
-     * Clear the plot, marking all connected plots as {@link Plot#isClearing() clearing} until finished or failed.
+     * Clear the plot, marking each connected plot as {@link Plot#isClearing() clearing} from its turn until all finished or failed.
      *
      * @param checkRunning Whether or not already executing tasks should be checked
      * @param isDelete     Whether or not the plot is being deleted
@@ -242,35 +243,53 @@ public final class PlotModificationManager {
         }
         final Set<CuboidRegion> regions = this.plot.getRegions();
         final Set<Plot> plots = this.plot.getConnectedPlots();
-        for (Plot current : plots) {
-            current.setMeta(Plot.META_CLEARING, true);
-        }
         final ArrayDeque<Plot> queue = new ArrayDeque<>(plots);
         if (isDelete) {
             this.removeSign();
         }
         final PlotManager manager = this.plot.getArea().getPlotManager();
-        Runnable run = new Runnable() {
+        final FailableTask run = new FailableTask() {
             @Override
             public void run() {
+                try {
+                    this.clearNext();
+                } catch (final Throwable throwable) {
+                    this.fail(throwable);
+                }
+            }
+
+            @Override
+            public void fail(final @NonNull Throwable throwable) {
+                LOGGER.error("Failed to clear plot {}", plot, throwable);
+                TaskManager.runTask(() -> {
+                    for (Plot connectedPlot : plots) {
+                        connectedPlot.deleteMeta(Plot.META_CLEARING);
+                    }
+                    if (onFailure != null) {
+                        onFailure.run();
+                    }
+                });
+            }
+
+            private void clearNext() {
                 if (queue.isEmpty()) {
                     // Flag removal and whenDone run together, so deletePlot unclaims before any block event can see the plot unflagged
-                    final Runnable finish = () -> {
+                    final Runnable finish = FailableTask.forwardFailure(() -> {
                         for (Plot connectedPlot : plots) {
                             connectedPlot.deleteMeta(Plot.META_CLEARING);
                         }
                         if (whenDone != null) {
                             whenDone.run();
                         }
-                    };
+                    }, this);
                     // don't touch world for single plot areas on deletion (un-fuck this in the future)
-                    Runnable run = isDelete && manager instanceof SinglePlotManager ? finish : () -> {
+                    Runnable run = isDelete && manager instanceof SinglePlotManager ? finish : FailableTask.forwardFailure(() -> {
                         for (CuboidRegion region : regions) {
                             Location[] corners = Plot.getCorners(plot.getWorldName(), region);
                             PlotSquared.platform().regionManager().clearAllEntities(corners[0], corners[1]);
                         }
                         TaskManager.runTask(finish);
-                    };
+                    }, this);
                     QueueCoordinator queue = plot.getArea().getQueue();
                     for (Plot current : plots) {
                         if (isDelete || !current.hasOwner()) {
@@ -287,33 +306,19 @@ public final class PlotModificationManager {
                         queue.enqueue();
                         return;
                     }
-                    if (run != null) {
-                        run.run();
-                    }
+                    run.run();
                     return;
                 }
                 Plot current = queue.poll();
+                current.setMeta(Plot.META_CLEARING, true);
                 current.clearCache();
                 if (plot.getArea().getTerrain() != PlotAreaTerrainType.NONE) {
-                    try {
-                        PlotSquared.platform().regionManager().regenerateRegion(
-                                current.getBottomAbs(),
-                                current.getTopAbs(),
-                                false,
-                                this
-                        );
-                    } catch (UnsupportedOperationException exception) {
-                        exception.printStackTrace();
-                        TaskManager.runTask(() -> {
-                            for (Plot connectedPlot : plots) {
-                                connectedPlot.deleteMeta(Plot.META_CLEARING);
-                            }
-                            if (onFailure != null) {
-                                onFailure.run();
-                            }
-                        });
-                        return;
-                    }
+                    PlotSquared.platform().regionManager().regenerateRegion(
+                            current.getBottomAbs(),
+                            current.getTopAbs(),
+                            false,
+                            this
+                    );
                     return;
                 }
                 manager.clearPlot(current, this, actor, null);
@@ -841,7 +846,7 @@ public final class PlotModificationManager {
                                 TaskManager.runTask(whenDone);
                             };
                             if (originPlot != null) {
-                                originPlot.getPlotModificationManager().clear(false, true, actor, clearDone);
+                                originPlot.getPlotModificationManager().clear(false, true, actor, clearDone, clearDone);
                             } else {
                                 clearDone.run();
                             }
