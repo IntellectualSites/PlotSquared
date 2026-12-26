@@ -1223,6 +1223,10 @@ public class PlayerEventListener implements Listener {
                         if (type.isBlock()) {
                             return;
                         }
+                        // the clicked block is not the target (e.g. plot wall), the bucket and block place events check the real one
+                        if (type.name().endsWith("BUCKET")) {
+                            return;
+                        }
                     }
                 }
                 if (PaperSupport.isPaper()) {
@@ -1332,6 +1336,10 @@ public class PlayerEventListener implements Listener {
             return;
         }
         BukkitPlayer pp = BukkitUtil.adapt(event.getPlayer());
+        if (area.notifyIfOutsideBuildArea(pp, location.getY())) {
+            event.setCancelled(true);
+            return;
+        }
         Plot plot = area.getPlot(location);
         final List<BlockTypeWrapper> use =
                 Optional.ofNullable(plot).map(p -> p.getFlag(UseFlag.class)).orElse(area.isRoadFlags() ?
@@ -1416,6 +1424,10 @@ public class PlayerEventListener implements Listener {
         }
         Player player = event.getPlayer();
         BukkitPlayer plotPlayer = BukkitUtil.adapt(player);
+        if (area.notifyIfOutsideBuildArea(plotPlayer, location.getY())) {
+            event.setCancelled(true);
+            return;
+        }
         Plot plot = area.getPlot(location);
         final List<BlockTypeWrapper> use =
                 Optional.ofNullable(plot).map(p -> p.getFlag(UseFlag.class)).orElse(area.isRoadFlags() ?
