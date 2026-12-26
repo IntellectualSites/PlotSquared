@@ -204,10 +204,15 @@ public class Load extends SubCommand {
                     PlotId id = PlotId.fromString(split[2] + ';' + split[3]);
                     String size = split[4];
                     String color = "<dark_aqua>";
-                    player.sendMessage(StaticCaption.of("<dark_gray>[</dark_gray><gray><index></gray><dark_aqua>] </dark_aqua>" + color + time + "<dark_gray> | </dark_gray>" + color + world + ';' + id
-                            + "<dark_gray> | </dark_gray>" + color + size + 'x' + size),
-                            TagResolver.resolver("index", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
-                                    Component.text(i + 1),
+                    Component entry = StaticCaption.of("<dark_gray>[</dark_gray><gray><index></gray><dark_aqua>] </dark_aqua>" + color + time + "<dark_gray> | </dark_gray>" + color + world + ';' + id
+                            + "<dark_gray> | </dark_gray>" + color + size + 'x' + size).toComponent(
+                            player,
+                            TagResolver.resolver("index", Tag.inserting(Component.text(i + 1)))
+                    );
+                    player.sendMessage(
+                            StaticCaption.of("<entry>"),
+                            TagResolver.resolver("entry", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
+                                    entry,
                                     "/plot load " + (i + 1)
                             )))
                     );
