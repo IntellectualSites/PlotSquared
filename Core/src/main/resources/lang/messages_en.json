@@ -305,6 +305,7 @@
   "debugpaste.empty_file": "<red>Skipping <file> because it's empty.",
   "debugpaste.skip_multiverse": "<red>Skipping Multiverse <file> because it's not in use.",
   "debugpaste.debug_report_created": "<prefix><gold>Uploaded a full debug to: </gold><gray><click:open_url:<url>><url></click></gray>",
+  "debugpaste.privacy_notice": "<prefix><gray>Anyone with this link can view your log and settings, including player names and chat.</gray>",
   "debugpaste.creation_failed": "<prefix><red>Failed to create the debugpaste: </red><gray><value></gray>",
   "debugsavetest.starting": "<prefix><gold>Starting debugsavetest.</gold>",
   "debugsavetest.done": "<prefix><gold>Database sync finished.</gold>",
