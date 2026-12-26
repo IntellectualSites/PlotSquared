@@ -23,6 +23,7 @@ import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.database.DBFunc;
 import com.plotsquared.core.events.PlotRateEvent;
+import com.plotsquared.core.events.Result;
 import com.plotsquared.core.events.TeleportCause;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
@@ -163,9 +164,15 @@ public class Like extends SubCommand {
             } else {
                 rating = 1;
             }
-            plot.addRating(uuid, new Rating(rating));
             final PlotRateEvent event =
                     this.eventDispatcher.callRating(player, plot, new Rating(rating));
+            if (event.getEventResult() == Result.DENY) {
+                player.sendMessage(
+                        TranslatableCaption.of("events.event_denied"),
+                        TagResolver.resolver("value", Tag.inserting(Component.text(like ? "Like" : "Dislike")))
+                );
+                return;
+            }
             if (event.getRating() != null) {
                 plot.addRating(uuid, event.getRating());
                 if (like) {

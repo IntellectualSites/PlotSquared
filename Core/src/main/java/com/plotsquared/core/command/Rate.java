@@ -23,6 +23,7 @@ import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.database.DBFunc;
 import com.plotsquared.core.events.PlotRateEvent;
+import com.plotsquared.core.events.Result;
 import com.plotsquared.core.events.TeleportCause;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
@@ -164,6 +165,13 @@ public class Rate extends SubCommand {
                                 int rV = rating.getValue();
                                 PlotRateEvent event = Rate.this.eventDispatcher
                                         .callRating(this.getPlayer(), plot, new Rating(rV));
+                                if (event.getEventResult() == Result.DENY) {
+                                    getPlayer().sendMessage(
+                                            TranslatableCaption.of("events.event_denied"),
+                                            TagResolver.resolver("value", Tag.inserting(Component.text("Rate")))
+                                    );
+                                    return false;
+                                }
                                 if (event.getRating() != null) {
                                     plot.addRating(this.getPlayer().getUUID(), event.getRating());
                                     getPlayer().sendMessage(
@@ -247,6 +255,13 @@ public class Rate extends SubCommand {
             }
             PlotRateEvent event =
                     this.eventDispatcher.callRating(player, plot, new Rating(rating));
+            if (event.getEventResult() == Result.DENY) {
+                player.sendMessage(
+                        TranslatableCaption.of("events.event_denied"),
+                        TagResolver.resolver("value", Tag.inserting(Component.text("Rate")))
+                );
+                return;
+            }
             if (event.getRating() != null) {
                 plot.addRating(uuid, event.getRating());
                 player.sendMessage(
