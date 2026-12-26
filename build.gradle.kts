@@ -10,7 +10,6 @@ plugins {
 
     alias(libs.plugins.shadow)
     alias(libs.plugins.spotless)
-    alias(libs.plugins.grgit)
     alias(libs.plugins.publish)
 
     eclipse
@@ -213,21 +212,17 @@ tasks.getByName<Jar>("jar") {
 
 val supportedVersions = listOf("1.21.11", "26.1.2", "26.2", "26.3")
 tasks {
-    val cacheLatestFaweArtifact = register("cacheLatestFaweArtifact") {
-        group = null
-        description = "retrieves the latest FAWE build and caches it for the runServer tasks"
+    val latestFaweArtifact by lazy {
         val lastSuccessfulBuildUrl = uri("https://ci.athion.net/job/FastAsyncWorldEdit/lastSuccessfulBuild/api/json").toURL()
-        val artifact = ((JsonSlurper().parse(lastSuccessfulBuildUrl) as Map<*, *>)["artifacts"] as List<*>)
+        ((JsonSlurper().parse(lastSuccessfulBuildUrl) as Map<*, *>)["artifacts"] as List<*>)
                 .map { it as Map<*, *> }
                 .map { it["fileName"] as String }
-                .first { it -> it.contains("Paper") }
-        project.ext["faweArtifact"] = artifact
+                .first { it.contains("Paper") }
     }
 
     supportedVersions.forEach { version ->
         register<RunServer>("runServer-$version") {
             description = "Run a Paper server version $version."
-            dependsOn(cacheLatestFaweArtifact)
             minecraftVersion(version)
             pluginJars(project.files(
                 project(":plotsquared-bukkit").tasks.named<Jar>("shadowJar")
@@ -235,14 +230,12 @@ tasks {
             ))
             jvmArgs("-DPaper.IgnoreJavaVersion=true", "-Dcom.mojang.eula.agree=true")
             downloadPlugins {
-                url("https://ci.athion.net/job/FastAsyncWorldEdit/lastSuccessfulBuild/artifact/artifacts/${project.ext["faweArtifact"]}")
+                url("https://ci.athion.net/job/FastAsyncWorldEdit/lastSuccessfulBuild/artifact/artifacts/$latestFaweArtifact")
             }
             group = "run paper"
-            javaToolchains {
-                launcherFor {
-                    languageVersion.set(JavaLanguageVersion.of(25))
-                }
-            }
+            javaLauncher.set(project.javaToolchains.launcherFor {
+                languageVersion.set(JavaLanguageVersion.of(25))
+            })
             runDirectory.set(file("run-$version"))
         }
     }

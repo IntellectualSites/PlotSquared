@@ -1,5 +1,3 @@
-import java.time.format.DateTimeFormatter
-
 dependencies {
     // Expected everywhere.
     compileOnlyApi(libs.checkerqual)
@@ -46,12 +44,17 @@ dependencies {
     api(libs.informativeAnnotations)
 }
 
+fun gitOutput(vararg args: String): String =
+    providers.exec {
+        commandLine("git", *args)
+        workingDir = rootDir
+    }.standardOutput.asText.get().trim()
+
 tasks.processResources {
-    val head = rootProject.grgit.head()
     val properties = mapOf(
             "version" to project.version.toString(),
-            "commit" to head.abbreviatedId,
-            "date" to head.dateTime.format(DateTimeFormatter.ofPattern("yy.MM.dd"))
+            "commit" to gitOutput("rev-parse", "--short=7", "HEAD"),
+            "date" to gitOutput("show", "-s", "--format=%cd", "--date=format:%y.%m.%d", "HEAD")
     )
     inputs.properties(properties)
     filesMatching("plugin.properties") {
