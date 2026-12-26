@@ -40,15 +40,16 @@ public class PluginCmd extends SubCommand {
             player.sendMessage(
                     StaticCaption.of("<gray>>> </gray><gold><bold>" + PlotSquared
                             .platform()
-                            .pluginName() + " <reset><gray>(<gold>Version</gold><gray>: </gray><gold><version></gold><gray>)</gray>"),
-                    TagResolver.resolver("version", Tag.inserting(Component.text(String.valueOf(PlotSquared.get().getVersion()))))
+                            .pluginName() + " <reset><gray>(<gold>Version</gold><gray>: </gray><gold><version></gold><gray>, </gray><gold>Commit</gold><gray>: </gray><gold><commit></gold><gray>)</gray>"),
+                    TagResolver.resolver("version", Tag.inserting(Component.text(String.valueOf(PlotSquared.get().getVersion())))),
+                    TagResolver.resolver("commit", Tag.inserting(Component.text(PlotSquared.get().getVersion().commitHash())))
             );
             player.sendMessage(StaticCaption.of(
                     "<gray>>> </gray><gold><bold>Authors<reset><gray>: </gray><gold>Citymonstret </gold><gray>& </gray><gold>Empire92 </gold><gray>& </gray><gold>MattBDev </gold><gray>& </gray><gold>dordsor21 </gold><gray>& </gray><gold>NotMyFault </gold><gray>& </gray><gold>SirYwell</gold>"));
             player.sendMessage(StaticCaption.of(
-                    "<gray>>> </gray><gold><bold>Wiki<reset><gray>: </gray><gold><click:open_url:https://intellectualsites.gitbook.io/plotsquared/>https://intellectualsites.gitbook.io/plotsquared/</gold>"));
+                    "<gray>>> </gray><gold><bold>Wiki<reset><gray>: </gray><gold><click:open_url:'https://intellectualsites.gitbook.io/plotsquared/'>https://intellectualsites.gitbook.io/plotsquared/</click></gold>"));
             player.sendMessage(StaticCaption.of(
-                    "<gray>>> </gray><gold><bold>Discord<reset><gray>: </gray><gold><click:open_url:https://discord.gg/intellectualsites>https://discord.gg/intellectualsites</gold>"));
+                    "<gray>>> </gray><gold><bold>Discord<reset><gray>: </gray><gold><click:open_url:'https://discord.gg/intellectualsites'>https://discord.gg/intellectualsites</click></gold>"));
             player.sendMessage(
                     StaticCaption.of("<gray>>> </gray><gold><bold>Premium<reset><gray>: <gold><value></gold>"),
                     TagResolver.resolver("value", Tag.inserting(Component.text(PremiumVerification.isPremium())))

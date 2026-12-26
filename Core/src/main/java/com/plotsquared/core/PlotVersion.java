@@ -22,11 +22,18 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 public final class PlotVersion {
 
-    public final int year, month, day, hash;
+    @Deprecated(since = "TODO")
+    public final int year, month, day;
+    public final int hash;
     public final String versionString;
     public final int[] version;
     public final String suffix;
 
+    public PlotVersion(final String rawVersion, final String commit) {
+        this(0, 0, 0, Integer.parseInt(commit.substring(commit.indexOf('=') + 1), 16), rawVersion);
+    }
+
+    @Deprecated(since = "TODO")
     public PlotVersion(
             final int year,
             final int month,
@@ -54,6 +61,7 @@ public final class PlotVersion {
         version[2] = verArray.length > 2 ? Integer.parseInt(verArray[2]) : 0;
     }
 
+    @Deprecated(since = "TODO")
     public PlotVersion(
             final String rawVersion,
             final String commit,
@@ -81,6 +89,24 @@ public final class PlotVersion {
         this.day = Integer.parseInt(split1[2]);
     }
 
+    /**
+     * Parse the version information written at build time.
+     *
+     * @param versionString the version, optionally prefixed with {@code version=}
+     * @param commit        the abbreviated commit hash, optionally prefixed with {@code commit=}
+     * @return the parsed version, or version {@code 0} if the input is malformed
+     * @since TODO
+     */
+    public static @NonNull PlotVersion tryParse(final @NonNull String versionString, final @NonNull String commit) {
+        try {
+            return new PlotVersion(versionString, commit);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new PlotVersion("0", "0");
+        }
+    }
+
+    @Deprecated(since = "TODO")
     public static @NonNull PlotVersion tryParse(
             final @NonNull String versionString,
             final @NonNull String commit,
@@ -100,6 +126,17 @@ public final class PlotVersion {
         } else {
             return versionString + suffix;
         }
+    }
+
+    /**
+     * Get the abbreviated hash of the commit this version was built from.
+     *
+     * @return the abbreviated commit hash, or {@code unknown} if it is not available
+     * @since TODO
+     */
+    public @NonNull String commitHash() {
+        // The hash is stored as a number, so leading zeros have to be restored
+        return hash == 0 ? "unknown" : String.format("%07x", hash);
     }
 
     @Override
