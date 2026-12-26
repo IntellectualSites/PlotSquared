@@ -28,6 +28,7 @@ import com.plotsquared.core.queue.BasicQueueCoordinator;
 import com.plotsquared.core.queue.ChunkCoordinator;
 import com.plotsquared.core.queue.LocalChunk;
 import com.plotsquared.core.util.ChunkUtil;
+import com.plotsquared.core.util.task.FailableTask;
 import com.sk89q.jnbt.CompoundTag;
 import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
@@ -52,6 +53,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 public class BukkitQueueCoordinator extends BasicQueueCoordinator {
@@ -116,6 +118,7 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
 
     @Override
     public boolean enqueue() {
+        final AtomicReference<Throwable> failure = new AtomicReference<>();
         final Clipboard regenClipboard;
         if (isRegen()) {
             BlockVector3 start = BlockVector3.at(getRegenStart()[0] << 4, getMinY(), getRegenStart()[1] << 4);
@@ -123,11 +126,15 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
             Region region = new CuboidRegion(start, end);
             regenClipboard = new BlockArrayClipboard(region);
             regenClipboard.setOrigin(start);
-            getWorld().regenerate(region, regenClipboard);
+            if (!getWorld().regenerate(region, regenClipboard)) {
+                failure.set(new IllegalStateException("Failed to regenerate region " + region));
+            }
         } else if (getRegenRegion() != null) {
             regenClipboard = new BlockArrayClipboard(getRegenRegion());
             regenClipboard.setOrigin(getRegenRegion().getMinimumPoint());
-            getWorld().regenerate(getRegenRegion(), regenClipboard);
+            if (!getWorld().regenerate(getRegenRegion(), regenClipboard)) {
+                failure.set(new IllegalStateException("Failed to regenerate region " + getRegenRegion()));
+            }
         } else {
             regenClipboard = null;
         }
@@ -224,6 +231,15 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
         if (getReadChunks().size() > 0) {
             read.addAll(getReadChunks());
         }
+        final Runnable completeTask = getCompleteTask();
+        final Runnable finalAction = completeTask instanceof FailableTask failable ? () -> {
+            final Throwable throwable = failure.get();
+            if (throwable != null) {
+                failable.fail(throwable);
+            } else {
+                failable.run();
+            }
+        } : completeTask;
         chunkCoordinator =
                 chunkCoordinatorBuilderFactory
                         .create(chunkCoordinatorFactory)
@@ -232,8 +248,11 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
                         .withChunks(read)
                         .withInitialBatchSize(3)
                         .withMaxIterationTime(40)
-                        .withThrowableConsumer(Throwable::printStackTrace)
-                        .withFinalAction(getCompleteTask())
+                        .withThrowableConsumer(throwable -> {
+                            throwable.printStackTrace();
+                            failure.compareAndSet(null, throwable);
+                        })
+                        .withFinalAction(finalAction)
                         .withConsumer(consumer)
                         .unloadAfter(isUnloadAfter())
                         .withProgressSubscribers(getProgressSubscribers())

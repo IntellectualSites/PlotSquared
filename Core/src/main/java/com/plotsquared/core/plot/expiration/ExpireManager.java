@@ -437,7 +437,8 @@ public class ExpireManager {
                 );
             }
         }
-        plot.getPlotModificationManager().deletePlot(null, whenDone);
+        // whenDone continues the expiry task, so a single failing plot must not stall it
+        plot.getPlotModificationManager().deletePlot(null, whenDone, whenDone);
     }
 
     /**
