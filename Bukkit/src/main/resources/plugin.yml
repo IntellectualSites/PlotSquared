@@ -320,6 +320,8 @@ permissions:
       plots.set.flag.weather.*: true
       plots.set.flag.music: true
       plots.set.flag.music.*: true
+      plots.set.flag.music-volume: true
+      plots.set.flag.music-volume.*: true
       plots.set.flag.disable-physics: true
       plots.set.flag.disable-physics.*: true
       plots.set.flag.pve: true

@@ -65,6 +65,7 @@ public class Reload extends SubCommand {
             this.worldConfiguration = PlotSquared.get().getWorldConfiguration();
             this.worldFile = PlotSquared.get().getWorldsFile();
             PlotSquared.get().loadCaptionMap();
+            PlotSquared.platform().musicManager().reload();
             PlotSquared.platform().updateCommands();
             this.plotAreaManager.forEachPlotArea(area -> {
                 ConfigurationSection worldSection = this.worldConfiguration

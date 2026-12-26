@@ -46,6 +46,7 @@ import com.plotsquared.core.plot.flag.implementations.GreetingFlag;
 import com.plotsquared.core.plot.flag.implementations.GuestGamemodeFlag;
 import com.plotsquared.core.plot.flag.implementations.HealFlag;
 import com.plotsquared.core.plot.flag.implementations.MusicFlag;
+import com.plotsquared.core.plot.flag.implementations.MusicVolumeFlag;
 import com.plotsquared.core.plot.flag.implementations.NotifyEnterFlag;
 import com.plotsquared.core.plot.flag.implementations.NotifyLeaveFlag;
 import com.plotsquared.core.plot.flag.implementations.PlotTitleFlag;
@@ -60,8 +61,6 @@ import com.plotsquared.core.util.task.TaskManager;
 import com.plotsquared.core.util.task.TaskTime;
 import com.sk89q.worldedit.world.gamemode.GameMode;
 import com.sk89q.worldedit.world.gamemode.GameModes;
-import com.sk89q.worldedit.world.item.ItemType;
-import com.sk89q.worldedit.world.item.ItemTypes;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -280,33 +279,24 @@ public class PlotListener {
 
             player.setWeather(plot.getFlag(WeatherFlag.class));
 
-            ItemType musicFlag = plot.getFlag(MusicFlag.class);
-
             try (final MetaDataAccess<Location> musicMeta =
                          player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_MUSIC)) {
-                if (musicFlag != null) {
-                    final String rawId = musicFlag.getId();
-                    if (rawId.contains("disc") || musicFlag == ItemTypes.AIR) {
-                        Location location = player.getLocation();
-                        Location lastLocation = musicMeta.get().orElse(null);
-                        if (lastLocation != null) {
-                            plot.getCenter(center -> player.playMusic(center.add(0, Short.MAX_VALUE, 0), musicFlag));
-                            if (musicFlag == ItemTypes.AIR) {
-                                musicMeta.remove();
+                if (musicMeta.remove() != null) {
+                    player.stopMusic();
+                }
+                final int volume = plot.getFlag(MusicVolumeFlag.class);
+                if (volume > 0) {
+                    PlotSquared.platform().musicManager().getSound(plot.getFlag(MusicFlag.class)).ifPresent(sound -> {
+                        final Location entryLocation = player.getLocation();
+                        musicMeta.set(entryLocation);
+                        plot.getCenter(center -> {
+                            try (final MetaDataAccess<Location> currentMusic =
+                                         player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_MUSIC)) {
+                                if (currentMusic.get().orElse(null) == entryLocation) {
+                                    player.playMusic(center.add(0, Short.MAX_VALUE, 0), sound, volume / 100f);
+                                }
                             }
-                        }
-                        if (musicFlag != ItemTypes.AIR) {
-                            try {
-                                musicMeta.set(location);
-                                plot.getCenter(center -> player.playMusic(center.add(0, Short.MAX_VALUE, 0), musicFlag));
-                            } catch (Exception ignored) {
-                            }
-                        }
-                    }
-                } else {
-                    musicMeta.get().ifPresent(lastLoc -> {
-                        musicMeta.remove();
-                        player.playMusic(lastLoc, ItemTypes.AIR);
+                        });
                     });
                 }
             }
@@ -492,10 +482,9 @@ public class PlotListener {
 
                 try (final MetaDataAccess<Location> musicAccess =
                              player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_MUSIC)) {
-                    musicAccess.get().ifPresent(lastLoc -> {
-                        musicAccess.remove();
-                        player.playMusic(lastLoc, ItemTypes.AIR);
-                    });
+                    if (musicAccess.remove() != null) {
+                        player.stopMusic();
+                    }
                 }
 
                 feedRunnable.remove(player.getUUID());

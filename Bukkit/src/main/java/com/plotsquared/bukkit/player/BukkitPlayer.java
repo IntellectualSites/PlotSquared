@@ -36,11 +36,8 @@ import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.WorldUtil;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.extension.platform.Actor;
-import com.sk89q.worldedit.world.item.ItemType;
-import com.sk89q.worldedit.world.item.ItemTypes;
 import net.kyori.adventure.audience.Audience;
 import org.bukkit.GameMode;
-import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.WeatherType;
 import org.bukkit.entity.Player;
@@ -52,6 +49,7 @@ import org.bukkit.plugin.RegisteredListener;
 import org.bukkit.potion.PotionEffectType;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Set;
 import java.util.UUID;
@@ -66,6 +64,7 @@ public class BukkitPlayer extends PlotPlayer<Player> {
     private static boolean CHECK_EFFECTIVE = true;
     public final Player player;
     private String name;
+    private volatile @Nullable String currentMusic;
 
     /**
      * @param plotAreaManager   PlotAreaManager instance
@@ -311,14 +310,22 @@ public class BukkitPlayer extends PlotPlayer<Player> {
     }
 
     @Override
-    public void playMusic(final @NonNull Location location, final @NonNull ItemType id) {
-        if (id == ItemTypes.AIR) {
-            this.player.stopSound(SoundCategory.MUSIC);
-            return;
+    public void playMusic(final @NonNull Location location, final @NonNull String sound, final float volume) {
+        stopMusic();
+        this.currentMusic = sound;
+        if (volume >= 1f) {
+            this.player.playSound(BukkitUtil.adapt(location), sound, SoundCategory.MUSIC, Float.MAX_VALUE, 1f);
+        } else {
+            this.player.playSound(this.player, sound, SoundCategory.MUSIC, volume, 1f);
         }
-        this.player.playSound(BukkitUtil.adapt(location), Sound.valueOf(BukkitAdapter.adapt(id).name()),
-                SoundCategory.MUSIC, Float.MAX_VALUE, 1f
-        );
+    }
+
+    @Override
+    public void stopMusic() {
+        if (this.currentMusic != null) {
+            this.player.stopSound(this.currentMusic, SoundCategory.MUSIC);
+            this.currentMusic = null;
+        }
     }
 
     @SuppressWarnings("deprecation") // Needed for Spigot compatibility

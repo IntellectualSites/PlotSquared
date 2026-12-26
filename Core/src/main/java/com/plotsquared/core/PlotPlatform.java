@@ -30,6 +30,7 @@ import com.plotsquared.core.generator.HybridUtils;
 import com.plotsquared.core.generator.IndependentPlotGenerator;
 import com.plotsquared.core.inject.annotations.DefaultGenerator;
 import com.plotsquared.core.location.World;
+import com.plotsquared.core.music.MusicManager;
 import com.plotsquared.core.permissions.PermissionHandler;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.expiration.ExpireManager;
@@ -50,6 +51,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.io.File;
+import java.util.Map;
 
 /**
  * PlotSquared main utility class
@@ -358,6 +360,26 @@ public interface PlotPlatform<P> extends LocaleHolder {
      * @since TODO
      */
     default void updateCommands() {
+    }
+
+    /**
+     * Get the {@link MusicManager} instance
+     *
+     * @return Music manager
+     * @since TODO
+     */
+    default @NonNull MusicManager musicManager() {
+        return injector().getInstance(MusicManager.class);
+    }
+
+    /**
+     * Get the jukebox songs registered on the server, including songs added by data packs
+     *
+     * @return map of the song keys to the key of their sound, empty if the server does not support jukebox songs
+     * @since TODO
+     */
+    default @NonNull Map<String, String> jukeboxSongs() {
+        return Map.of();
     }
 
     /**

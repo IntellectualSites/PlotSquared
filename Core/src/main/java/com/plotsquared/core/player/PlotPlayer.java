@@ -34,6 +34,7 @@ import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.database.DBFunc;
 import com.plotsquared.core.events.TeleportCause;
 import com.plotsquared.core.location.Location;
+import com.plotsquared.core.music.MusicManager;
 import com.plotsquared.core.permissions.NullPermissionProfile;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.permissions.PermissionHandler;
@@ -56,6 +57,7 @@ import com.plotsquared.core.util.task.TaskManager;
 import com.sk89q.worldedit.extension.platform.Actor;
 import com.sk89q.worldedit.world.gamemode.GameMode;
 import com.sk89q.worldedit.world.item.ItemType;
+import com.sk89q.worldedit.world.item.ItemTypes;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -629,9 +631,34 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      * Play music at a location for this player.
      *
      * @param location where to play the music
-     * @param id       the record item id
+     * @param id       the record item id, or {@link ItemTypes#AIR} to stop the music
+     * @deprecated only supports music discs, use {@link #playMusic(Location, String, float)} and {@link #stopMusic()}
      */
-    public abstract void playMusic(@NonNull Location location, @NonNull ItemType id);
+    @Deprecated(since = "TODO")
+    public void playMusic(@NonNull Location location, @NonNull ItemType id) {
+        if (id == ItemTypes.AIR) {
+            stopMusic();
+        } else {
+            playMusic(location, MusicManager.getDiscSound(id.getId()), 1f);
+        }
+    }
+
+    /**
+     * Play music for this player.
+     *
+     * @param location where to play the music. Ignored if the volume is reduced, in which case the music follows the player
+     * @param sound    the key of the sound to play
+     * @param volume   the volume between 0 and 1
+     * @since TODO
+     */
+    public abstract void playMusic(@NonNull Location location, @NonNull String sound, float volume);
+
+    /**
+     * Stop the music started by {@link #playMusic(Location, String, float)}.
+     *
+     * @since TODO
+     */
+    public abstract void stopMusic();
 
     /**
      * Check if this player is banned.

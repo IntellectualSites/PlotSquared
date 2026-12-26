@@ -18,55 +18,78 @@
  */
 package com.plotsquared.core.plot.flag.implementations;
 
+import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.music.MusicManager;
 import com.plotsquared.core.plot.flag.FlagParseException;
 import com.plotsquared.core.plot.flag.PlotFlag;
-import com.plotsquared.core.util.ItemUtil;
-import com.sk89q.worldedit.world.item.ItemType;
-import com.sk89q.worldedit.world.item.ItemTypes;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
-public class MusicFlag extends PlotFlag<ItemType, MusicFlag> {
+import java.util.Collection;
 
-    public static final MusicFlag MUSIC_FLAG_NONE = new MusicFlag(ItemTypes.AIR);
+/**
+ * Holds the ID of the track played on a plot. Use {@link com.plotsquared.core.music.MusicManager#getSound(String)} to resolve
+ * the ID to a sound.
+ * <p>
+ * The value used to be an {@link com.sk89q.worldedit.world.item.ItemType} and is a {@link String} now, as tracks are no longer
+ * limited to music discs.
+ */
+public class MusicFlag extends PlotFlag<String, MusicFlag> {
+
+    private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + MusicFlag.class.getSimpleName());
+    private static final String NONE = "minecraft:air";
+
+    public static final MusicFlag MUSIC_FLAG_NONE = new MusicFlag(NONE);
 
     /**
      * Construct a new flag instance.
      *
      * @param value Flag value
      */
-    protected MusicFlag(ItemType value) {
+    protected MusicFlag(@NonNull String value) {
         super(value, TranslatableCaption.of("flags.flag_category_music"), TranslatableCaption.of("flags.flag_description_music"));
     }
 
     @Override
     public MusicFlag parse(@NonNull String input) throws FlagParseException {
-        if (!input.isEmpty() && !input.contains("music_disc_")) {
-            input = "music_disc_" + input;
+        if (input.isEmpty() || input.equalsIgnoreCase(NONE)) {
+            return MUSIC_FLAG_NONE;
         }
-        final ItemType itemType = ItemUtil.get(input);
-        if (itemType != null && itemType.getId() != null && (itemType == ItemTypes.AIR || itemType
-                .getId().contains("music_disc_"))) {
-            return new MusicFlag(ItemUtil.get(input));
-        } else {
-            throw new FlagParseException(this, input, TranslatableCaption.of("flags.flag_error_music"));
+        return PlotSquared.platform().musicManager().findId(input).map(MusicFlag::new).orElseThrow(
+                () -> new FlagParseException(this, input, TranslatableCaption.of("flags.flag_error_music")));
+    }
+
+    /**
+     * Parse a value loaded from the database. In contrast to {@link #parse(String)}, IDs of tracks that currently don't exist
+     * are kept, so that the flag works again once the track is added back to the {@code music.yml} or the server.
+     *
+     * @param value Stored value
+     * @return Parsed flag
+     * @throws FlagParseException if the value is not a well-formed track ID
+     * @since TODO
+     */
+    public @NonNull MusicFlag parseStored(final @NonNull String value) throws FlagParseException {
+        try {
+            return parse(value);
+        } catch (final FlagParseException e) {
+            if (!MusicManager.isValidId(value)) {
+                throw e;
+            }
+            LOGGER.warn("Unknown music track '{}' is used by a plot. No music is played until the track exists again", value);
+            return new MusicFlag(value);
         }
     }
 
     @Override
-    public MusicFlag merge(@NonNull ItemType newValue) {
-        if (getValue().equals(ItemTypes.AIR)) {
-            return new MusicFlag(newValue);
-        } else if (newValue.equals(ItemTypes.AIR)) {
-            return this;
-        } else {
-            return new MusicFlag(newValue);
-        }
+    public MusicFlag merge(@NonNull String newValue) {
+        return newValue.equals(NONE) ? this : new MusicFlag(newValue);
     }
 
     @Override
     public String toString() {
-        return getValue().getId();
+        return getValue();
     }
 
     @Override
@@ -75,7 +98,12 @@ public class MusicFlag extends PlotFlag<ItemType, MusicFlag> {
     }
 
     @Override
-    protected MusicFlag flagOf(@NonNull ItemType value) {
+    public Collection<String> getTabCompletions() {
+        return PlotSquared.platform().musicManager().getSuggestions();
+    }
+
+    @Override
+    protected MusicFlag flagOf(@NonNull String value) {
         return new MusicFlag(value);
     }
 
