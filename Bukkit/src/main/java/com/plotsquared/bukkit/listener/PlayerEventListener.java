@@ -685,8 +685,10 @@ public class PlayerEventListener implements Listener {
             if (now == null) {
                 try (final MetaDataAccess<Boolean> kickAccess =
                              pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
-                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, now, area) && this.tmpTeleport && !kickAccess.get().orElse(
-                            false)) {
+                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, now, area) && this.tmpTeleport && !kickAccess
+                            .get()
+                            .orElse(
+                                    false)) {
                         pp.sendMessage(
                                 TranslatableCaption.of("permission.no_permission_event"),
                                 TagResolver.resolver(
@@ -779,8 +781,10 @@ public class PlayerEventListener implements Listener {
             if (plot == null) {
                 try (final MetaDataAccess<Boolean> kickAccess =
                              pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
-                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, null, area) && this.tmpTeleport && !kickAccess.get().orElse(
-                            false)) {
+                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, null, area) && this.tmpTeleport && !kickAccess
+                            .get()
+                            .orElse(
+                                    false)) {
                         pp.sendMessage(
                                 TranslatableCaption.of("permission.no_permission_event"),
                                 TagResolver.resolver(
@@ -1809,27 +1813,41 @@ public class PlayerEventListener implements Listener {
 
     @EventHandler
     public void onItemDrop(PlayerDropItemEvent event) {
-        Player player = event.getPlayer();
+        if (isItemDropDenied(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBundleUse(PlayerInteractEvent event) {
+        Action action = event.getAction();
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+        if (!event.getMaterial().name().endsWith("BUNDLE")) {
+            return;
+        }
+        if (isItemDropDenied(event.getPlayer())) {
+            event.setUseItemInHand(Event.Result.DENY);
+        }
+    }
+
+    private boolean isItemDropDenied(Player player) {
         BukkitPlayer pp = BukkitUtil.adapt(player);
         Location location = pp.getLocation();
         PlotArea area = location.getPlotArea();
         if (area == null) {
-            return;
+            return false;
         }
         Plot plot = location.getOwnedPlot();
         if (plot == null) {
-            if (PlotFlagUtil.isAreaRoadFlagsAndFlagEquals(area, ItemDropFlag.class, false)) {
-                event.setCancelled(true);
-            }
-            return;
+            return PlotFlagUtil.isAreaRoadFlagsAndFlagEquals(area, ItemDropFlag.class, false);
         }
-        UUID uuid = pp.getUUID();
-        if (!plot.isAdded(uuid)) {
-            if (!plot.getFlag(ItemDropFlag.class)) {
-                plot.debug(player.getName() + " could not drop item because of item-drop = false");
-                event.setCancelled(true);
-            }
+        if (!plot.isAdded(pp.getUUID()) && !plot.getFlag(ItemDropFlag.class)) {
+            plot.debug(player.getName() + " could not drop item because of item-drop = false");
+            return true;
         }
+        return false;
     }
 
     @EventHandler
