@@ -52,7 +52,6 @@ import com.plotsquared.core.queue.GlobalBlockQueue;
 import com.plotsquared.core.queue.QueueCoordinator;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.MathMan;
-import com.plotsquared.core.util.MinecraftVersion;
 import com.plotsquared.core.util.PlotExpression;
 import com.plotsquared.core.util.RegionUtil;
 import com.plotsquared.core.util.StringMan;
@@ -159,7 +158,6 @@ public abstract class PlotArea implements ComponentLike {
     private ConcurrentHashMap<String, Object> meta;
     private QuadMap<PlotCluster> clusters;
     private String signMaterial = "OAK_WALL_SIGN";
-    private String legacySignMaterial = "WALL_SIGN";
     // These will be injected
     @Inject
     private EventDispatcher eventDispatcher;
@@ -333,11 +331,7 @@ public abstract class PlotArea implements ComponentLike {
         this.mobSpawnerSpawning = config.getBoolean("mob_spawner_spawning");
         this.autoMerge = config.getBoolean("plot.auto_merge");
         this.allowSigns = config.getBoolean("plot.create_signs");
-        if (MinecraftVersion.current().isOlderOrEqualThan(13)) {
-            this.legacySignMaterial = config.getString("plot.legacy_sign_material");
-        } else {
-            this.signMaterial = config.getString("plot.sign_material");
-        }
+        this.signMaterial = config.getString("plot.sign_material");
         String biomeString = config.getString("plot.biome");
         if (!biomeString.startsWith("minecraft:")) {
             biomeString = "minecraft:" + biomeString;
@@ -478,11 +472,7 @@ public abstract class PlotArea implements ComponentLike {
         options.put("mob_spawner_spawning", this.isMobSpawnerSpawning());
         options.put("plot.auto_merge", this.isAutoMerge());
         options.put("plot.create_signs", this.allowSigns());
-        if (MinecraftVersion.current().isOlderOrEqualThan(13)) {
-            options.put("plot.legacy_sign_material", this.legacySignMaterial);
-        } else {
-            options.put("plot.sign_material", this.signMaterial());
-        }
+        options.put("plot.sign_material", this.signMaterial());
         options.put("plot.biome", "minecraft:forest");
         options.put("schematic.on_claim", this.isSchematicOnClaim());
         options.put("schematic.file", this.getSchematicFile());
@@ -1309,8 +1299,15 @@ public abstract class PlotArea implements ComponentLike {
         return signMaterial;
     }
 
+    /**
+     * Get the plot sign material used on Minecraft 1.13.
+     *
+     * @return the legacy sign material.
+     * @deprecated Minecraft 1.13 is no longer supported, use {@link #signMaterial()}
+     */
+    @Deprecated(since = "TODO")
     public String legacySignMaterial() {
-        return legacySignMaterial;
+        return "WALL_SIGN";
     }
 
     /**
