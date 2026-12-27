@@ -34,8 +34,10 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -358,16 +360,16 @@ public class UUIDPipeline {
         final List<UUIDService> serviceList = this.getServiceListInstance();
         final List<UUIDMapping> mappings = new ArrayList<>(requests.size());
         final List<String> remainingRequests = new ArrayList<>(requests);
+        // Players whose name only matches if the case is ignored. Only used if all services found the same player, as names that only
+        // differ in case can belong to different players in offline mode
+        final Map<String, List<UUIDMapping>> differentCase = new HashMap<>();
 
         for (final UUIDService service : serviceList) {
             // We can chain multiple synchronous
             // ones in a row
             if (service.canBeSynchronous()) {
                 final List<UUIDMapping> completedRequests = service.getUUIDs(remainingRequests);
-                for (final UUIDMapping mapping : completedRequests) {
-                    remainingRequests.remove(mapping.username());
-                }
-                mappings.addAll(completedRequests);
+                completeRequests(remainingRequests, completedRequests, mappings, differentCase);
             } else {
                 break;
             }
@@ -379,14 +381,16 @@ public class UUIDPipeline {
         return CompletableFuture.supplyAsync(() -> {
             for (final UUIDService service : serviceList) {
                 final List<UUIDMapping> completedRequests = service.getUUIDs(remainingRequests);
-                for (final UUIDMapping mapping : completedRequests) {
-                    remainingRequests.remove(mapping.username());
-                }
-                mappings.addAll(completedRequests);
+                completeRequests(remainingRequests, completedRequests, mappings, differentCase);
                 if (remainingRequests.isEmpty()) {
                     break;
                 }
             }
+
+            remainingRequests.removeIf(request -> {
+                final List<UUIDMapping> found = differentCase.getOrDefault(request, List.of());
+                return found.stream().map(UUIDMapping::uuid).distinct().count() == 1 && mappings.add(found.get(0));
+            });
 
             if (mappings.size() == requests.size()) {
                 this.consume(mappings);
@@ -429,6 +433,27 @@ public class UUIDPipeline {
             }
         }
         return null;
+    }
+
+    private static void completeRequests(
+            final @NonNull List<String> requests,
+            final @NonNull List<UUIDMapping> results,
+            final @NonNull List<UUIDMapping> mappings,
+            final @NonNull Map<String, List<UUIDMapping>> differentCase
+    ) {
+        for (final UUIDMapping result : results) {
+            final List<UUIDMapping> found = differentCase.getOrDefault(result.username(), List.of());
+            if (found.stream().allMatch(mapping -> mapping.uuid().equals(result.uuid())) && requests.remove(result.username())) {
+                // Some services return the name as requested, prefer the correct case
+                mappings.add(found.isEmpty() ? result : found.get(0));
+                continue;
+            }
+            for (final String request : requests) {
+                if (request.equalsIgnoreCase(result.username())) {
+                    differentCase.computeIfAbsent(request, key -> new ArrayList<>()).add(result);
+                }
+            }
+        }
     }
 
 }
