@@ -902,7 +902,7 @@ public class PlayerEventListener implements Listener {
         TagResolver.Builder builder = TagResolver.builder();
         builder.tag("world", Tag.inserting(Component.text(worldName)));
         builder.tag("plot_id", Tag.inserting(Component.text(id.toString())));
-        builder.tag("sender", Tag.inserting(Component.text(sender)));
+        builder.tag("sender", Tag.inserting(BukkitUtil.LEGACY_COMPONENT_SERIALIZER.deserialize(sender)));
         if (plotPlayer.hasPermission("plots.chat.color")) {
             builder.tag(
                     "msg", Tag.inserting(MiniMessage.miniMessage().deserialize(
