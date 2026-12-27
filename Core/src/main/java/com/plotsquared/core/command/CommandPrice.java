@@ -152,4 +152,22 @@ final class CommandPrice {
         );
     }
 
+    /**
+     * Return a withdrawn price to the player's balance and notify them. Does nothing if there was nothing to pay.
+     */
+    static void refund(
+            final @NonNull EconHandler econHandler,
+            final @NonNull PlotPlayer<?> player,
+            final double price
+    ) {
+        if (price <= 0d) {
+            return;
+        }
+        econHandler.depositMoney(player, price);
+        player.sendMessage(
+                TranslatableCaption.of("economy.added_balance"),
+                TagResolver.resolver("money", Tag.inserting(Component.text(econHandler.format(price))))
+        );
+    }
+
 }

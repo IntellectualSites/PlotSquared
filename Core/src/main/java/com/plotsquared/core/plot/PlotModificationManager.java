@@ -957,7 +957,7 @@ public final class PlotModificationManager {
                                         clearDone.run();
                                         return;
                                     }
-                                    originArea.getPlotAbs(originId).getPlotModificationManager().clear(false, true, actor, this);
+                                    originArea.getPlotAbs(originId).getPlotModificationManager().clear(false, true, actor, this, this);
                                 }
                             };
                             if (!merged || originArea.getTerrain() == PlotAreaTerrainType.ALL) {
