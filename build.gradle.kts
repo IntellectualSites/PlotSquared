@@ -2,6 +2,7 @@ import com.diffplug.gradle.spotless.SpotlessPlugin
 import com.github.jengelman.gradle.plugins.shadow.ShadowPlugin
 import groovy.json.JsonSlurper
 import xyz.jpenilla.runpaper.task.RunServer
+import xyz.jpenilla.runtask.pluginsapi.DownloadPluginsSpec
 
 plugins {
     java
@@ -225,6 +226,24 @@ tasks.getByName<Jar>("jar") {
     enabled = false
 }
 
+val testPlugin = providers.gradleProperty("testPlugin").orNull
+
+// Additional plugins to download onto the server, for example -PextraPlugins=luckperms,vault
+val availablePlugins = mapOf<String, DownloadPluginsSpec.() -> Unit>(
+        "luckperms" to { modrinth("luckperms", "v5.5.95-bukkit") },
+        "vault" to { github("MilkBowl", "Vault", "1.7.3", "Vault.jar") },
+        "essentialsx" to { github("EssentialsX", "Essentials", "2.22.1", "EssentialsX-2.22.1.jar") },
+        // Replaces FAWE. Not from Modrinth, as the Fabric version has the same version number there
+        "worldedit" to { hangar("WorldEdit", "7.4.6") }
+)
+val extraPluginNames = providers.gradleProperty("extraPlugins").orNull.orEmpty()
+        .split(",")
+        .map { it.trim().lowercase() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+val extraPlugins = extraPluginNames
+        .map { requireNotNull(availablePlugins[it]) { "Unknown plugin '$it', available: ${availablePlugins.keys.joinToString()}" } }
+
 val supportedVersions = listOf("1.21.11", "26.1.2", "26.2", "26.3")
 tasks {
     val latestFaweArtifact by lazy {
@@ -245,13 +264,30 @@ tasks {
             ))
             jvmArgs("-DPaper.IgnoreJavaVersion=true", "-Dcom.mojang.eula.agree=true")
             downloadPlugins {
-                url("https://ci.athion.net/job/FastAsyncWorldEdit/lastSuccessfulBuild/artifact/artifacts/$latestFaweArtifact")
+                if ("worldedit" !in extraPluginNames) {
+                    url("https://ci.athion.net/job/FastAsyncWorldEdit/lastSuccessfulBuild/artifact/artifacts/$latestFaweArtifact")
+                }
+                extraPlugins.forEach { it() }
             }
             group = "run paper"
             javaLauncher.set(project.javaToolchains.launcherFor {
                 languageVersion.set(JavaLanguageVersion.of(25))
             })
-            runDirectory.set(file("run-$version"))
+            if (testPlugin == null) {
+                runDirectory.set(file("run-$version"))
+            } else {
+                val testDirectory = layout.buildDirectory.dir("test-server/$version").get().asFile
+                runDirectory.set(testDirectory)
+                pluginJars(project.files(project(":test-plugins").tasks.named<Jar>("jar").map { it.archiveFile }))
+                doFirst {
+                    testDirectory.listFiles()
+                            ?.filter { it.name !in setOf("cache", "libraries", "versions") }
+                            ?.forEach { it.deleteRecursively() }
+                    testDirectory.mkdirs()
+                    testDirectory.resolve("server.properties").writeText("level-name=plotworld\n")
+                    testDirectory.resolve("bukkit.yml").writeText("worlds:\n  plotworld:\n    generator: PlotSquared\n")
+                }
+            }
         }
     }
 }

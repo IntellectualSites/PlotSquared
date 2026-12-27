@@ -1,0 +1,7 @@
+name: ${name}
+version: '1.0'
+main: ${name}
+api-version: '1.21'
+depend: [PlotSquared]
+commands:
+  pstest: {}

@@ -51,6 +51,8 @@ Want to add new features to PlotSquared or fix bugs yourself? You can get the ga
 For additional information about compiling PlotSquared,
 see [CONTRIBUTING.md](https://github.com/IntellectualSites/.github/blob/main/CONTRIBUTING.md)
 
+To test your changes on a server, see [test-plugins](test-plugins/README.md).
+
 ### Submitting Your Changes
 
 PlotSquared is open source (specifically licensed under GPL v3), so note that your contributions will also be open source. The

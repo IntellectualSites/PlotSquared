@@ -15,5 +15,35 @@
     "com.google.guava:guava",
     "org.yaml:snakeyaml",
     "org.apache.logging.log4j:log4j-api"
-  ]
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^build\\.gradle\\.kts$/"],
+      "matchStrings": ["github\\(\"(?<owner>[^\"]+)\", \"(?<repo>[^\"]+)\", \"(?<currentValue>[^\"]+)\", \"[^\"]+\"\\)"],
+      "depNameTemplate": "{{{owner}}}/{{{repo}}}",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^build\\.gradle\\.kts$/"],
+      "matchStrings": ["(?<source>modrinth|hangar)\\(\"(?<depName>[^\"]+)\", \"(?<currentValue>[^\"]+)\"\\)"],
+      "datasourceTemplate": "custom.{{{source}}}",
+      "versioningTemplate": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(-(?<compatibility>bukkit))?$"
+    }
+  ],
+  "customDatasources": {
+    "modrinth": {
+      "defaultRegistryUrlTemplate": "https://api.modrinth.com/v2/project/{{packageName}}/version?loaders=%5B%22bukkit%22%5D",
+      "transformTemplates": [
+        "{\"releases\": [$[version_type = 'release'].{\"version\": version_number, \"releaseTimestamp\": date_published}]}"
+      ]
+    },
+    "hangar": {
+      "defaultRegistryUrlTemplate": "https://hangar.papermc.io/api/v1/projects/{{packageName}}/versions?channel=Release&limit=25",
+      "transformTemplates": [
+        "{\"releases\": [result.{\"version\": name, \"releaseTimestamp\": createdAt}]}"
+      ]
+    }
+  }
 }
