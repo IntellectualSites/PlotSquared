@@ -123,14 +123,15 @@ public abstract class PlayerManager<P extends PlotPlayer<? extends T>, T> {
         }
 
         final List<UUID> players = new LinkedList<>();
-        final List<ComponentLike> users = new LinkedList<>();
+        final List<TagResolver> users = new LinkedList<>();
         for (final UUID uuid : uuids) {
             if (uuid == null) {
-                users.add(TranslatableCaption.of("info.none").toComponent(localeHolder));
+                users.add(userTags(TranslatableCaption.of("info.none"), localeHolder));
             } else if (DBFunc.EVERYONE.equals(uuid)) {
-                users.add(TranslatableCaption.of("info.everyone").toComponent(localeHolder));
+                // Commands use * for everyone, the displayed name could be the name of an actual player
+                users.add(userTags(TranslatableCaption.of("info.everyone").toComponent(localeHolder), "*"));
             } else if (DBFunc.SERVER.equals(uuid)) {
-                users.add(TranslatableCaption.of("info.server").toComponent(localeHolder));
+                users.add(userTags(TranslatableCaption.of("info.server"), localeHolder));
             } else {
                 players.add(uuid);
             }
@@ -139,7 +140,7 @@ public abstract class PlayerManager<P extends PlotPlayer<? extends T>, T> {
         try {
             for (final UUIDMapping mapping : PlotSquared.get().getImpromptuUUIDPipeline()
                     .getNames(players).get(Settings.UUID.BLOCKING_TIMEOUT, TimeUnit.MILLISECONDS)) {
-                users.add(Component.text(mapping.username()));
+                users.add(userTags(Component.text(mapping.username()), mapping.username()));
             }
         } catch (final Exception e) {
             e.printStackTrace();
@@ -149,18 +150,40 @@ public abstract class PlayerManager<P extends PlotPlayer<? extends T>, T> {
         TextComponent.Builder list = Component.text();
         for (int x = 0; x < users.size(); x++) {
             if (x + 1 == uuids.size()) {
-                list.append(MINI_MESSAGE.deserialize(c, TagResolver.resolver(
-                        "user",
-                        Tag.inserting(users.get(x))
-                )));
+                list.append(MINI_MESSAGE.deserialize(c, users.get(x)));
             } else {
-                list.append(MINI_MESSAGE.deserialize(c + ", ", TagResolver.resolver(
-                        "user",
-                        Tag.inserting(users.get(x))
-                )));
+                list.append(MINI_MESSAGE.deserialize(c + ", ", users.get(x)));
             }
         }
         return list.asComponent();
+    }
+
+    /**
+     * Get the tags for an entry of the player list that is not a player, such as "Server".
+     *
+     * @param caption      the caption to show instead of a username
+     * @param localeHolder the localeHolder to localize the caption for
+     * @return the tags of the entry
+     * @since TODO
+     */
+    private static @NonNull TagResolver userTags(final @NonNull Caption caption, final @NonNull LocaleHolder localeHolder) {
+        return userTags(caption.toComponent(localeHolder), MINI_MESSAGE.stripTags(caption.getComponent(localeHolder)));
+    }
+
+    /**
+     * Get the tags for an entry of the player list. Components can't be used within the arguments of other tags, so the plain
+     * name is available as {@code user_raw}, for example for click actions.
+     *
+     * @param user the component to show
+     * @param raw  the plain name
+     * @return the tags of the entry
+     * @since TODO
+     */
+    private static @NonNull TagResolver userTags(final @NonNull ComponentLike user, final @NonNull String raw) {
+        return TagResolver.builder()
+                .tag("user", Tag.inserting(user))
+                .tag("user_raw", Tag.preProcessParsed(raw))
+                .build();
     }
 
     /**
