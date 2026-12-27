@@ -105,7 +105,7 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
     private final PlotAreaManager plotAreaManager;
     private final EventDispatcher eventDispatcher;
     private final PermissionHandler permissionHandler;
-    private Map<String, byte[]> metaMap = new HashMap<>();
+    private final Map<String, byte[]> metaMap = new ConcurrentHashMap<>();
     /**
      * The metadata map.
      */
@@ -735,7 +735,7 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
                         @Override
                         public void run(Map<String, byte[]> value) {
                             try {
-                                PlotPlayer.this.metaMap = value;
+                                value.forEach(PlotPlayer.this.metaMap::putIfAbsent);
                                 if (value.isEmpty()) {
                                     return;
                                 }

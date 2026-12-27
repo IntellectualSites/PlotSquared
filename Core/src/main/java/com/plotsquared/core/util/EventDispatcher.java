@@ -434,6 +434,12 @@ public class EventDispatcher {
         if (PlotSquared.platform().expireManager() != null) {
             PlotSquared.platform().expireManager().handleJoin(player);
         }
+        if (player.getAttribute("worldedit") && !player.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
+            player.removeAttribute("worldedit");
+        }
+        if (player.getAttribute("chatspy") && !player.hasPermission(Permission.PERMISSION_ADMIN_COMMANDS_CHATSPY)) {
+            player.removeAttribute("chatspy");
+        }
         if (this.worldEdit != null) {
             if (player.getAttribute("worldedit")) {
                 player.sendMessage(TranslatableCaption.of("worldedit.worldedit_bypassed"));
