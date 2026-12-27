@@ -154,6 +154,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.util.Vector;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.lang.reflect.Field;
 import java.util.Collections;
@@ -1489,63 +1490,81 @@ public class PlayerEventListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHangingPlace(HangingPlaceEvent event) {
         Block block = event.getBlock().getRelative(event.getBlockFace());
-        Location location = BukkitUtil.adapt(block.getLocation());
+        if (shouldCancelEntityPlace(event.getPlayer(), event.getEntity(), BukkitUtil.adapt(block.getLocation()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCushionPlace(EntityPlaceEvent event) {
+        Entity entity = event.getEntity();
+        if (!entity.getType().name().equals("CUSHION")) {
+            return;
+        }
+        if (shouldCancelEntityPlace(event.getPlayer(), entity, BukkitUtil.adapt(entity.getLocation()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Checks whether an entity (hanging entities, but also other block-attached entities such as cushions) may be placed by
+     * the given player. Sends the no-permission message to the player if not.
+     *
+     * @param player   the player placing it, {@code null} if it is not placed by a player
+     * @param entity   the entity being placed
+     * @param location the location the entity is placed at
+     * @return {@code true} if the placement should be cancelled
+     */
+    private boolean shouldCancelEntityPlace(@Nullable Player player, Entity entity, Location location) {
         PlotArea area = location.getPlotArea();
         if (area == null) {
-            return;
+            return false;
         }
-        Player p = event.getPlayer();
-        if (p == null) {
-            event.setCancelled(true);
-            return;
+        if (player == null) {
+            return true;
         }
-        BukkitPlayer pp = BukkitUtil.adapt(p);
+        BukkitPlayer pp = BukkitUtil.adapt(player);
         Plot plot = area.getPlot(location);
         if (plot == null) {
-            if (!pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_ROAD)) {
-                pp.sendMessage(
-                        TranslatableCaption.of("permission.no_permission_event"),
-                        TagResolver.resolver(
-                                "node",
-                                Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_ROAD)
-                        )
-                );
-                event.setCancelled(true);
+            if (pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_ROAD)) {
+                return false;
             }
-        } else {
-            if (!plot.hasOwner()) {
-                if (!pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_UNOWNED)) {
-                    pp.sendMessage(
-                            TranslatableCaption.of("permission.no_permission_event"),
-                            TagResolver.resolver(
-                                    "node",
-                                    Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_UNOWNED)
-                            )
-                    );
-                    event.setCancelled(true);
-                }
-                return;
-            }
-            if (!plot.isAdded(pp.getUUID())) {
-                if (!plot.getFlag(HangingPlaceFlag.class)) {
-                    if (!pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_OTHER)) {
-                        pp.sendMessage(
-                                TranslatableCaption.of("permission.no_permission_event"),
-                                TagResolver.resolver(
-                                        "node",
-                                        Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_OTHER)
-                                )
-                        );
-                        event.setCancelled(true);
-                    }
-                    return;
-                }
-            }
-            if (BukkitEntityUtil.checkEntity(event.getEntity(), plot)) {
-                event.setCancelled(true);
-            }
-
+            pp.sendMessage(
+                    TranslatableCaption.of("permission.no_permission_event"),
+                    TagResolver.resolver(
+                            "node",
+                            Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_ROAD)
+                    )
+            );
+            return true;
         }
+        if (!plot.hasOwner()) {
+            if (pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_UNOWNED)) {
+                return false;
+            }
+            pp.sendMessage(
+                    TranslatableCaption.of("permission.no_permission_event"),
+                    TagResolver.resolver(
+                            "node",
+                            Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_UNOWNED)
+                    )
+            );
+            return true;
+        }
+        if (!plot.isAdded(pp.getUUID()) && !plot.getFlag(HangingPlaceFlag.class)) {
+            if (pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_OTHER)) {
+                return false;
+            }
+            pp.sendMessage(
+                    TranslatableCaption.of("permission.no_permission_event"),
+                    TagResolver.resolver(
+                            "node",
+                            Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_OTHER)
+                    )
+            );
+            return true;
+        }
+        return BukkitEntityUtil.checkEntity(entity, plot);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
