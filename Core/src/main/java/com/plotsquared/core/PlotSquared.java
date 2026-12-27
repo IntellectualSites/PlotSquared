@@ -298,7 +298,11 @@ public class PlotSquared {
         if (Settings.Enabled_Components.PLOT_EXPIRY) {
             ExpireManager expireManager = PlotSquared.platform().expireManager();
             expireManager.runAutomatedTask();
+            Settings.Auto_Clear doneRequirements = Settings.AUTO_CLEAR.get("done");
             for (Settings.Auto_Clear settings : Settings.AUTO_CLEAR.getInstances()) {
+                if (settings == doneRequirements) {
+                    continue;
+                }
                 ExpiryTask task = new ExpiryTask(settings, this.getPlotAreaManager());
                 expireManager.addTask(task);
             }
