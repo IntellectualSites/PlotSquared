@@ -885,7 +885,7 @@ public class PlayerEventListener implements Listener {
         Set<PlotPlayer<?>> spies = new HashSet<>();
         Set<PlotPlayer<?>> plotRecipients = new HashSet<>();
         for (final PlotPlayer<?> pp : PlotSquared.platform().playerManager().getPlayers()) {
-            if (pp.getAttribute("chatspy")) {
+            if (pp.getAttribute("chatspy") && pp.hasPermission(Permission.PERMISSION_ADMIN_COMMANDS_CHATSPY)) {
                 spies.add(pp);
             } else {
                 Plot current = pp.getCurrentPlot();
@@ -1298,7 +1298,7 @@ public class PlayerEventListener implements Listener {
                 return;
             }
         }
-        if (this.worldEdit != null && pp.getAttribute("worldedit")) {
+        if (this.worldEdit != null && pp.getAttribute("worldedit") && pp.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
             if (event.getMaterial() == Material.getMaterial(this.worldEdit.getConfiguration().wandItem)) {
                 return;
             }

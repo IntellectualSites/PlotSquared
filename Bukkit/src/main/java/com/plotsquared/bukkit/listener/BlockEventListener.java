@@ -288,7 +288,7 @@ public class BlockEventListener implements Listener {
         if (pp.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_ROAD)) {
             return;
         }
-        if (this.worldEdit != null && pp.getAttribute("worldedit")) {
+        if (this.worldEdit != null && pp.getAttribute("worldedit") && pp.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
             if (player.getInventory().getItemInMainHand().getType() == Material
                     .getMaterial(this.worldEdit.getConfiguration().wandItem)) {
                 return;
@@ -387,7 +387,8 @@ public class BlockEventListener implements Listener {
                         if (plotPlayer.hasPermission(Permission.PERMISSION_ADMIN_INTERACT_ROAD)) {
                             return;
                         }
-                        if (this.worldEdit != null && plotPlayer.getAttribute("worldedit")) {
+                        if (this.worldEdit != null && plotPlayer.getAttribute("worldedit")
+                                && plotPlayer.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
                             if (player.getInventory().getItemInMainHand().getType() == Material
                                     .getMaterial(this.worldEdit.getConfiguration().wandItem)) {
                                 return;

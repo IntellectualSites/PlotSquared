@@ -435,7 +435,7 @@ public class EventDispatcher {
             PlotSquared.platform().expireManager().handleJoin(player);
         }
         if (this.worldEdit != null) {
-            if (player.getAttribute("worldedit")) {
+            if (player.getAttribute("worldedit") && player.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
                 player.sendMessage(TranslatableCaption.of("worldedit.worldedit_bypassed"));
             }
         }
