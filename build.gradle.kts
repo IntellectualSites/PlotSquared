@@ -19,7 +19,7 @@ plugins {
 }
 
 group = "com.intellectualsites.plotsquared"
-version = "7.7.0"
+version = "7.7.1-SNAPSHOT"
 
 if (!File("$rootDir/.git").exists()) {
     logger.lifecycle("""
