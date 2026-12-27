@@ -31,7 +31,7 @@ import com.plotsquared.core.plot.Plot;
  * Plot, as the IDs in the plot objects were mutated. (The target plot is now the present origin plot)
  *
  * @see com.plotsquared.core.events.PlotSwapEvent
- * @since TODO
+ * @since 7.7.0
  */
 public class PostPlotSwapEvent extends PlotPlayerEvent {
 
@@ -56,7 +56,7 @@ public class PostPlotSwapEvent extends PlotPlayerEvent {
      * The plot that was swapped with {@link #getPlot()}. (The command argument)
      *
      * @return The plot.
-     * @since TODO
+     * @since 7.7.0
      */
     public Plot target() {
         return target;

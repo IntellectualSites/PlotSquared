@@ -696,7 +696,7 @@ public final class PlotModificationManager {
      * @param max  the max number of merges to do
      * @param uuid the UUID it is allowed to merge with
      * @return the number of plots that are expected to be added
-     * @since TODO
+     * @since 7.7.0
      */
     public int countAutoMerge(final @NonNull Direction dir, final int max, final @NonNull UUID uuid) {
         if (!this.plot.hasOwner() || max <= 0) {

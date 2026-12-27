@@ -30,7 +30,7 @@ import java.util.Objects;
  * Called when a player swaps {@link #getPlot() their Plot} with {@link #target() another Plot}.
  *
  * @see com.plotsquared.core.command.Swap
- * @since TODO
+ * @since 7.7.0
  */
 public class PlotSwapEvent extends PlotPlayerEvent implements CancellablePlotEvent {
 
@@ -47,7 +47,7 @@ public class PlotSwapEvent extends PlotPlayerEvent implements CancellablePlotEve
      * Set the plot which should be swapped with {@link #getPlot()}.
      *
      * @param target The target swapping plot.
-     * @since TODO
+     * @since 7.7.0
      */
     public void setTarget(@NonNull final Plot target) {
         this.target = Objects.requireNonNull(target);
@@ -62,7 +62,7 @@ public class PlotSwapEvent extends PlotPlayerEvent implements CancellablePlotEve
      * @param x The X coordinate of the {@link PlotId}
      * @param y The Y coordinate of the {@link PlotId}
      * @throws IllegalArgumentException if there is no plot with the given coordinates in the area, e.g. because it is out of bounds
-     * @since TODO
+     * @since 7.7.0
      */
     public void setTarget(final int x, final int y) {
         final PlotId id = PlotId.of(x, y);
@@ -78,7 +78,7 @@ public class PlotSwapEvent extends PlotPlayerEvent implements CancellablePlotEve
      * false}, make sure to send a message to the player yourself to avoid confusion.
      *
      * @param sendErrorMessage {@code true} if PlotSquared should send a generic error message to the player.
-     * @since TODO
+     * @since 7.7.0
      */
     public void setSendErrorMessage(final boolean sendErrorMessage) {
         this.sendErrorMessage = sendErrorMessage;
@@ -88,7 +88,7 @@ public class PlotSwapEvent extends PlotPlayerEvent implements CancellablePlotEve
      * The target plot to swap with.
      *
      * @return The plot.
-     * @since TODO
+     * @since 7.7.0
      */
     public Plot target() {
         return target;
@@ -96,7 +96,7 @@ public class PlotSwapEvent extends PlotPlayerEvent implements CancellablePlotEve
 
     /**
      * @return {@code true} if PlotSquared should send a generic error message to the player.
-     * @since TODO
+     * @since 7.7.0
      */
     public boolean sendErrorMessage() {
         return sendErrorMessage;

@@ -42,7 +42,7 @@ import java.util.Set;
 /**
  * For events since 1.21.9
  *
- * @since TODO
+ * @since 7.7.0
  */
 @SuppressWarnings("unused")
 public class EntityEventListener1219 implements Listener {

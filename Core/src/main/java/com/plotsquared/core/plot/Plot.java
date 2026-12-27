@@ -2900,7 +2900,7 @@ public class Plot {
      * @param clickable whether the id, alias, description, flags and added or denied players are clickable. Only use
      *                  this for captions that aren't written by players
      * @return the formatted caption
-     * @since TODO
+     * @since 7.7.0
      */
     public CompletableFuture<Caption> format(
             final Caption iInfo, final PlotPlayer<?> player, final boolean full, final boolean clickable

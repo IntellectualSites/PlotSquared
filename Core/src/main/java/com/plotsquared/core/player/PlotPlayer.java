@@ -569,7 +569,7 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      *
      * @param plot the plot the player is on
      * @return {@code true} if messages are sent to plot chat
-     * @since TODO
+     * @since 7.7.0
      */
     public boolean isInPlotChat(final @NonNull Plot plot) {
         final PlotArea area = plot.getArea();

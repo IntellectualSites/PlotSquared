@@ -79,7 +79,7 @@ public class HelpPage {
      *
      * @param player the player to build the navigation for
      * @return the navigation including a trailing line break, or an empty component if there is only one page
-     * @since TODO
+     * @since 7.7.0
      */
     private Component buildNavigation(PlotPlayer<?> player) {
         if (this.maxPages == 0) {

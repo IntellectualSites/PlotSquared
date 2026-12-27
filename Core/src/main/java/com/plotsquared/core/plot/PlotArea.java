@@ -1305,7 +1305,7 @@ public abstract class PlotArea implements ComponentLike {
      * @return the legacy sign material.
      * @deprecated Minecraft 1.13 is no longer supported, use {@link #signMaterial()}
      */
-    @Deprecated(since = "TODO")
+    @Deprecated(since = "7.7.0")
     public String legacySignMaterial() {
         return "WALL_SIGN";
     }

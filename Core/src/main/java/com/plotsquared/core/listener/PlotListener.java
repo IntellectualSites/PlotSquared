@@ -515,7 +515,7 @@ public class PlotListener {
      * unclaimed) and in plot chat
      *
      * @param player Player to update the boss bar for
-     * @since TODO
+     * @since 7.7.0
      */
     public void updatePlotChatBossBar(final @NonNull PlotPlayer<?> player) {
         updatePlotChatBossBar(player, player.getCurrentPlot());

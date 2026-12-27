@@ -305,7 +305,7 @@ public class Merge extends SubCommand {
      * @param player the player merging the plots
      * @param price  the price of the merge, {@code 0} if the player doesn't have to pay
      * @return {@code true} if the player can afford the price
-     * @since TODO
+     * @since 7.7.0
      */
     private boolean canAfford(final @NonNull PlotPlayer<?> player, final double price) {
         if (price <= 0d || this.econHandler.getMoney(player) >= price) {
@@ -324,7 +324,7 @@ public class Merge extends SubCommand {
      * @param player the player who merged the plots
      * @param plot   the plot the merge was started from
      * @param price  the price of the merge, {@code 0} if the player doesn't have to pay
-     * @since TODO
+     * @since 7.7.0
      */
     private void completeMerge(final @NonNull PlotPlayer<?> player, final @NonNull Plot plot, final double price) {
         CommandPrice.withdraw(this.econHandler, player, price);

@@ -27,7 +27,7 @@ import com.plotsquared.core.plot.PlotId;
  * Called after a plot move was performed and succeeded.
  *
  * @see com.plotsquared.core.events.PlotMoveEvent
- * @since TODO
+ * @since 7.7.0
  */
 public class PostPlotMoveEvent extends PlotPlayerEvent {
 
@@ -40,7 +40,7 @@ public class PostPlotMoveEvent extends PlotPlayerEvent {
 
     /**
      * @return The id of the old plot location.
-     * @since TODO
+     * @since 7.7.0
      */
     public PlotId oldPlot() {
         return oldPlot;

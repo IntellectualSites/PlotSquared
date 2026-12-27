@@ -318,7 +318,7 @@ public final class PlaceholderRegistry {
      * @param player Player to format the list for
      * @param query  Query to get the plots from. Will be modified to only include base plots
      * @return Formatted list, or the "none" caption if no plots match the query
-     * @since TODO
+     * @since 7.7.0
      */
     public @NonNull String formatPlotList(final @NonNull PlotPlayer<?> player, final @NonNull PlotQuery query) {
         final PlotArea area = player.getContextualPlotArea();

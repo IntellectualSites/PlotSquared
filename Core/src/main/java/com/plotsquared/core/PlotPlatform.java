@@ -355,7 +355,7 @@ public interface PlotPlatform<P> extends LocaleHolder {
     /**
      * Resend the available commands to all online players, e.g. after the tab completed aliases have changed
      *
-     * @since TODO
+     * @since 7.7.0
      */
     default void updateCommands() {
     }
