@@ -24,7 +24,6 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * Event called when several merged plots are unlinked
- * {@inheritDoc}
  */
 public final class PlotUnlinkEvent extends PlotEvent implements CancellablePlotEvent {
 

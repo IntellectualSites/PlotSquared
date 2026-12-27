@@ -27,7 +27,6 @@ import java.util.List;
 
 /**
  * Event called when plots are automatically merged with /plot auto
- * {@inheritDoc}
  */
 public final class PlotAutoMergeEvent extends PlotEvent implements CancellablePlotEvent {
 

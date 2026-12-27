@@ -25,7 +25,6 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * Event called when several plots are merged
- * {@inheritDoc}
  */
 public final class PlotMergeEvent extends PlotPlayerEvent implements CancellablePlotEvent {
 

@@ -48,7 +48,6 @@ import java.util.concurrent.CompletableFuture;
 /**
  * A profile associated with a player (normally a plot owner) and a
  * plot, which is used to store and retrieve plot backups
- * {@inheritDoc}
  */
 public class PlayerBackupProfile implements BackupProfile {
 

@@ -44,7 +44,8 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
- * {@inheritDoc}
+ * Default backup manager, which stores backups of owned plots. Uses the {@code backups} folder
+ * in the plugin directory unless a different path is given
  */
 @Singleton
 public class SimpleBackupManager implements BackupManager {
