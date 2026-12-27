@@ -587,9 +587,17 @@ public class HybridUtils {
 
         this.schematicHandler.getCompoundTag(world, sideRoad)
                 .whenComplete((compoundTag, throwable) -> {
+                    if (throwable != null) {
+                        LOGGER.error("Failed to create the side road schematic for {}", plotworld);
+                        return;
+                    }
                     schematicHandler.save(compoundTag, dir + "sideroad.schem");
                     schematicHandler.getCompoundTag(world, intersection)
                             .whenComplete((c, t) -> {
+                                if (t != null) {
+                                    LOGGER.error("Failed to create the intersection schematic for {}", plotworld);
+                                    return;
+                                }
                                 schematicHandler.save(c, dir + "intersection.schem");
                                 plotworld.ROAD_SCHEMATIC_ENABLED = true;
                                 try {
