@@ -42,6 +42,17 @@ class ComponentHelperTest {
     }
 
     @Test
+    void emptyLinesAreLeftOut() {
+        Component empty = MiniMessage.miniMessage().deserialize("");
+        Component first = Component.text("first");
+        Component second = Component.text("second");
+        Assertions.assertEquals(
+                ComponentHelper.join(List.of(first, second), Component.newline()),
+                ComponentHelper.joinLines(List.of(empty, first, empty, second, empty))
+        );
+    }
+
+    @Test
     void suggestedUsageDoesNotRunTheCommand() {
         Component component = ComponentHelper.suggestCommand("/plot delete");
         Assertions.assertEquals(ClickEvent.suggestCommand("/plot delete"), component.clickEvent());

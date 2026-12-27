@@ -74,6 +74,21 @@ public class ComponentHelper {
     }
 
     /**
+     * Joins multiple {@link Component}s with line breaks. Empty components are left out, so messages set to an empty string
+     * don't leave an empty line.
+     *
+     * @param lines The components to join
+     * @return The joined components
+     * @since TODO
+     */
+    public static Component joinLines(Collection<? extends Component> lines) {
+        return join(
+                lines.stream().filter(line -> !line.equals(Component.empty())).toArray(ComponentLike[]::new),
+                Component.newline()
+        );
+    }
+
+    /**
      * Displays a command that is executed when clicked.
      *
      * @param command The command, including the leading slash
