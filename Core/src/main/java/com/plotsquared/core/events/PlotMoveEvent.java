@@ -34,8 +34,13 @@ import java.util.Objects;
  * <li>{@link #getPlot()} is the plot to be moved</li>
  * <li>{@link #destination()} is the plot, where the plot will be moved to.</li>
  * </ul>
+ * <p>
+ * {@code /plot condense} calls this event for every plot it moves. Merged plots only call it once, for their base plot. The
+ * plot is skipped if the event is cancelled, or if it doesn't fit into the new destination or the radius of the task.
+ * </p>
  *
  * @see com.plotsquared.core.command.Move
+ * @see com.plotsquared.core.command.Condense
  * @since 7.7.0
  */
 public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEvent {
