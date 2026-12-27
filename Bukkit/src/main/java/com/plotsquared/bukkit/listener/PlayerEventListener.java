@@ -385,7 +385,8 @@ public class PlayerEventListener implements Listener {
         }
         msg = replaceAliases(msg, part);
         for (String blocked : blockedCommands) {
-            if (blocked.equalsIgnoreCase(msg)) {
+            String command = blocked.trim().toLowerCase(Locale.ROOT);
+            if (msg.equals(command) || msg.startsWith(command + " ")) {
                 String perm;
                 if (plot != null && plot.isAdded(plotPlayer.getUUID())) {
                     perm = "plots.admin.command.blocked-cmds.shared";
