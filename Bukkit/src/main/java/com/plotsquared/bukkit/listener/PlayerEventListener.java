@@ -510,6 +510,19 @@ public class PlayerEventListener implements Listener {
     public void playerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
         PlotPlayer<Player> pp = BukkitUtil.adapt(player);
+        // Respawning doesn't call a teleport event, so the plot has to be exited here. Otherwise, it would only be exited on the
+        // next teleport, setting the game mode of the plot area in an unrelated world (#4817)
+        if (!Settings.Teleport.ON_DEATH) {
+            PlotArea area = BukkitUtil.adapt(event.getRespawnLocation()).getPlotArea();
+            try (final MetaDataAccess<Plot> lastPlotAccess =
+                         pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_LAST_PLOT)) {
+                Plot lastPlot = lastPlotAccess.get().orElse(null);
+                if (lastPlot != null && (area == null || !area.equals(lastPlot.getArea()))) {
+                    plotListener.plotExit(pp, lastPlot, null, area);
+                    lastPlotAccess.remove();
+                }
+            }
+        }
         this.eventDispatcher.doRespawnTask(pp);
     }
 
