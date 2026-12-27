@@ -484,7 +484,13 @@ public class EntityEventListener implements Listener {
             return;
         }
         Plot plot = area.getOwnedPlotAbs(location);
-        if (plot == null || BukkitEntityUtil.checkEntity(entity, plot)) {
+        if (plot == null) {
+            if (!area.isMiscSpawnUnowned()) {
+                entity.remove();
+            }
+            return;
+        }
+        if (BukkitEntityUtil.checkEntity(entity, plot)) {
             entity.remove();
             return;
         }
