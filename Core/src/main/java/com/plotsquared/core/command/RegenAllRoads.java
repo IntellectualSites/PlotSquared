@@ -21,6 +21,7 @@ package com.plotsquared.core.command;
 import com.google.inject.Inject;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.generator.HybridPlotManager;
+import com.plotsquared.core.generator.HybridPlotWorld;
 import com.plotsquared.core.generator.HybridUtils;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.PlotArea;
@@ -89,10 +90,13 @@ public class RegenAllRoads extends SubCommand {
             player.sendMessage(TranslatableCaption.of("errors.invalid_plot_world"));
             return false;
         }
-        player.sendMessage(
-                TranslatableCaption.of("debugroadregen.schematic"),
-                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot createroadschematic")))
-        );
+        if (!((HybridPlotWorld) area).ROAD_SCHEMATIC_ENABLED) {
+            player.sendMessage(
+                    TranslatableCaption.of("debugroadregen.no_schematic"),
+                    TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot createroadschematic")))
+            );
+            return false;
+        }
         player.sendMessage(TranslatableCaption.of("debugroadregen.regenallroads_started"));
         boolean result = this.hybridUtils.scheduleRoadUpdate(area, height);
         if (!result) {
