@@ -76,14 +76,19 @@ public class ProjectileEventListener implements Listener {
         if (!this.plotAreaManager.hasPlotArea(location.getWorldName())) {
             return;
         }
-        int count = 0;
+        boolean denied = false;
         for (LivingEntity victim : event.getAffectedEntities()) {
+            // Players can always affect themselves, that isn't PvP
+            if (victim instanceof Player && victim.equals(damager.getShooter())) {
+                continue;
+            }
             if (!BukkitEntityUtil.entityDamage(damager, victim)) {
                 event.setIntensity(victim, 0);
-                count++;
+                denied = true;
             }
         }
-        if (count > 0 && count == event.getAffectedEntities().size()) {
+        // Entities with an intensity of 0 are no longer part of the affected entities
+        if (denied && event.getAffectedEntities().isEmpty()) {
             event.setCancelled(true);
         } else {
             // Cancelling projectile hit events still results in potions
