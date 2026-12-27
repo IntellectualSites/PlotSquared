@@ -104,7 +104,7 @@ public class Add extends Command {
                     int size = plot.getTrusted().size() + plot.getMembers().size();
                     while (iterator.hasNext()) {
                         UUID uuid = iterator.next();
-                        if (uuid == DBFunc.EVERYONE && !(player.hasPermission(Permission.PERMISSION_TRUST_EVERYONE) || player.hasPermission(
+                        if (DBFunc.EVERYONE.equals(uuid) && !(player.hasPermission(Permission.PERMISSION_TRUST_EVERYONE) || player.hasPermission(
                                 Permission.PERMISSION_ADMIN_COMMAND_TRUST))) {
                             player.sendMessage(
                                     TranslatableCaption.of("errors.invalid_player"),
@@ -176,7 +176,7 @@ public class Add extends Command {
                                         );
                                         continue;
                                     }
-                                    if (uuid != DBFunc.EVERYONE) {
+                                    if (!DBFunc.EVERYONE.equals(uuid)) {
                                         if (!plot.removeTrusted(uuid)) {
                                             if (plot.getDenied().contains(uuid)) {
                                                 plot.removeDenied(uuid);
