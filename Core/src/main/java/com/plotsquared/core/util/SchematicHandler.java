@@ -62,6 +62,7 @@ import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.regions.RegionIntersection;
 import com.sk89q.worldedit.world.World;
 import com.sk89q.worldedit.world.biome.BiomeType;
+import com.sk89q.worldedit.world.biome.BiomeTypes;
 import com.sk89q.worldedit.world.block.BaseBlock;
 import com.sk89q.worldedit.world.block.BlockTypes;
 import org.apache.logging.log4j.LogManager;
@@ -705,6 +706,7 @@ public abstract class SchematicHandler {
                     int currentY = minY;
                     int currentX = minX;
                     int currentZ = minZ;
+                    BiomeType fallbackBiome = null;
 
                     @Override
                     public void run() {
@@ -795,6 +797,17 @@ public abstract class SchematicHandler {
                                     }
                                     BlockVector2 pt = BlockVector2.at(currentX, currentZ);
                                     BiomeType biome = aabb.getWorld().getBiome(pt);
+                                    if (biome == null) {
+                                        // Custom biomes may not be known to WorldEdit
+                                        if (fallbackBiome == null) {
+                                            fallbackBiome = getFallbackBiome(Location.at(worldName, minimum));
+                                            LOGGER.warn(
+                                                    "Unknown biome at {},{} in world {}, saving it as {} in the schematic",
+                                                    currentX, currentZ, worldName, fallbackBiome.getId()
+                                            );
+                                        }
+                                        biome = fallbackBiome;
+                                    }
                                     String biomeStr = biome.getId();
                                     int biomeId;
                                     if (biomePalette.containsKey(biomeStr)) {
@@ -823,6 +836,15 @@ public abstract class SchematicHandler {
             }));
         }));
         return completableFuture;
+    }
+
+    /**
+     * Get the biome to save if the actual biome is unknown, i.e. the plot biome of the area at the location, if there is any.
+     */
+    private static @NonNull BiomeType getFallbackBiome(final @NonNull Location location) {
+        final PlotArea area = location.getPlotArea();
+        final BiomeType plotBiome = area == null ? null : area.getPlotBiome();
+        return plotBiome == null ? BiomeTypes.PLAINS : plotBiome;
     }
 
     /**
