@@ -199,6 +199,21 @@ subprojects {
             useJUnitPlatform()
         }
 
+        // Links specific to a module are added in its own build script
+        javadoc {
+            val opt = options as StandardJavadocDocletOptions
+            opt.links("https://jd.advntr.dev/api/" + libs.adventureApi.get().versionConstraint.toString())
+            opt.links("https://google.github.io/guice/api-docs/" + libs.guice.get().versionConstraint.toString() + "/javadoc/")
+            opt.links("https://checkerframework.org/api/")
+            opt.isLinkSource = true
+            opt.bottom(rootProject.file("javadocfooter.html").readText())
+            opt.isUse = true
+            opt.encoding("UTF-8")
+            opt.keyWords()
+            opt.addStringOption("-since", if (version.toString().endsWith("-SNAPSHOT")) "TODO" else version.toString())
+            opt.noTimestamp()
+        }
+
         withType<AbstractArchiveTask>().configureEach {
             isPreserveFileTimestamps = false
             isReproducibleFileOrder = true
