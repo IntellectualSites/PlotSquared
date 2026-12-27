@@ -99,7 +99,8 @@ public class SimpleBackupManager implements BackupManager {
     @Override
     public void automaticBackup(@Nullable PlotPlayer<?> player, final @NonNull Plot plot, @NonNull Runnable whenDone) {
         final BackupProfile profile;
-        if (!this.shouldAutomaticallyBackup() || (profile = getProfile(plot)) instanceof NullBackupProfile) {
+        if (!this.shouldAutomaticallyBackup() || this.getBackupLimit() == 0
+                || (profile = getProfile(plot)) instanceof NullBackupProfile) {
             whenDone.run();
         } else {
             if (player != null) {
