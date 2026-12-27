@@ -201,7 +201,8 @@ public final class FlagCommand extends Command {
             return player.hasPermissionRange(permission, Settings.Limit.MAX_PLOTS) > 0;
         }
         final Collection<String> values = flag.getTabCompletions();
-        return values.isEmpty() || values.stream().anyMatch(value -> canSuggestValue(player, flag, value));
+        return values.isEmpty() || values.stream()
+                .anyMatch(value -> player.hasKeyedPermission(permission, value.toLowerCase(Locale.ENGLISH)));
     }
 
     private static boolean canSuggestValue(
