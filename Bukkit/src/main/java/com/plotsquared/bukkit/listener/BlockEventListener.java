@@ -228,7 +228,8 @@ public class BlockEventListener implements Listener {
             return;
         }
         Plot plot = area.getPlot(location);
-        if (plot != null) {
+        // Roads between merged plots stay protected until they are removed, otherwise their blocks could be farmed
+        if (plot != null && !area.isRoadBeingRemoved(location)) {
             BukkitPlayer plotPlayer = BukkitUtil.adapt(player);
             // == rather than <= as we only care about the "ground level" not being destroyed
             if (event.getBlock().getY() == area.getMinGenHeight()) {

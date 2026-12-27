@@ -567,6 +567,20 @@ public abstract class PlotArea implements ComponentLike {
     public abstract ConfigurationNode[] getSettingNodes();
 
     /**
+     * Check if a location is on a road that is still being removed by a merge. The road is already part of the merged plot
+     * then, but its blocks haven't been replaced yet.
+     *
+     * @param location the location to check
+     * @return {@code true} if the road at the location is being removed
+     * @since TODO
+     */
+    public boolean isRoadBeingRemoved(final @NonNull Location location) {
+        final Plot plot = getOwnedPlotAbs(location);
+        return plot != null && plot.isRemovingRoads()
+                && getPlotManager().getPlotIdAbs(location.getX(), location.getY(), location.getZ()) == null;
+    }
+
+    /**
      * Gets the {@link Plot} at a location.
      *
      * @param location the location
@@ -1171,7 +1185,17 @@ public abstract class PlotArea implements ComponentLike {
         if (whenDone != null) {
             queue.setCompleteTask(whenDone);
         }
-        queue.enqueue();
+        if (removeRoads) {
+            final List<Plot> plots = new ArrayList<>();
+            for (int x = pos1.getX(); x <= pos2.getX(); x++) {
+                for (int y = pos1.getY(); y <= pos2.getY(); y++) {
+                    plots.add(getPlotAbs(PlotId.of(x, y)));
+                }
+            }
+            PlotModificationManager.enqueueRoadRemoval(plots, queue);
+        } else {
+            queue.enqueue();
+        }
         return true;
     }
 

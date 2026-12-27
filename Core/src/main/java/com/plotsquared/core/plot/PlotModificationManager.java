@@ -681,10 +681,53 @@ public final class PlotModificationManager {
             queue.addProgressSubscriber(subscriberFactory.createWithActor(actor));
         }
         if (queue.size() > 0) {
-            queue.enqueue();
+            if (removeRoads) {
+                enqueueRoadRemoval(visited, queue);
+            } else {
+                queue.enqueue();
+            }
         }
         visited.forEach(Plot::clearCache);
         return toReturn;
+    }
+
+    /**
+     * Enqueue a queue that removes the roads between merged plots. The roads are part of the plots as soon as those are
+     * merged, so they are protected until the queue is done, see {@link PlotArea#isRoadBeingRemoved(Location)}.
+     *
+     * @param plots the merged plots
+     * @param queue the queue removing the roads
+     */
+    static void enqueueRoadRemoval(final @NonNull Collection<Plot> plots, final @NonNull QueueCoordinator queue) {
+        final List<Plot> protectedPlots = List.copyOf(plots);
+        final Runnable whenDone = queue.getCompleteTask();
+        final AtomicBoolean finished = new AtomicBoolean();
+        final Runnable finish = () -> {
+            if (finished.compareAndSet(false, true)) {
+                protectedPlots.forEach(Plot::finishRoadRemoval);
+            }
+        };
+        final Runnable completeTask = () -> {
+            finish.run();
+            if (whenDone != null) {
+                whenDone.run();
+            }
+        };
+        queue.setCompleteTask(completeTask);
+        if (queue.getCompleteTask() != completeTask) {
+            // Custom queues may not support complete tasks, the roads would stay protected forever
+            queue.enqueue();
+            return;
+        }
+        protectedPlots.forEach(Plot::addRoadRemoval);
+        boolean enqueued = false;
+        try {
+            enqueued = queue.enqueue();
+        } finally {
+            if (!enqueued) {
+                finish.run();
+            }
+        }
     }
 
     /**
