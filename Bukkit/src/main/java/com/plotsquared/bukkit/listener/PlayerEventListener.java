@@ -101,6 +101,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Tameable;
@@ -332,6 +333,12 @@ public class PlayerEventListener implements Listener {
                     //boat with EchoPets or other mobs running around on the plot.
                     e.setCancelled(true);
                 }
+            }
+        } else if (e.getVehicle() instanceof Minecart && e.getEntity() instanceof Player player) {
+            Plot plot = BukkitUtil.adapt(e.getVehicle().getLocation()).getOwnedPlot();
+            if (plot != null && !plot.isAdded(player.getUniqueId()) && !plot.getFlag(VehicleUseFlag.class)
+                    && !player.hasPermission(Permission.PERMISSION_ADMIN_INTERACT_OTHER.toString())) {
+                e.setCancelled(true);
             }
         }
     }
