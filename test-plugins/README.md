@@ -32,11 +32,17 @@ project and updated by Renovate.
 
 ## Overview
 
-| Test plugin | What is tested | Pull request |
-|---|---|---|
-| [CondenseTest5071](CondenseTest5071/README.md) | `/plot condense` only moves plots outside of the radius and keeps their content | [#5071](https://github.com/IntellectualSites/PlotSquared/pull/5071) |
-| [MoveEventTest5072](MoveEventTest5072/README.md) | `/plot condense` calls the plot move events and respects their result | [#5072](https://github.com/IntellectualSites/PlotSquared/pull/5072) |
-| [EntityMoveTest5073](EntityMoveTest5073/README.md) | Entities are kept when moving, swapping and copying plots with WorldEdit | [#5073](https://github.com/IntellectualSites/PlotSquared/pull/5073) |
+| Test plugin | What is tested |
+|---|---|
+| [CondenseTest5071](CondenseTest5071/README.md) | `/plot condense` only moves plots outside of the radius and keeps their content |
+| [MoveEventTest5072](MoveEventTest5072/README.md) | `/plot condense` calls the plot move events and respects their result |
+| [EntityMoveTest5073](EntityMoveTest5073/README.md) | Entities are kept when moving, swapping and copying plots with WorldEdit |
+
+## What to test
+
+- Run the test plugin on the lowest and highest version in `supportedVersions` of the root `build.gradle.kts`.
+- If the change moves, copies or clears blocks or entities, also run it with `-PextraPlugins=worldedit`, as FAWE and WorldEdit can
+  behave differently.
 
 ## When to use a test plugin
 
@@ -53,6 +59,7 @@ for example:
    request it was added for, such as `CondenseTest5071`. If there is no pull request yet, use the number of the issue or add it
    once the pull request is open.
 2. Handle the `pstest` command in `onCommand`. The `plugin.yml` is shared by all test plugins and doesn't have to be changed.
+   If possible, let the plugin check the outcome itself and log a clear result, such as `0 failed`.
 3. Add a `README.md` next to it, with what is tested, the commands to run and the expected results. Add it to the overview above as well.
 4. Run `./gradlew :test-plugins:spotlessApply -PtestPlugin=<Name>` to add the license header.
 
@@ -73,4 +80,4 @@ All test plugins are part of the project in IntelliJ, so completion, imports and
   description instead. Reviewers can copy it into a new folder to run it.
 
 Pull requests compile all test plugins, but don't run them. Update them if an API change breaks one, or remove those that are no
-longer useful. Run `./gradlew :test-plugins:build -PallTestPlugins` to check them locally. They are never published.
+longer useful. Run `./gradlew :test-plugins:build -PallTestPlugins` to check them locally.
