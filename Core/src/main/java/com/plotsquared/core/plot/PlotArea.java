@@ -1105,9 +1105,6 @@ public abstract class PlotArea implements ComponentLike {
                 trusted.addAll(plot.getTrusted());
                 members.addAll(plot.getMembers());
                 denied.addAll(plot.getDenied());
-                if (removeRoads) {
-                    plot.getPlotModificationManager().removeSign();
-                }
             }
         }
         members.removeAll(trusted);

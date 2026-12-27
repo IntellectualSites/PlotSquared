@@ -2822,7 +2822,14 @@ public class Plot {
      */
     public void mergePlot(Plot lesserPlot, boolean removeRoads, @Nullable QueueCoordinator queue) {
         Plot greaterPlot = this;
-        lesserPlot.getPlotModificationManager().removeSign();
+        // Merged plots only keep the sign of their base plot
+        final Plot base = greaterPlot.getBasePlot(false);
+        final Plot otherBase = lesserPlot.getBasePlot(false);
+        if (!base.equals(otherBase)) {
+            final boolean otherFirst = otherBase.id.getY() < base.id.getY()
+                    || otherBase.id.getY() == base.id.getY() && otherBase.id.getX() < base.id.getX();
+            (otherFirst ? base : otherBase).getPlotModificationManager().removeSign();
+        }
         if (lesserPlot.getId().getX() == greaterPlot.getId().getX()) {
             if (lesserPlot.getId().getY() > greaterPlot.getId().getY()) {
                 Plot tmp = lesserPlot;
