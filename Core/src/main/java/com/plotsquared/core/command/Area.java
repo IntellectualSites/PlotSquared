@@ -35,7 +35,10 @@ import com.plotsquared.core.inject.factory.HybridPlotWorldFactory;
 import com.plotsquared.core.location.Location;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.ConsolePlayer;
+import com.plotsquared.core.player.MetaDataAccess;
+import com.plotsquared.core.player.PlayerMetaDataKeys;
 import com.plotsquared.core.player.PlotPlayer;
+import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotAreaTerrainType;
 import com.plotsquared.core.plot.PlotAreaType;
@@ -873,16 +876,26 @@ public class Area extends SubCommand {
                     );
                     return false;
                 }
-                if (args.length != 2) {
+                final String[] target = args.length == 2 ? args[1].split(";", -1) : new String[0];
+                final boolean namedArea = target.length == 2 && !target[0].isBlank() && !target[1].isBlank();
+                final boolean worldOnly = target.length == 1 && !target[0].isBlank();
+                final PlotArea area = namedArea || worldOnly
+                        ? this.plotAreaManager.getPlotArea(target[0], namedArea ? target[1] : null)
+                        : null;
+                if (area != null && target[0].equals(area.getWorldName()) && area.getType() == PlotAreaType.NORMAL) {
+                    player.sendMessage(TranslatableCaption.of("single.worldcreation_location"));
+                    return true;
+                }
+                if (!namedArea) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot area delete <area>")))
+                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot area delete <world;area>")))
                     );
                     return false;
                 }
 
-                final PlotArea area = this.plotAreaManager.getPlotAreaByString(args[1]);
-                if (area == null) {
+                // The area manager ignores the ID when a world has only one area.
+                if (area == null || !target[0].equals(area.getWorldName()) || !target[1].equals(area.getId())) {
                     player.sendMessage(
                             TranslatableCaption.of("errors.not_valid_plot_world"),
                             TagResolver.resolver("value", Tag.inserting(Component.text(args[1])))
@@ -909,9 +922,11 @@ public class Area extends SubCommand {
                 }
 
                 final Runnable run = () -> {
-                    final PlotArea currentArea = this.plotAreaManager.getPlotAreaByString(args[1]);
+                    final PlotArea currentArea = this.plotAreaManager.getPlotArea(target[0], target[1]);
                     if (currentArea == null
-                            || !currentArea.equals(area)
+                            || currentArea != area
+                            || !target[0].equals(currentArea.getWorldName())
+                            || !target[1].equals(currentArea.getId())
                             || currentArea.getType() != PlotAreaType.PARTIAL
                             || !singlePlotId.equals(currentArea.getMin())
                             || !singlePlotId.equals(currentArea.getMax())) {
@@ -941,6 +956,15 @@ public class Area extends SubCommand {
                     }
 
                     this.plotAreaManager.removePlotArea(currentArea);
+                    for (final PlotPlayer<?> onlinePlayer : PlotSquared.platform().playerManager().getPlayers()) {
+                        try (final MetaDataAccess<Plot> lastPlotAccess =
+                                     onlinePlayer.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_LAST_PLOT)) {
+                            final Plot lastPlot = lastPlotAccess.get().orElse(null);
+                            if (lastPlot != null && currentArea.equals(lastPlot.getArea())) {
+                                lastPlotAccess.remove();
+                            }
+                        }
+                    }
                     player.sendMessage(
                             TranslatableCaption.of("single.single_area_deleted"),
                             TagResolver.resolver("area", Tag.inserting(Component.text(currentArea.getId())))

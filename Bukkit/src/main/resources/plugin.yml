@@ -37,6 +37,8 @@ permissions:
     default: op
   plots.area.create:
     default: op
+  plots.area.delete:
+    default: op
   plots.area.info:
     default: op
   plots.area.list:
