@@ -115,7 +115,13 @@ public class LocalChunk {
     }
 
     public void setEntity(@NonNull Location location, @NonNull BaseEntity entity) {
-        this.entities.put(location, entity);
+        Location key = location;
+        // Entities at the exact same location must not replace each other, so turn them by an unnoticeable amount
+        while (this.entities.containsKey(key)) {
+            // NaN and infinite values have no next value, which would cause an infinite loop
+            key = key.setYaw(Float.isFinite(key.getYaw()) ? Math.nextUp(key.getYaw()) : 0);
+        }
+        this.entities.put(key, entity);
     }
 
     public @NonNull HashMap<Location, BaseEntity> getEntities() {
