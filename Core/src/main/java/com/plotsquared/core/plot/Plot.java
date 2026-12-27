@@ -2726,7 +2726,7 @@ public class Plot {
             resultConsumer.accept(true);
         };
         if (this.area.isHomeAllowNonmember() || plot.isAdded(player.getUUID())) {
-            this.getHome(locationConsumer);
+            plot.getHome(locationConsumer);
         } else {
             this.getDefaultHome(false, locationConsumer);
         }
