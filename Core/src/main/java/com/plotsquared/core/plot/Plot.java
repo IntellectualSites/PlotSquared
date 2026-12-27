@@ -1821,6 +1821,14 @@ public class Plot {
                 e.printStackTrace();
                 return true;
             }
+            if (sch == null) {
+                LOGGER.warn(
+                        "Could not load the schematic '{}' when claiming plot {}. 'schematic.file' in the worlds.yml has to be the"
+                                + " name of a single, existing schematic.",
+                        plotworld.getSchematicFile(),
+                        this
+                );
+            }
             schematicHandler.paste(
                     sch,
                     this,
