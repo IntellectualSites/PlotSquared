@@ -882,19 +882,19 @@ public class PlayerEventListener implements Listener {
         }
         event.setCancelled(true);
         Set<Player> recipients = event.getRecipients();
-        recipients.clear();
         Set<PlotPlayer<?>> spies = new HashSet<>();
         Set<PlotPlayer<?>> plotRecipients = new HashSet<>();
         for (final PlotPlayer<?> pp : PlotSquared.platform().playerManager().getPlayers()) {
             if (pp.getAttribute("chatspy") && pp.hasPermission(Permission.PERMISSION_ADMIN_COMMANDS_CHATSPY)) {
                 spies.add(pp);
-            } else {
+            } else if (recipients.contains(pp.getPlatformPlayer())) { // Other plugins remove players who ignore the sender
                 Plot current = pp.getCurrentPlot();
                 if (current != null && current.getBasePlot(false).equals(plot)) {
                     plotRecipients.add(pp);
                 }
             }
         }
+        recipients.clear();
         String message = event.getMessage();
         String sender = event.getPlayer().getDisplayName();
         PlotId id = plot.getId();
