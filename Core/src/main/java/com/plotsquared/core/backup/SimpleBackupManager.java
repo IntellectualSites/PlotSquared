@@ -124,8 +124,8 @@ public class SimpleBackupManager implements BackupManager {
                 } else {
                     if (player != null) {
                         player.sendMessage(TranslatableCaption.of("backups.backup_automatic_finished"));
-                        TaskManager.runTaskAsync(whenDone);
                     }
+                    TaskManager.runTaskAsync(whenDone);
                 }
             });
         }
