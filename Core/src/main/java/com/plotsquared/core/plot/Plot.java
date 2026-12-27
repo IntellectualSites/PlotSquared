@@ -100,6 +100,7 @@ import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import static com.plotsquared.core.util.entity.EntityCategories.CAP_ANIMAL;
@@ -200,6 +201,13 @@ public class Plot {
      * For persistent metadata use the flag system
      */
     private ConcurrentHashMap<String, Object> meta;
+
+    /**
+     * Number of merges that are still removing the roads around this plot. Not shared with connected plots, as those can
+     * change while a merge is running.
+     */
+    private final AtomicInteger roadRemovals = new AtomicInteger();
+
     /**
      * The cached origin plot.
      * - The origin plot is used for plot grouping and relational data
@@ -1293,6 +1301,18 @@ public class Plot {
             count[CAP_MISC] += result[CAP_MISC];
         }
         return count;
+    }
+
+    void addRoadRemoval() {
+        this.roadRemovals.incrementAndGet();
+    }
+
+    void finishRoadRemoval() {
+        this.roadRemovals.decrementAndGet();
+    }
+
+    boolean isRemovingRoads() {
+        return this.roadRemovals.get() > 0;
     }
 
     /**
