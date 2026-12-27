@@ -36,7 +36,7 @@ public class MusicVolumeFlag extends IntegerFlag<MusicVolumeFlag> {
     public static final MusicVolumeFlag MUSIC_VOLUME_FULL = new MusicVolumeFlag(100);
 
     protected MusicVolumeFlag(final int value) {
-        super(value, 0, 100, TranslatableCaption.of("flags.flag_description_music_volume"));
+        super(value, 1, 100, TranslatableCaption.of("flags.flag_description_music_volume"));
     }
 
     @Override
@@ -60,7 +60,7 @@ public class MusicVolumeFlag extends IntegerFlag<MusicVolumeFlag> {
 
     @Override
     public Collection<String> getTabCompletions() {
-        return List.of("0", "25", "50", "75", "100");
+        return List.of("25", "50", "75", "100");
     }
 
     @Override

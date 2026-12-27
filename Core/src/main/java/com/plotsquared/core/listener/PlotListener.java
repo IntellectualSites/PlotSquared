@@ -285,20 +285,18 @@ public class PlotListener {
                     player.stopMusic();
                 }
                 final int volume = plot.getFlag(MusicVolumeFlag.class);
-                if (volume > 0) {
-                    PlotSquared.platform().musicManager().getSound(plot.getFlag(MusicFlag.class)).ifPresent(sound -> {
-                        final Location entryLocation = player.getLocation();
-                        musicMeta.set(entryLocation);
-                        plot.getCenter(center -> {
-                            try (final MetaDataAccess<Location> currentMusic =
-                                         player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_MUSIC)) {
-                                if (currentMusic.get().orElse(null) == entryLocation) {
-                                    player.playMusic(center.add(0, Short.MAX_VALUE, 0), sound, volume / 100f);
-                                }
+                PlotSquared.platform().musicManager().getSound(plot.getFlag(MusicFlag.class)).ifPresent(sound -> {
+                    final Location entryLocation = player.getLocation();
+                    musicMeta.set(entryLocation);
+                    plot.getCenter(center -> {
+                        try (final MetaDataAccess<Location> currentMusic =
+                                     player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_MUSIC)) {
+                            if (currentMusic.get().orElse(null) == entryLocation) {
+                                player.playMusic(center.add(0, Short.MAX_VALUE, 0), sound, volume / 100f);
                             }
-                        });
+                        }
                     });
-                }
+                });
             }
 
             CommentManager.sendTitle(player, plot);
