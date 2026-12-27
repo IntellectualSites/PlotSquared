@@ -817,6 +817,24 @@ public final class PlotModificationManager {
         final ArrayDeque<CuboidRegion> regions = new ArrayDeque<>(this.plot.getRegions());
         // move / swap data
         final PlotArea originArea = this.plot.getArea();
+        // The merges have to be stored now, as they move along with the data
+        final boolean merged = this.plot.isMerged();
+        final ArrayDeque<PlotId> originIds = new ArrayDeque<>();
+        final List<PlotId> roadsEast = new ArrayList<>();
+        final List<PlotId> roadsSouth = new ArrayList<>();
+        final List<PlotId> roadsSouthEast = new ArrayList<>();
+        for (final Plot current : plots) {
+            originIds.add(current.getId());
+            if (current.isMerged(Direction.EAST)) {
+                roadsEast.add(current.getId());
+            }
+            if (current.isMerged(Direction.SOUTH)) {
+                roadsSouth.add(current.getId());
+            }
+            if (current.isMerged(Direction.SOUTHEAST)) {
+                roadsSouthEast.add(current.getId());
+            }
+        }
 
         final Iterator<Plot> plotIterator = plots.iterator();
 
@@ -867,15 +885,17 @@ public final class PlotModificationManager {
                     public void run() {
                         if (regions.isEmpty()) {
                             Plot plot = destination.getRelative(0, 0);
-                            Plot originPlot =
-                                    originArea.getPlotAbs(PlotId.of(
-                                            plot.getId().getX() - offset.getX(),
-                                            plot.getId().getY() - offset.getY()
-                                    ));
                             final Runnable clearDone = () -> {
                                 QueueCoordinator queue = PlotModificationManager.this.plot.getArea().getQueue();
                                 for (final Plot current : plot.getConnectedPlots()) {
                                     PlotModificationManager.this.plot.getManager().claimPlot(current, queue);
+                                }
+                                if (merged) {
+                                    // The walls next to the removed roads aren't part of the copied regions
+                                    destination.getManager().finishPlotMerge(
+                                            plot.getConnectedPlots().stream().map(Plot::getId).toList(),
+                                            queue
+                                    );
                                 }
                                 if (queue.size() > 0) {
                                     queue.enqueue();
@@ -883,11 +903,28 @@ public final class PlotModificationManager {
                                 plot.getPlotModificationManager().setSign();
                                 TaskManager.runTask(whenDone);
                             };
-                            if (originPlot != null) {
-                                originPlot.getPlotModificationManager().clear(false, true, actor, clearDone);
-                            } else {
-                                clearDone.run();
+                            final Runnable clearOrigin = new Runnable() {
+                                @Override
+                                public void run() {
+                                    final PlotId originId = originIds.poll();
+                                    if (originId == null) {
+                                        clearDone.run();
+                                        return;
+                                    }
+                                    originArea.getPlotAbs(originId).getPlotModificationManager().clear(false, true, actor, this);
+                                }
+                            };
+                            if (!merged || originArea.getTerrain() == PlotAreaTerrainType.ALL) {
+                                clearOrigin.run();
+                                return;
                             }
+                            final PlotManager originManager = originArea.getPlotManager();
+                            final QueueCoordinator roadQueue = originArea.getQueue();
+                            roadsEast.forEach(id -> originManager.createRoadEast(originArea.getPlotAbs(id), roadQueue));
+                            roadsSouth.forEach(id -> originManager.createRoadSouth(originArea.getPlotAbs(id), roadQueue));
+                            roadsSouthEast.forEach(id -> originManager.createRoadSouthEast(originArea.getPlotAbs(id), roadQueue));
+                            roadQueue.setCompleteTask(clearOrigin);
+                            roadQueue.enqueue();
                             return;
                         }
                         final Runnable task = this;
