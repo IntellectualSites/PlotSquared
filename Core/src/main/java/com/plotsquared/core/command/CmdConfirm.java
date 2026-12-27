@@ -53,12 +53,19 @@ public class CmdConfirm {
             final PlotPlayer<?> player, String commandStr,
             final Runnable runnable
     ) {
+        addPending(player, commandStr == null ? null : Component.text(commandStr), runnable);
+    }
+
+    static void addPending(
+            final PlotPlayer<?> player, final @Nullable Component command,
+            final Runnable runnable
+    ) {
         removePending(player);
-        if (commandStr != null) {
+        if (command != null) {
             player.sendMessage(
                     TranslatableCaption.of("confirm.requires_confirm"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(Component.text(commandStr)))
+                            .tag("command", Tag.inserting(command))
                             .tag("timeout", Tag.inserting(Component.text(Settings.Confirmation.CONFIRMATION_TIMEOUT_SECONDS)))
                             .tag("value", Tag.selfClosingInserting(Component.text("/plot confirm")
                                     .clickEvent(ClickEvent.runCommand(ComponentHelper.visibleCommand("/plot confirm")))
