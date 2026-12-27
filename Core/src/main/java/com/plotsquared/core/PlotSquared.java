@@ -59,7 +59,6 @@ import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.plot.world.SinglePlotAreaManager;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.FileUtils;
-import com.plotsquared.core.util.LegacyConverter;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.ReflectionUtils;
 import com.plotsquared.core.util.task.TaskManager;
@@ -298,7 +297,11 @@ public class PlotSquared {
         if (Settings.Enabled_Components.PLOT_EXPIRY) {
             ExpireManager expireManager = PlotSquared.platform().expireManager();
             expireManager.runAutomatedTask();
+            Settings.Auto_Clear doneRequirements = Settings.AUTO_CLEAR.get("done");
             for (Settings.Auto_Clear settings : Settings.AUTO_CLEAR.getInstances()) {
+                if (settings == doneRequirements) {
+                    continue;
+                }
                 ExpiryTask task = new ExpiryTask(settings, this.getPlotAreaManager());
                 expireManager.addTask(task);
             }
@@ -1369,8 +1372,7 @@ public class PlotSquared {
             try (BufferedReader br = new BufferedReader(new InputStreamReader(stream))) {
                 String versionString = br.readLine();
                 String commitString = br.readLine();
-                String dateString = br.readLine();
-                this.version = PlotVersion.tryParse(versionString, commitString, dateString);
+                this.version = PlotVersion.tryParse(versionString, commitString);
             }
         } catch (IOException throwable) {
             throwable.printStackTrace();
@@ -1399,33 +1401,13 @@ public class PlotSquared {
             this.worldConfiguration = YamlConfiguration.loadConfiguration(this.worldsFile);
 
             if (this.worldConfiguration.contains("worlds")) {
-                if (!this.worldConfiguration.contains("configuration_version") || (
-                        !this.worldConfiguration.getString("configuration_version")
-                                .equalsIgnoreCase(LegacyConverter.CONFIGURATION_VERSION) && !this.worldConfiguration
-                                .getString("configuration_version").equalsIgnoreCase("v5"))) {
-                    // Conversion needed
-                    LOGGER.info("A legacy configuration file was detected. Conversion will be attempted.");
-                    try {
-                        com.google.common.io.Files
-                                .copy(this.worldsFile, new File(folder, "worlds.yml.old"));
-                        LOGGER.info("A copy of worlds.yml has been saved in the file worlds.yml.old");
-                        final ConfigurationSection worlds =
-                                this.worldConfiguration.getConfigurationSection("worlds");
-                        final LegacyConverter converter = new LegacyConverter(worlds);
-                        converter.convert();
-                        this.worldConfiguration.set("worlds", worlds);
-                        this.setConfigurationVersion(LegacyConverter.CONFIGURATION_VERSION);
-                        LOGGER.info(
-                                "The conversion has finished. PlotSquared will now be disabled and the new configuration file will be used at next startup. Please review the new worlds.yml file. Please note that schematics will not be converted, as we are now using WorldEdit to handle schematics. You need to re-generate the schematics.");
-                    } catch (final Exception e) {
-                        LOGGER.error("Failed to convert the legacy configuration file. See stack trace for information.", e);
-                    }
-                    // Disable plugin
-                    this.platform.shutdown();
-                    return false;
+                final String version = this.worldConfiguration.getString("configuration_version");
+                if (!"v5".equalsIgnoreCase(version) && !"post_flattening".equalsIgnoreCase(version)) {
+                    LOGGER.warn("Missing or unknown configuration_version in worlds.yml, setting it to v5");
+                    this.setConfigurationVersion("v5");
                 }
             } else {
-                this.worldConfiguration.set("configuration_version", LegacyConverter.CONFIGURATION_VERSION);
+                this.worldConfiguration.set("configuration_version", "post_flattening");
             }
         } catch (IOException ignored) {
             LOGGER.error("Failed to save worlds.yml");
@@ -1454,7 +1436,7 @@ public class PlotSquared {
     }
 
     public @NonNull String getConfigurationVersion() {
-        return this.worldConfiguration.get("configuration_version", LegacyConverter.CONFIGURATION_VERSION)
+        return this.worldConfiguration.get("configuration_version", "post_flattening")
                 .toString();
     }
 

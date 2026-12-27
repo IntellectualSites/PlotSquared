@@ -30,6 +30,7 @@ import com.plotsquared.core.plot.flag.implementations.BlockedCmdsFlag;
 import com.plotsquared.core.plot.flag.implementations.BreakFlag;
 import com.plotsquared.core.plot.flag.implementations.ChatFlag;
 import com.plotsquared.core.plot.flag.implementations.ConcreteHardenFlag;
+import com.plotsquared.core.plot.flag.implementations.CopperGolemTransformFlag;
 import com.plotsquared.core.plot.flag.implementations.CopperOxideFlag;
 import com.plotsquared.core.plot.flag.implementations.CoralDryFlag;
 import com.plotsquared.core.plot.flag.implementations.CropGrowFlag;
@@ -213,6 +214,7 @@ public final class GlobalFlagContainer extends FlagContainer {
         this.addFlag(ProjectilesFlag.PROJECTILES_FALSE);
         this.addFlag(WindChargeFlag.WIND_CHARGE_FALSE);
         this.addFlag(WeavingDeathPlace.WEAVING_DEATH_PLACE_FALSE);
+        this.addFlag(CopperGolemTransformFlag.COPPER_GOLEM_TRANSFORM_FALSE);
 
         // Double flags
         this.addFlag(PriceFlag.PRICE_NOT_BUYABLE);

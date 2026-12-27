@@ -33,9 +33,11 @@ import com.plotsquared.bukkit.listener.BlockEventListener;
 import com.plotsquared.bukkit.listener.BlockEventListener117;
 import com.plotsquared.bukkit.listener.ChunkListener;
 import com.plotsquared.bukkit.listener.EntityEventListener;
+import com.plotsquared.bukkit.listener.EntityEventListener1219;
 import com.plotsquared.bukkit.listener.ProjectileEventListener1211;
 import com.plotsquared.bukkit.listener.EntitySpawnListener;
 import com.plotsquared.bukkit.listener.HighFreqBlockEventListener;
+import com.plotsquared.bukkit.listener.EntityBreakEventBridge;
 import com.plotsquared.bukkit.listener.PaperListener;
 import com.plotsquared.bukkit.listener.PlayerEventListener;
 import com.plotsquared.bukkit.listener.PlayerEventListener1201;
@@ -233,7 +235,7 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                 }
             } catch (NumberFormatException e) {
                 e.printStackTrace();
-                return new int[]{1, 13, 0};
+                return new int[]{1, 21, 9};
             }
         }
         return this.version;
@@ -246,12 +248,12 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
 
     @Override
     public int versionMinHeight() {
-        return minecraftVersion().isNewerOrEqualThan(MinecraftVersion.CAVES_AND_CLIFFS_2) ? -64 : 0;
+        return -64;
     }
 
     @Override
     public int versionMaxHeight() {
-        return minecraftVersion().isNewerOrEqualThan(MinecraftVersion.CAVES_AND_CLIFFS_2) ? 319 : 255;
+        return 319;
     }
 
     @Override
@@ -370,20 +372,17 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
         }
 
         if (Settings.Enabled_Components.EVENTS) {
-            getServer().getPluginManager().registerEvents(injector().getInstance(PlayerEventListener.class), this);
-            if (minecraftVersion().isNewerOrEqualThan(21, 1)) {
-                getServer().getPluginManager().registerEvents(injector().getInstance(ProjectileEventListener1211.class), this);
-            }
-            if (minecraftVersion().isNewerOrEqualThan(20, 1)) {
-                getServer().getPluginManager().registerEvents(injector().getInstance(PlayerEventListener1201.class), this);
-            }
+            PlayerEventListener playerEventListener = injector().getInstance(PlayerEventListener.class);
+            getServer().getPluginManager().registerEvents(playerEventListener, this);
+            EntityBreakEventBridge.register(this, playerEventListener);
+            getServer().getPluginManager().registerEvents(injector().getInstance(EntityEventListener1219.class), this);
+            getServer().getPluginManager().registerEvents(injector().getInstance(ProjectileEventListener1211.class), this);
+            getServer().getPluginManager().registerEvents(injector().getInstance(PlayerEventListener1201.class), this);
             getServer().getPluginManager().registerEvents(injector().getInstance(BlockEventListener.class), this);
             if (Settings.HIGH_FREQUENCY_LISTENER) {
                 getServer().getPluginManager().registerEvents(injector().getInstance(HighFreqBlockEventListener.class), this);
             }
-            if (minecraftVersion().isNewerOrEqualThan(MinecraftVersion.CAVES_AND_CLIFFS)) {
-                getServer().getPluginManager().registerEvents(injector().getInstance(BlockEventListener117.class), this);
-            }
+            getServer().getPluginManager().registerEvents(injector().getInstance(BlockEventListener117.class), this);
             getServer().getPluginManager().registerEvents(injector().getInstance(EntityEventListener.class), this);
             getServer().getPluginManager().registerEvents(injector().getInstance(ProjectileEventListener.class), this);
             getServer().getPluginManager().registerEvents(injector().getInstance(ServerListener.class), this);
@@ -807,20 +806,20 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                     // TODO: use (type) pattern matching when targeting java 21
                     switch (entity.getType().toString()) {
                         case "EGG":
-                        case "FISHING_HOOK", "FISHING_BOBBER":
-                        case "ENDER_SIGNAL", "EYE_OF_ENDER":
+                        case "FISHING_BOBBER":
+                        case "EYE_OF_ENDER":
                         case "AREA_EFFECT_CLOUD":
                         case "EXPERIENCE_ORB":
-                        case "LEASH_HITCH", "LEASH_KNOT":
-                        case "FIREWORK", "FIREWORK_ROCKET":
-                        case "LIGHTNING", "LIGHTNING_BOLT":
+                        case "LEASH_KNOT":
+                        case "FIREWORK_ROCKET":
+                        case "LIGHTNING_BOLT":
                         case "WITHER_SKULL":
                         case "UNKNOWN":
                         case "PLAYER":
                             // non moving / unmovable
                             continue;
-                        case "THROWN_EXP_BOTTLE", "EXPERIENCE_BOTTLE":
-                        case "SPLASH_POTION", "POTION":
+                        case "EXPERIENCE_BOTTLE":
+                        case "SPLASH_POTION":
                         case "SNOWBALL":
                         case "SHULKER_BULLET":
                         case "SPECTRAL_ARROW":
@@ -837,22 +836,13 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                         case "ARMOR_STAND":
                             // Temporarily classify as vehicle
                         case "MINECART":
-                        case "MINECART_CHEST":
                         case "CHEST_MINECART":
-                        case "MINECART_COMMAND":
                         case "COMMAND_BLOCK_MINECART":
-                        case "MINECART_FURNACE":
                         case "FURNACE_MINECART":
-                        case "MINECART_HOPPER":
                         case "HOPPER_MINECART":
-                        case "MINECART_MOB_SPAWNER":
                         case "SPAWNER_MINECART":
                         case "END_CRYSTAL":
-                        case "ENDER_CRYSTAL": // Backwards compatibility for 1.20.4
-                        case "MINECART_TNT":
                         case "TNT_MINECART":
-                        case "CHEST_BOAT":
-                        case "BOAT":
                         case "ACACIA_BOAT", "BIRCH_BOAT", "CHERRY_BOAT", "DARK_OAK_BOAT", "JUNGLE_BOAT", "MANGROVE_BOAT",
                              "OAK_BOAT", "PALE_OAK_BOAT", "SPRUCE_BOAT", "BAMBOO_RAFT":
                         case "ACACIA_CHEST_BOAT", "BIRCH_CHEST_BOAT", "CHERRY_CHEST_BOAT", "DARK_OAK_CHEST_BOAT",
@@ -886,14 +876,14 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                         case "SMALL_FIREBALL":
                         case "FIREBALL":
                         case "DRAGON_FIREBALL":
-                        case "DROPPED_ITEM", "ITEM":
+                        case "ITEM":
                             if (Settings.Enabled_Components.KILL_ROAD_ITEMS
                                     && plotArea.getOwnedPlotAbs(BukkitUtil.adapt(entity.getLocation())) == null) {
                                 this.removeRoadEntity(entity, iterator);
                             }
                             // dropped item
                             continue;
-                        case "PRIMED_TNT", "TNT":
+                        case "TNT":
                         case "FALLING_BLOCK":
                             // managed elsewhere
                             continue;
@@ -966,23 +956,22 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                         case "ENDERMITE":
                         case "ENDER_DRAGON":
                         case "GHAST":
-                        case "HAPPY_GHAST": // 1.21.6+
-                        case "GHASTLING": // 1.21.6+
+                        case "HAPPY_GHAST":
+                        case "GHASTLING":
                         case "GIANT":
                         case "GUARDIAN":
                         case "HORSE":
                         case "IRON_GOLEM":
                         case "MAGMA_CUBE":
-                        case "MUSHROOM_COW", "MOOSHROOM":
+                        case "MOOSHROOM":
                         case "OCELOT":
                         case "PIG":
-                        case "PIG_ZOMBIE":
                         case "RABBIT":
                         case "SHEEP":
                         case "SILVERFISH":
                         case "SKELETON":
                         case "SLIME":
-                        case "SNOWMAN", "SNOW_GOLEM":
+                        case "SNOW_GOLEM":
                         case "SPIDER":
                         case "SQUID":
                         case "VILLAGER":
@@ -1143,6 +1132,11 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
         metrics.addCustomChart(new SimplePie(
                 "worldedit_implementation",
                 () -> Bukkit.getPluginManager().getPlugin("FastAsyncWorldEdit") != null ? "FastAsyncWorldEdit" : "WorldEdit"
+        ));
+        metrics.addCustomChart(new SimplePie(
+                "mvdw_placeholder_api",
+                () -> Settings.Enabled_Components.USE_MVDWAPI
+                        && Bukkit.getPluginManager().getPlugin("MVdWPlaceholderAPI") != null ? "true" : "false"
         ));
         metrics.addCustomChart(new SimplePie("offline_mode", () -> Settings.UUID.OFFLINE ? "true" : "false"));
         metrics.addCustomChart(new SimplePie("offline_mode_force", () -> Settings.UUID.FORCE_LOWERCASE ? "true" : "false"));
@@ -1324,6 +1318,11 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                 LOGGER.info("Copied language file 'messages_{}.json'", language);
             }
         }
+    }
+
+    @Override
+    public void updateCommands() {
+        Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
     }
 
     @NonNull

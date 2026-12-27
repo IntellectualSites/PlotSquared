@@ -21,7 +21,10 @@ package com.plotsquared.bukkit.placeholder;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
+import com.plotsquared.core.util.placeholders.PlaceholderRegistry;
 import com.plotsquared.core.util.query.PlotQuery;
+import com.plotsquared.core.util.query.SortingStrategy;
+import com.plotsquared.core.uuid.UUIDMapping;
 import me.clip.placeholderapi.PlaceholderAPIPlugin;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.entity.Player;
@@ -144,8 +147,35 @@ public class PAPIPlaceholders extends PlaceholderExpansion {
                     .count());
         }
 
+        final PlaceholderRegistry registry = PlotSquared.platform().placeholderRegistry();
+
+        if (identifier.startsWith("list_") && registry.getPlaceholder(identifier) == null) {
+            identifier = identifier.substring("list_".length());
+            if (identifier.isEmpty()) {
+                return "";
+            }
+
+            if (identifier.equals("this")) {
+                identifier = pl.getLocation().getWorldName();
+            }
+
+            if (PlotSquared.get().getPlotAreaManager().hasPlotArea(identifier)) {
+                return registry.formatPlotList(pl, PlotQuery.newQuery()
+                        .inWorld(identifier)
+                        .withSortingStrategy(SortingStrategy.SORT_BY_CREATION));
+            }
+
+            final UUIDMapping mapping = PlotSquared.get().getImpromptuUUIDPipeline().getImmediately(identifier);
+            if (mapping == null) {
+                return "";
+            }
+            return registry.formatPlotList(pl, PlotQuery.newQuery()
+                    .ownersInclude(mapping.uuid())
+                    .withSortingStrategy(SortingStrategy.SORT_BY_TEMP));
+        }
+
         // PlotSquared placeholders
-        return PlotSquared.platform().placeholderRegistry().getPlaceholderValue(identifier, pl);
+        return registry.getPlaceholderValue(identifier, pl);
     }
 
 }

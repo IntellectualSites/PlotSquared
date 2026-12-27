@@ -36,6 +36,7 @@ import com.plotsquared.core.plot.flag.InternalFlag;
 import com.plotsquared.core.plot.flag.PlotFlag;
 import com.plotsquared.core.plot.flag.types.IntegerFlag;
 import com.plotsquared.core.plot.flag.types.ListFlag;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.StringComparison;
@@ -60,6 +61,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -72,6 +74,12 @@ import java.util.stream.Stream;
         permission = "plots.flag")
 @SuppressWarnings("unused")
 public final class FlagCommand extends Command {
+
+    private static final Set<String> SUBCOMMANDS = Set.of(
+            "set", "s", "list", "l", "delete", "remove", "r", "add", "a", "info", "i"
+    );
+    private static final Set<String> FLAG_SUBCOMMANDS = Set.of("set", "s", "add", "a", "remove", "r", "delete", "info", "i");
+    private static final Set<String> VALUE_SUBCOMMANDS = Set.of("set", "s", "add", "a", "remove", "r", "delete");
 
     private final EventDispatcher eventDispatcher;
 
@@ -86,7 +94,7 @@ public final class FlagCommand extends Command {
                 TranslatableCaption.of("commandconfig.command_syntax"),
                 TagResolver.resolver(
                         "value",
-                        Tag.inserting(Component.text("/plot flag <set | remove | add | list | info> <flag> <value>"))
+                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot flag <set | remove | add | list | info> <flag> <value>"))
                 )
         );
         return true;
@@ -127,11 +135,12 @@ public final class FlagCommand extends Command {
             try {
                 PlotFlag<? extends List<?>, ?> parsedFlag = listFlag.parse(value);
                 for (final Object entry : parsedFlag.getValue()) {
-                    final String permission = Permission.PERMISSION_SET_FLAG_KEY_VALUE.format(
-                            key.toLowerCase(),
-                            entry.toString().toLowerCase()
+                    final String entryKey = entry.toString().toLowerCase();
+                    final String permission = Permission.PERMISSION_SET_FLAG_KEY_VALUE.format(key, entryKey);
+                    final boolean result = player.hasKeyedPermission(
+                            Permission.PERMISSION_SET_FLAG_KEY.format(key),
+                            entryKey
                     );
-                    final boolean result = player.hasPermission(permission);
                     if (!result) {
                         player.sendMessage(
                                 TranslatableCaption.of("permission.no_permission"),
@@ -225,7 +234,7 @@ public final class FlagCommand extends Command {
                     if (best != null) {
                         player.sendMessage(
                                 TranslatableCaption.of("flag.not_valid_flag_suggested"),
-                                TagResolver.resolver("value", Tag.inserting(Component.text(best)))
+                                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.runCommand(Component.text(best), "/plot flag info " + best)))
                         );
                         suggested = true;
                     }
@@ -246,9 +255,7 @@ public final class FlagCommand extends Command {
             RunnableVal3<Command, Runnable, Runnable> confirm,
             RunnableVal2<Command, CommandResult> whenDone
     ) throws CommandException {
-        if (args.length == 0 || !Arrays
-                .asList("set", "s", "list", "l", "delete", "remove", "r", "add", "a", "info", "i")
-                .contains(args[0].toLowerCase(Locale.ENGLISH))) {
+        if (args.length == 0 || !SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
             new HelpMenu(player).setCategory(CommandCategory.SETTINGS)
                     .setCommands(this.getCommands()).generateMaxPages()
                     .generatePage(0, getParent().toString(), player).render();
@@ -259,24 +266,28 @@ public final class FlagCommand extends Command {
 
     @Override
     public Collection<Command> tab(
-            final PlotPlayer<?> player, final String[] args,
+            final PlotPlayer<?> player, String[] arguments,
             final boolean space
     ) {
+        // The async tab completion drops the empty argument after a trailing space and only indicates it by "space"
+        if (space && (arguments.length == 0 || !arguments[arguments.length - 1].isEmpty())) {
+            arguments = Arrays.copyOf(arguments, arguments.length + 1);
+            arguments[arguments.length - 1] = "";
+        }
+        final String[] args = arguments;
         if (args.length == 1) {
             return Stream
                     .of("set", "add", "remove", "delete", "info", "list")
                     .filter(value -> value.startsWith(args[0].toLowerCase(Locale.ENGLISH)))
                     .map(value -> new Command(null, false, value, "", RequiredType.NONE, null) {
                     }).collect(Collectors.toList());
-        } else if (Arrays.asList("set", "add", "remove", "delete", "info")
-                .contains(args[0].toLowerCase(Locale.ENGLISH)) && args.length == 2) {
+        } else if (args.length == 2 && FLAG_SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
             return GlobalFlagContainer.getInstance().getRecognizedPlotFlags().stream()
                     .filter(flag -> !(flag instanceof InternalFlag))
                     .filter(flag -> flag.getName().startsWith(args[1].toLowerCase(Locale.ENGLISH)))
                     .map(flag -> new Command(null, false, flag.getName(), "", RequiredType.NONE, null) {
                     }).collect(Collectors.toList());
-        } else if (Arrays.asList("set", "add", "remove", "delete")
-                .contains(args[0].toLowerCase(Locale.ENGLISH)) && args.length == 3) {
+        } else if (args.length == 3 && VALUE_SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
             try {
                 final PlotFlag<?, ?> flag =
                         GlobalFlagContainer.getInstance().getFlagFromString(args[1]);
@@ -314,7 +325,7 @@ public final class FlagCommand extends Command {
             } catch (final Exception ignored) {
             }
         }
-        return tabOf(player, args, space);
+        return Collections.emptyList();
     }
 
     @CommandDeclaration(command = "set",
@@ -334,7 +345,7 @@ public final class FlagCommand extends Command {
         if (args.length < 2) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("/plot flag set <flag> <value>")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot flag set <flag> <value>")))
             );
             return;
         }
@@ -399,7 +410,7 @@ public final class FlagCommand extends Command {
         if (args.length < 2) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("/plot flag add <flag> <values>")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot flag add <flag> <values>")))
             );
             return;
         }
@@ -474,7 +485,7 @@ public final class FlagCommand extends Command {
         if (args.length != 1 && args.length != 2) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("/plot flag remove <flag> [values]")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot flag remove <flag> [values]")))
             );
             return;
         }
@@ -494,15 +505,17 @@ public final class FlagCommand extends Command {
         }
         boolean force = event.getEventResult() == Result.FORCE;
         flag = event.getFlag();
-        if (!force && !player.hasPermission(Permission.PERMISSION_SET_FLAG_KEY.format(args[0].toLowerCase()))) {
-            if (args.length != 2) {
+        final String permission = Permission.PERMISSION_SET_FLAG_KEY.format(args[0].toLowerCase());
+        if (!force && !player.hasPermission(permission)
+                && !(flag.isValuedPermission() && player.hasPermission(permission + ".*"))) {
+            if (args.length != 2 || !(flag instanceof ListFlag)) {
                 player.sendMessage(
                         TranslatableCaption.of("permission.no_permission"),
-                        TagResolver.resolver(
-                                "node",
-                                Tag.inserting(Component.text(Permission.PERMISSION_SET_FLAG_KEY.format(args[0].toLowerCase())))
-                        )
+                        TagResolver.resolver("node", Tag.inserting(Component.text(permission)))
                 );
+                return;
+            }
+            if (!checkPermValue(player, flag, args[0], args[1])) {
                 return;
             }
         }
@@ -624,7 +637,7 @@ public final class FlagCommand extends Command {
                         .deserialize(
                                 TranslatableCaption.of("flag.flag_list_flag").getComponent(player),
                                 TagResolver.builder()
-                                        .tag("command", Tag.preProcessParsed("/plot flag info " + flag))
+                                        .tag("command", Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot flag info " + flag)))
                                         .tag("flag", Tag.inserting(Component.text(flag)))
                                         .tag("suffix", Tag.inserting(Component.text(flagIterator.hasNext() ? ", " : "")))
                                         .build()
@@ -651,7 +664,7 @@ public final class FlagCommand extends Command {
         if (args.length < 1) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("/plot flag info <flag>")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot flag info <flag>")))
             );
             return;
         }
@@ -679,7 +692,7 @@ public final class FlagCommand extends Command {
             player.sendMessage(
                     TranslatableCaption.of("flag.flag_info_example"),
                     TagResolver.builder()
-                            .tag("command", Tag.preProcessParsed("/plot flag set"))
+                            .tag("command", Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot flag set")))
                             .tag("flag", Tag.preProcessParsed(plotFlag.getName()))
                             .tag("value", Tag.preProcessParsed(plotFlag.getExample()))
                             .build()

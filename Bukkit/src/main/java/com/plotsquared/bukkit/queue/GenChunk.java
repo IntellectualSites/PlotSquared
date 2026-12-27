@@ -37,7 +37,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
-import org.bukkit.generator.ChunkGenerator.BiomeGrid;
 import org.bukkit.generator.ChunkGenerator.ChunkData;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -52,7 +51,6 @@ public class GenChunk extends ZeroedDelegateScopedQueueCoordinator {
 
     public final Biome[] biomes;
     public BlockState[][] result;
-    public BiomeGrid biomeGrid;
     public Chunk chunk;
     public String world;
     public int chunkX;
@@ -116,17 +114,7 @@ public class GenChunk extends ZeroedDelegateScopedQueueCoordinator {
 
     @Override
     public void fillBiome(@NonNull BiomeType biomeType) {
-        if (biomeGrid == null) {
-            return;
-        }
-        Biome biome = BukkitAdapter.adapt(biomeType);
-        for (int y = getMin().getY(); y <= getMax().getY(); y++) {
-            for (int x = 0; x < 16; x++) {
-                for (int z = 0; z < 16; z++) {
-                    this.biomeGrid.setBiome(x, y, z, biome);
-                }
-            }
-        }
+        // Biomes are supplied by the BiomeProvider of the generator
     }
 
     @Override
@@ -154,32 +142,6 @@ public class GenChunk extends ZeroedDelegateScopedQueueCoordinator {
 
     @Override
     public boolean setBiome(int x, int z, @NonNull BiomeType biomeType) {
-        return setBiome(x, z, BukkitAdapter.adapt(biomeType));
-    }
-
-    /**
-     * Set the in the whole column of XZ
-     *
-     * @param x     Relative x location within the chunk (0 - 15)
-     * @param z     Relative z location within the chunk (0 - 15)
-     * @param biome Bukkit biome to set
-     * @return if successful
-     */
-    public boolean setBiome(int x, int z, @NonNull Biome biome) {
-        if (this.biomeGrid != null) {
-            for (int y = getMin().getY(); y <= getMax().getY(); y++) {
-                this.setBiome(x, y, z, biome);
-            }
-            return true;
-        }
-        return false;
-    }
-
-    public boolean setBiome(int x, int y, int z, @NonNull Biome biome) {
-        if (this.biomeGrid != null) {
-            this.biomeGrid.setBiome(x, y, z, biome);
-            return true;
-        }
         return false;
     }
 

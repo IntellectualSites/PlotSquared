@@ -192,7 +192,7 @@ public class PaperListener implements Listener {
         }
         // If entities are spawning... the chunk should be loaded?
         Entity[] entities = event.getSpawnLocation().getChunk().getEntities();
-        if (entities.length >= Settings.Chunk_Processor.MAX_ENTITIES) {
+        if (Settings.Chunk_Processor.MAX_ENTITIES >= 0 && entities.length >= Settings.Chunk_Processor.MAX_ENTITIES) {
             event.setShouldAbortSpawn(true);
             event.setCancelled(true);
             return;
@@ -303,7 +303,7 @@ public class PaperListener implements Listener {
             return;
         }
         final int tileEntityCount = event.getBlock().getChunk().getTileEntities(false).length;
-        if (tileEntityCount >= Settings.Chunk_Processor.MAX_TILES) {
+        if (Settings.Chunk_Processor.MAX_TILES >= 0 && tileEntityCount >= Settings.Chunk_Processor.MAX_TILES) {
             final PlotPlayer<?> plotPlayer = BukkitUtil.adapt(event.getPlayer());
             plotPlayer.sendMessage(
                     TranslatableCaption.of("errors.tile_entity_cap_reached"),
@@ -336,7 +336,7 @@ public class PaperListener implements Listener {
             return;
         }
         PlotPlayer<Player> pp = BukkitUtil.adapt((Player) shooter);
-        Plot plot = location.getOwnedPlot();
+        Plot plot = area.getPlot(location);
 
         if (plot == null) {
             if (!PlotFlagUtil.isAreaRoadFlagsAndFlagEquals(area, ProjectilesFlag.class, true) && !pp.hasPermission(
@@ -352,18 +352,6 @@ public class PaperListener implements Listener {
                 entity.remove();
                 event.setCancelled(true);
             }
-        } else if (!plot.hasOwner()) {
-            if (!pp.hasPermission(Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED)) {
-                pp.sendMessage(
-                        TranslatableCaption.of("permission.no_permission_event"),
-                        TagResolver.resolver(
-                                "node",
-                                Tag.inserting(Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED)
-                        )
-                );
-                entity.remove();
-                event.setCancelled(true);
-            }
         } else if (!plot.isAdded(pp.getUUID())) {
             if (entity.getType().getKey().equals(FISHING_BOBBER)) {
                 if (plot.getFlag(FishingFlag.class)) {
@@ -371,12 +359,15 @@ public class PaperListener implements Listener {
                 }
             }
             if (!plot.getFlag(ProjectilesFlag.class)) {
-                if (!pp.hasPermission(Permission.PERMISSION_ADMIN_PROJECTILE_OTHER)) {
+                Permission permission = plot.hasOwner()
+                        ? Permission.PERMISSION_ADMIN_PROJECTILE_OTHER
+                        : Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED;
+                if (!pp.hasPermission(permission)) {
                     pp.sendMessage(
                             TranslatableCaption.of("permission.no_permission_event"),
                             TagResolver.resolver(
                                     "node",
-                                    Tag.inserting(Permission.PERMISSION_ADMIN_PROJECTILE_OTHER)
+                                    Tag.inserting(permission)
                             )
                     );
                     entity.remove();

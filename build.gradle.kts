@@ -10,7 +10,6 @@ plugins {
 
     alias(libs.plugins.shadow)
     alias(libs.plugins.spotless)
-    alias(libs.plugins.grgit)
     alias(libs.plugins.publish)
 
     eclipse
@@ -20,7 +19,7 @@ plugins {
 }
 
 group = "com.intellectualsites.plotsquared"
-version = "7.6.2-SNAPSHOT"
+version = "7.7.1-SNAPSHOT"
 
 if (!File("$rootDir/.git").exists()) {
     logger.lifecycle("""
@@ -65,12 +64,6 @@ subprojects {
         plugin<IdeaPlugin>()
     }
 
-    configurations.matching { it.name == "signatures" }.configureEach {
-        attributes {
-            attribute(Attribute.of("signatures-unique", String::class.java), "true")
-        }
-    }
-
     dependencies {
         // Tests
         testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
@@ -87,7 +80,7 @@ subprojects {
         options.release.set(17)
     }
 
-    configurations.all {
+    configurations.matching { it.name != "signatures" }.configureEach {
         attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
     }
 
@@ -206,6 +199,21 @@ subprojects {
             useJUnitPlatform()
         }
 
+        // Links specific to a module are added in its own build script
+        javadoc {
+            val opt = options as StandardJavadocDocletOptions
+            opt.links("https://jd.advntr.dev/api/" + libs.adventureApi.get().versionConstraint.toString())
+            opt.links("https://google.github.io/guice/api-docs/" + libs.guice.get().versionConstraint.toString() + "/javadoc/")
+            opt.links("https://checkerframework.org/api/")
+            opt.isLinkSource = true
+            opt.bottom(rootProject.file("javadocfooter.html").readText())
+            opt.isUse = true
+            opt.encoding("UTF-8")
+            opt.keyWords()
+            opt.addStringOption("-since", if (version.toString().endsWith("-SNAPSHOT")) "TODO" else version.toString())
+            opt.noTimestamp()
+        }
+
         withType<AbstractArchiveTask>().configureEach {
             isPreserveFileTimestamps = false
             isReproducibleFileOrder = true
@@ -217,23 +225,19 @@ tasks.getByName<Jar>("jar") {
     enabled = false
 }
 
-val supportedVersions = listOf("1.19.4", "1.20.6", "1.21.11", "26.1.2", "26.2")
+val supportedVersions = listOf("1.21.11", "26.1.2", "26.2", "26.3")
 tasks {
-    val cacheLatestFaweArtifact = register("cacheLatestFaweArtifact") {
-        group = null
-        description = "retrieves the latest FAWE build and caches it for the runServer tasks"
+    val latestFaweArtifact by lazy {
         val lastSuccessfulBuildUrl = uri("https://ci.athion.net/job/FastAsyncWorldEdit/lastSuccessfulBuild/api/json").toURL()
-        val artifact = ((JsonSlurper().parse(lastSuccessfulBuildUrl) as Map<*, *>)["artifacts"] as List<*>)
+        ((JsonSlurper().parse(lastSuccessfulBuildUrl) as Map<*, *>)["artifacts"] as List<*>)
                 .map { it as Map<*, *> }
                 .map { it["fileName"] as String }
-                .first { it -> it.contains("Paper") }
-        project.ext["faweArtifact"] = artifact
+                .first { it.contains("Paper") }
     }
 
     supportedVersions.forEach { version ->
         register<RunServer>("runServer-$version") {
             description = "Run a Paper server version $version."
-            dependsOn(cacheLatestFaweArtifact)
             minecraftVersion(version)
             pluginJars(project.files(
                 project(":plotsquared-bukkit").tasks.named<Jar>("shadowJar")
@@ -241,14 +245,12 @@ tasks {
             ))
             jvmArgs("-DPaper.IgnoreJavaVersion=true", "-Dcom.mojang.eula.agree=true")
             downloadPlugins {
-                url("https://ci.athion.net/job/FastAsyncWorldEdit/lastSuccessfulBuild/artifact/artifacts/${project.ext["faweArtifact"]}")
+                url("https://ci.athion.net/job/FastAsyncWorldEdit/lastSuccessfulBuild/artifact/artifacts/$latestFaweArtifact")
             }
             group = "run paper"
-            javaToolchains {
-                launcherFor {
-                    languageVersion.set(JavaLanguageVersion.of(25))
-                }
-            }
+            javaLauncher.set(project.javaToolchains.launcherFor {
+                languageVersion.set(JavaLanguageVersion.of(25))
+            })
             runDirectory.set(file("run-$version"))
         }
     }

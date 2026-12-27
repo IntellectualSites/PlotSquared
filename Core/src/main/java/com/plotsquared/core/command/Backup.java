@@ -28,6 +28,7 @@ import com.plotsquared.core.exception.PlotSquaredException;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
 import net.kyori.adventure.text.Component;
@@ -73,7 +74,7 @@ public final class Backup extends Command {
     private static boolean sendMessage(PlotPlayer<?> player) {
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(Component.text("/plot backup <save | list | load>")))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot backup <save | list | load>")))
         );
         return true;
     }
@@ -250,17 +251,24 @@ public final class Backup extends Command {
                         );
                         try {
                             for (int i = 0; i < backups.size(); i++) {
+                                String loadCommand = "/plot backup load " + (i + 1);
                                 player.sendMessage(
                                         TranslatableCaption.of("backups.backup_list_entry"),
                                         TagResolver.builder()
-                                                .tag("number", Tag.inserting(Component.text(i + 1)))
+                                                .tag("number", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
+                                                        Component.text(i + 1),
+                                                        loadCommand
+                                                )))
                                                 .tag(
                                                         "value",
-                                                        Tag.inserting(Component.text(DateTimeFormatter.RFC_1123_DATE_TIME.format(
-                                                                ZonedDateTime.ofInstant(
-                                                                        Instant.ofEpochMilli(backups.get(i).getCreationTime()),
-                                                                        ZoneId.systemDefault()
-                                                                ))))
+                                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand(
+                                                                Component.text(DateTimeFormatter.RFC_1123_DATE_TIME.format(
+                                                                        ZonedDateTime.ofInstant(
+                                                                                Instant.ofEpochMilli(backups.get(i).getCreationTime()),
+                                                                                ZoneId.systemDefault()
+                                                                        ))),
+                                                                loadCommand
+                                                        ))
                                                 )
                                                 .build()
                                 );
@@ -314,7 +322,10 @@ public final class Backup extends Command {
         } else if (args.length == 0) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("Usage: /plot backup save/list/load")))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
+                            Component.text("Usage: /plot backup save/list/load"),
+                            "/plot backup <save | list | load>"
+                    )))
             );
         } else {
             final int number;

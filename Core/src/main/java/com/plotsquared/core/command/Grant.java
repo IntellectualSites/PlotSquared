@@ -26,6 +26,7 @@ import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.MetaDataAccess;
 import com.plotsquared.core.player.PlayerMetaDataKeys;
 import com.plotsquared.core.player.PlotPlayer;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.TabCompletions;
 import com.plotsquared.core.util.task.RunnableVal;
@@ -65,7 +66,7 @@ public class Grant extends Command {
         checkTrue(
                 args.length >= 1 && args.length <= 2,
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(Component.text("/plot grant <check | add> [player]")))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot grant <check | add> [player]")))
         );
         final String arg0 = args[0].toLowerCase();
         switch (arg0) {
@@ -92,21 +93,24 @@ public class Grant extends Command {
                         final UUID uuid = uuids.iterator().next();
                         PlotPlayer<?> pp = PlotSquared.platform().playerManager().getPlayerIfExists(uuid);
                         if (pp != null) {
-                            try (final MetaDataAccess<Integer> access = pp.accessPersistentMetaData(
-                                    PlayerMetaDataKeys.PERSISTENT_GRANTED_PLOTS)) {
-                                if (args[0].equalsIgnoreCase("check")) {
-                                    player.sendMessage(
-                                            TranslatableCaption.of("grants.granted_plots"),
-                                            TagResolver.resolver("amount", Tag.inserting(Component.text(access.get().orElse(0))))
-                                    );
-                                } else {
-                                    access.set(access.get().orElse(0) + 1);
-                                    player.sendMessage(
-                                            TranslatableCaption.of("grants.added"),
-                                            TagResolver.resolver("grants", Tag.inserting(Component.text(access.get().orElse(0))))
-                                    );
+                            // The grants are loaded after the player joined, don't count from 0 until then
+                            pp.persistentMetaLoaded().thenRun(() -> {
+                                try (final MetaDataAccess<Integer> access = pp.accessPersistentMetaData(
+                                        PlayerMetaDataKeys.PERSISTENT_GRANTED_PLOTS)) {
+                                    if (args[0].equalsIgnoreCase("check")) {
+                                        player.sendMessage(
+                                                TranslatableCaption.of("grants.granted_plots"),
+                                                TagResolver.resolver("amount", Tag.inserting(Component.text(access.get().orElse(0))))
+                                        );
+                                    } else {
+                                        access.set(access.get().orElse(0) + 1);
+                                        player.sendMessage(
+                                                TranslatableCaption.of("grants.added"),
+                                                TagResolver.resolver("grants", Tag.inserting(Component.text(access.get().orElse(0))))
+                                        );
+                                    }
                                 }
-                            }
+                            });
                         } else {
                             DBFunc.getPersistentMeta(uuid, new RunnableVal<>() {
                                 @Override

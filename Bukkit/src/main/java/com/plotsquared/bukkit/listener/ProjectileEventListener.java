@@ -76,14 +76,19 @@ public class ProjectileEventListener implements Listener {
         if (!this.plotAreaManager.hasPlotArea(location.getWorldName())) {
             return;
         }
-        int count = 0;
+        boolean denied = false;
         for (LivingEntity victim : event.getAffectedEntities()) {
+            // Players can always affect themselves, that isn't PvP
+            if (victim instanceof Player && victim.equals(damager.getShooter())) {
+                continue;
+            }
             if (!BukkitEntityUtil.entityDamage(damager, victim)) {
                 event.setIntensity(victim, 0);
-                count++;
+                denied = true;
             }
         }
-        if (count > 0 && count == event.getAffectedEntities().size()) {
+        // Entities with an intensity of 0 are no longer part of the affected entities
+        if (denied && event.getAffectedEntities().isEmpty()) {
             event.setCancelled(true);
         } else {
             // Cancelling projectile hit events still results in potions
@@ -106,7 +111,7 @@ public class ProjectileEventListener implements Listener {
             return;
         }
         PlotPlayer<Player> pp = BukkitUtil.adapt((Player) shooter);
-        Plot plot = location.getOwnedPlot();
+        Plot plot = area.getPlot(location);
 
         if (plot == null) {
             if (!PlotFlagUtil.isAreaRoadFlagsAndFlagEquals(area, ProjectilesFlag.class, true) && !pp.hasPermission(
@@ -122,18 +127,6 @@ public class ProjectileEventListener implements Listener {
                 entity.remove();
                 event.setCancelled(true);
             }
-        } else if (!plot.hasOwner()) {
-            if (!pp.hasPermission(Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED)) {
-                pp.sendMessage(
-                        TranslatableCaption.of("permission.no_permission_event"),
-                        TagResolver.resolver(
-                                "node",
-                                Tag.inserting(Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED)
-                        )
-                );
-                entity.remove();
-                event.setCancelled(true);
-            }
         } else if (!plot.isAdded(pp.getUUID())) {
             if (entity instanceof FishHook) {
                 if (plot.getFlag(FishingFlag.class)) {
@@ -141,12 +134,15 @@ public class ProjectileEventListener implements Listener {
                 }
             }
             if (!plot.getFlag(ProjectilesFlag.class)) {
-                if (!pp.hasPermission(Permission.PERMISSION_ADMIN_PROJECTILE_OTHER)) {
+                Permission permission = plot.hasOwner()
+                        ? Permission.PERMISSION_ADMIN_PROJECTILE_OTHER
+                        : Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED;
+                if (!pp.hasPermission(permission)) {
                     pp.sendMessage(
                             TranslatableCaption.of("permission.no_permission_event"),
                             TagResolver.resolver(
                                     "node",
-                                    Tag.inserting(Permission.PERMISSION_ADMIN_PROJECTILE_OTHER)
+                                    Tag.inserting(permission)
                             )
                     );
                     entity.remove();
@@ -198,14 +194,17 @@ public class ProjectileEventListener implements Listener {
             PlotPlayer<?> pp = BukkitUtil.adapt((Player) shooter);
             if (plot == null) {
                 if (!PlotFlagUtil.isAreaRoadFlagsAndFlagEquals(area, ProjectilesFlag.class, true) && !pp.hasPermission(
-                        Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED
+                        Permission.PERMISSION_ADMIN_PROJECTILE_ROAD
                 )) {
                     entity.remove();
                     return true;
                 }
                 return false;
             }
-            if (plot.isAdded(pp.getUUID()) || pp.hasPermission(Permission.PERMISSION_ADMIN_PROJECTILE_OTHER) || plot.getFlag(
+            Permission permission = plot.hasOwner()
+                    ? Permission.PERMISSION_ADMIN_PROJECTILE_OTHER
+                    : Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED;
+            if (plot.isAdded(pp.getUUID()) || pp.hasPermission(permission) || plot.getFlag(
                     ProjectilesFlag.class) || (entity instanceof FishHook && plot.getFlag(
                     FishingFlag.class))) {
                 return false;

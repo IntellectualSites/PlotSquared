@@ -31,6 +31,7 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotManager;
 import com.plotsquared.core.queue.QueueCoordinator;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.PatternUtil;
 import com.plotsquared.core.util.StringMan;
 import com.plotsquared.core.util.TabCompletions;
@@ -87,6 +88,14 @@ public class Set extends SubCommand {
                 String[] components = manager.getPlotComponents(plot.getId());
 
                 String[] args = value.split(" ");
+                final boolean skipBackup = args.length > 1
+                        && args[args.length - 1].equalsIgnoreCase(BackupManager.SKIP_BACKUP_FLAG);
+                if (skipBackup) {
+                    if (!player.hasPermission(Permission.PERMISSION_BACKUP_BYPASS, true)) {
+                        return false;
+                    }
+                    args = Arrays.copyOf(args, args.length - 1);
+                }
                 String material =
                         StringMan.join(Arrays.copyOfRange(args, 1, args.length), ",").trim();
 
@@ -155,7 +164,7 @@ public class Set extends SubCommand {
                             return false;
                         }
 
-                        BackupManager.backup(player, plot, () -> {
+                        BackupManager.backup(player, plot, skipBackup, () -> {
                             plot.addRunning();
                             QueueCoordinator queue = plotArea.getQueue();
                             queue.setCompleteTask(() -> {
@@ -190,6 +199,9 @@ public class Set extends SubCommand {
                     final PlotPlayer<?> player, final String[] args,
                     final boolean space
             ) {
+                if (args.length > 1 && args[args.length - 1].startsWith("-")) {
+                    return TabCompletions.completeSkipBackupFlag(player, args[args.length - 1]);
+                }
                 return TabCompletions.completePatterns(StringMan.join(args, ","));
             }
         };
@@ -201,11 +213,28 @@ public class Set extends SubCommand {
         if (plot != null) {
             newValues.addAll(Arrays.asList(plot.getManager().getPlotComponents(plot.getId())));
         }
-        player.sendMessage(StaticCaption.of(TranslatableCaption
-                .of("commandconfig.subcommand_set_options_header_only")
-                .getComponent(player) + StringMan
-                .join(newValues, TranslatableCaption.of("blocklist.block_list_separator").getComponent(player))));
+        String separator = TranslatableCaption.of("blocklist.block_list_separator").getComponent(player);
+        player.sendMessage(
+                StaticCaption.of(
+                        TranslatableCaption.of("commandconfig.subcommand_set_options_header_only").getComponent(player)
+                                + newValues.stream()
+                                .map(value -> "<option:'" + value + "'>")
+                                .collect(Collectors.joining(separator))
+                ),
+                TagResolver.resolver("option", (arguments, context) ->
+                        Tag.selfClosingInserting(clickableOption(arguments.popOr("Missing option").value())))
+        );
         return false;
+    }
+
+    private static Component clickableOption(String option) {
+        Component text = Component.text(option);
+        return switch (option) {
+            case "biome" -> ComponentHelper.runCommand(text, "/plot set biome");
+            case "alias" -> ComponentHelper.suggestCommand(text, "/plot alias set <alias>");
+            case "home" -> ComponentHelper.suggestCommand(text, "/plot set home");
+            default -> ComponentHelper.suggestCommand(text, "/plot set " + option + " <block>");
+        };
     }
 
     @Override

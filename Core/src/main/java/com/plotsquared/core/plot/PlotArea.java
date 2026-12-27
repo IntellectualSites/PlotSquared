@@ -52,7 +52,6 @@ import com.plotsquared.core.queue.GlobalBlockQueue;
 import com.plotsquared.core.queue.QueueCoordinator;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.MathMan;
-import com.plotsquared.core.util.MinecraftVersion;
 import com.plotsquared.core.util.PlotExpression;
 import com.plotsquared.core.util.RegionUtil;
 import com.plotsquared.core.util.StringMan;
@@ -159,7 +158,6 @@ public abstract class PlotArea implements ComponentLike {
     private ConcurrentHashMap<String, Object> meta;
     private QuadMap<PlotCluster> clusters;
     private String signMaterial = "OAK_WALL_SIGN";
-    private String legacySignMaterial = "WALL_SIGN";
     // These will be injected
     @Inject
     private EventDispatcher eventDispatcher;
@@ -333,11 +331,7 @@ public abstract class PlotArea implements ComponentLike {
         this.mobSpawnerSpawning = config.getBoolean("mob_spawner_spawning");
         this.autoMerge = config.getBoolean("plot.auto_merge");
         this.allowSigns = config.getBoolean("plot.create_signs");
-        if (MinecraftVersion.current().isOlderOrEqualThan(13)) {
-            this.legacySignMaterial = config.getString("plot.legacy_sign_material");
-        } else {
-            this.signMaterial = config.getString("plot.sign_material");
-        }
+        this.signMaterial = config.getString("plot.sign_material");
         String biomeString = config.getString("plot.biome");
         if (!biomeString.startsWith("minecraft:")) {
             biomeString = "minecraft:" + biomeString;
@@ -478,11 +472,7 @@ public abstract class PlotArea implements ComponentLike {
         options.put("mob_spawner_spawning", this.isMobSpawnerSpawning());
         options.put("plot.auto_merge", this.isAutoMerge());
         options.put("plot.create_signs", this.allowSigns());
-        if (MinecraftVersion.current().isOlderOrEqualThan(13)) {
-            options.put("plot.legacy_sign_material", this.legacySignMaterial);
-        } else {
-            options.put("plot.sign_material", this.signMaterial());
-        }
+        options.put("plot.sign_material", this.signMaterial());
         options.put("plot.biome", "minecraft:forest");
         options.put("schematic.on_claim", this.isSchematicOnClaim());
         options.put("schematic.file", this.getSchematicFile());
@@ -492,6 +482,10 @@ public abstract class PlotArea implements ComponentLike {
         options.put("economy.prices.claim", 100);
         options.put("economy.prices.merge", 100);
         options.put("economy.prices.sell", 100);
+        options.put("economy.prices.add", 0);
+        options.put("economy.prices.trust", 0);
+        options.put("economy.prices.biome", 0);
+        options.put("economy.prices.clear", 0);
         options.put("chat.enabled", this.isPlotChat());
         options.put("chat.forced", this.isForcingPlotChat());
         options.put("flags.default", null);
@@ -571,6 +565,20 @@ public abstract class PlotArea implements ComponentLike {
      * @return ConfigurationNode[]
      */
     public abstract ConfigurationNode[] getSettingNodes();
+
+    /**
+     * Check if a location is on a road that is still being removed by a merge. The road is already part of the merged plot
+     * then, but its blocks haven't been replaced yet.
+     *
+     * @param location the location to check
+     * @return {@code true} if the road at the location is being removed
+     * @since TODO
+     */
+    public boolean isRoadBeingRemoved(final @NonNull Location location) {
+        final Plot plot = getOwnedPlotAbs(location);
+        return plot != null && plot.isRemovingRoads()
+                && getPlotManager().getPlotIdAbs(location.getX(), location.getY(), location.getZ()) == null;
+    }
 
     /**
      * Gets the {@link Plot} at a location.
@@ -1097,9 +1105,6 @@ public abstract class PlotArea implements ComponentLike {
                 trusted.addAll(plot.getTrusted());
                 members.addAll(plot.getMembers());
                 denied.addAll(plot.getDenied());
-                if (removeRoads) {
-                    plot.getPlotModificationManager().removeSign();
-                }
             }
         }
         members.removeAll(trusted);
@@ -1177,7 +1182,17 @@ public abstract class PlotArea implements ComponentLike {
         if (whenDone != null) {
             queue.setCompleteTask(whenDone);
         }
-        queue.enqueue();
+        if (removeRoads) {
+            final List<Plot> plots = new ArrayList<>();
+            for (int x = pos1.getX(); x <= pos2.getX(); x++) {
+                for (int y = pos1.getY(); y <= pos2.getY(); y++) {
+                    plots.add(getPlotAbs(PlotId.of(x, y)));
+                }
+            }
+            PlotModificationManager.enqueueRoadRemoval(plots, queue);
+        } else {
+            queue.enqueue();
+        }
         return true;
     }
 
@@ -1305,8 +1320,15 @@ public abstract class PlotArea implements ComponentLike {
         return signMaterial;
     }
 
+    /**
+     * Get the plot sign material used on Minecraft 1.13.
+     *
+     * @return the legacy sign material.
+     * @deprecated Minecraft 1.13 is no longer supported, use {@link #signMaterial()}
+     */
+    @Deprecated(since = "7.7.0")
     public String legacySignMaterial() {
-        return legacySignMaterial;
+        return "WALL_SIGN";
     }
 
     /**

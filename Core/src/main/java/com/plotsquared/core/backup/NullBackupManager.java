@@ -29,7 +29,7 @@ import java.nio.file.Path;
 import java.util.Objects;
 
 /**
- * {@inheritDoc}
+ * Backup manager used when backups are unavailable. It never creates any backups
  */
 @Singleton
 public class NullBackupManager implements BackupManager {

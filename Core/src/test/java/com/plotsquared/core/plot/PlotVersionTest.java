@@ -23,6 +23,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class PlotVersionTest {
 
     private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + PlotVersionTest.class.getSimpleName());
@@ -30,9 +32,17 @@ public class PlotVersionTest {
     @Test
     public void tryParse() {
         //These are all random values chosen to form the test class.
-        PlotVersion version = new PlotVersion("4.340", "f06903f", "19.08.05");
+        PlotVersion version = new PlotVersion("4.340", "f06903f");
         LOGGER.info(version.versionString);
 
+    }
+
+    @Test
+    public void commitHash() {
+        PlotVersion version = PlotVersion.tryParse("version=7.6.2-SNAPSHOT", "commit=00b8c42");
+        assertEquals("7.6.2-SNAPSHOT", version.versionString());
+        assertEquals("00b8c42", version.commitHash());
+        assertEquals("unknown", PlotVersion.tryParse("version=7.6.2", "commit=invalid").commitHash());
     }
 
 }

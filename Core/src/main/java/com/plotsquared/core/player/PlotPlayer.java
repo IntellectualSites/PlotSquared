@@ -35,6 +35,7 @@ import com.plotsquared.core.database.DBFunc;
 import com.plotsquared.core.events.TeleportCause;
 import com.plotsquared.core.location.Location;
 import com.plotsquared.core.permissions.NullPermissionProfile;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.permissions.PermissionHandler;
 import com.plotsquared.core.permissions.PermissionProfile;
 import com.plotsquared.core.plot.Plot;
@@ -42,6 +43,7 @@ import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotCluster;
 import com.plotsquared.core.plot.PlotId;
 import com.plotsquared.core.plot.PlotWeather;
+import com.plotsquared.core.plot.flag.implementations.ChatFlag;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.plot.world.SinglePlotArea;
@@ -103,7 +105,8 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
     private final PlotAreaManager plotAreaManager;
     private final EventDispatcher eventDispatcher;
     private final PermissionHandler permissionHandler;
-    private Map<String, byte[]> metaMap = new HashMap<>();
+    private final Map<String, byte[]> metaMap = new ConcurrentHashMap<>();
+    private volatile CompletableFuture<Void> persistentMetaFuture = CompletableFuture.completedFuture(null);
     /**
      * The metadata map.
      */
@@ -563,6 +566,25 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
     }
 
     /**
+     * Check if messages this player sends on the given plot are sent to plot chat instead of the regular chat.
+     *
+     * @param plot the plot the player is on
+     * @return {@code true} if messages are sent to plot chat
+     * @since 7.7.0
+     */
+    public boolean isInPlotChat(final @NonNull Plot plot) {
+        final PlotArea area = plot.getArea();
+        if (area == null) {
+            return false;
+        }
+        if (!area.isForcingPlotChat()
+                && !(plot.getFlag(ChatFlag.class) && area.isPlotChat() && this.getAttribute("chat"))) {
+            return false;
+        }
+        return !plot.isDenied(this.getUUID()) || this.hasPermission(Permission.PERMISSION_ADMIN_CHAT_BYPASS);
+    }
+
+    /**
      * Sets the local weather for this Player.
      *
      * @param weather the weather visible to the player
@@ -708,18 +730,23 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
     }
 
     public void populatePersistentMetaMap() {
-        if (Settings.Enabled_Components.PERSISTENT_META) {
+        if (Settings.Enabled_Components.PERSISTENT_META && DBFunc.dbManager != null) {
+            final CompletableFuture<Void> future = new CompletableFuture<>();
+            this.persistentMetaFuture = future;
             DBFunc.getPersistentMeta(
                     getUUID(), new RunnableVal<>() {
                         @Override
                         public void run(Map<String, byte[]> value) {
                             try {
-                                PlotPlayer.this.metaMap = value;
+                                value.forEach(PlotPlayer.this.metaMap::putIfAbsent);
+                                future.complete(null);
                                 if (value.isEmpty()) {
                                     return;
                                 }
 
-                                if (PlotPlayer.this.getAttribute("debug")) {
+                                // The player may have left before the data was loaded
+                                if (PlotPlayer.this.getAttribute("debug") && PlotSquared.platform().playerManager()
+                                        .getPlayerIfExists(getUUID()) == PlotPlayer.this) {
                                     debugModeEnabled.add(PlotPlayer.this);
                                 }
 
@@ -793,6 +820,17 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
                     }
             );
         }
+    }
+
+    /**
+     * Get a future that completes once the persistent meta data of this player is loaded from the database. Wait for it before
+     * changing a value based on the stored one, as the data is loaded asynchronously after the player joined.
+     *
+     * @return future that completes when the persistent meta data is loaded, already completed if there is nothing to load
+     * @since TODO
+     */
+    public @NonNull CompletableFuture<Void> persistentMetaLoaded() {
+        return this.persistentMetaFuture.copy();
     }
 
     byte[] getPersistentMeta(String key) {

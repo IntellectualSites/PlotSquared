@@ -21,6 +21,7 @@ package com.plotsquared.bukkit.listener;
 import com.destroystokyo.paper.MaterialTags;
 import com.google.common.base.Charsets;
 import com.google.inject.Inject;
+import com.plotsquared.bukkit.BukkitCommand;
 import com.plotsquared.bukkit.player.BukkitPlayer;
 import com.plotsquared.bukkit.util.BukkitEntityUtil;
 import com.plotsquared.bukkit.util.BukkitUtil;
@@ -45,7 +46,6 @@ import com.plotsquared.core.plot.PlotInventory;
 import com.plotsquared.core.plot.flag.FlagContainer;
 import com.plotsquared.core.plot.flag.implementations.AnimalInteractFlag;
 import com.plotsquared.core.plot.flag.implementations.BlockedCmdsFlag;
-import com.plotsquared.core.plot.flag.implementations.ChatFlag;
 import com.plotsquared.core.plot.flag.implementations.DenyPortalTravelFlag;
 import com.plotsquared.core.plot.flag.implementations.DenyPortalsFlag;
 import com.plotsquared.core.plot.flag.implementations.DenyTeleportFlag;
@@ -73,7 +73,6 @@ import com.plotsquared.core.plot.flag.types.BlockTypeWrapper;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.MathMan;
-import com.plotsquared.core.util.MinecraftVersion;
 import com.plotsquared.core.util.PlotFlagUtil;
 import com.plotsquared.core.util.PremiumVerification;
 import com.plotsquared.core.util.entity.EntityCategories;
@@ -81,7 +80,6 @@ import com.plotsquared.core.util.task.TaskManager;
 import com.plotsquared.core.util.task.TaskTime;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
-import com.sk89q.worldedit.util.Enums;
 import com.sk89q.worldedit.world.block.BlockType;
 import com.sk89q.worldedit.world.block.BlockTypes;
 import net.kyori.adventure.text.Component;
@@ -103,6 +101,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Tameable;
@@ -128,6 +127,7 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
@@ -155,13 +155,13 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.util.Vector;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -187,105 +187,26 @@ public class PlayerEventListener implements Listener {
             Material.WRITTEN_BOOK
     );
 
-    /**
-     * The correct EntityType for End Crystal, determined once at class loading time.
-     * Tries END_CRYSTAL first (1.21+), falls back to ENDER_CRYSTAL (1.20.4 and older).
-     */
-    private static final EntityType END_CRYSTAL_ENTITY_TYPE = Objects.requireNonNull(
-            Enums.findByValue(EntityType.class, "END_CRYSTAL", "ENDER_CRYSTAL")
+    private static final Set<String> DYES = Set.of(
+            "WHITE_DYE",
+            "LIGHT_GRAY_DYE",
+            "GRAY_DYE",
+            "BLACK_DYE",
+            "BROWN_DYE",
+            "RED_DYE",
+            "ORANGE_DYE",
+            "YELLOW_DYE",
+            "LIME_DYE",
+            "GREEN_DYE",
+            "CYAN_DYE",
+            "LIGHT_BLUE_DYE",
+            "BLUE_DYE",
+            "PURPLE_DYE",
+            "MAGENTA_DYE",
+            "PINK_DYE",
+            "GLOW_INK_SAC",
+            "HONEYCOMB"
     );
-
-    private static final Set<String> DYES;
-
-    static {
-        Set<String> mutableDyes = new HashSet<>(Set.of(
-                "WHITE_DYE",
-                "LIGHT_GRAY_DYE",
-                "GRAY_DYE",
-                "BLACK_DYE",
-                "BROWN_DYE",
-                "RED_DYE",
-                "ORANGE_DYE",
-                "YELLOW_DYE",
-                "LIME_DYE",
-                "GREEN_DYE",
-                "CYAN_DYE",
-                "LIGHT_BLUE_DYE",
-                "BLUE_DYE",
-                "PURPLE_DYE",
-                "MAGENTA_DYE",
-                "PINK_DYE",
-                "GLOW_INK_SAC"
-        ));
-        if (MinecraftVersion.current().isNewerOrEqualThan(MinecraftVersion.TRAILS_AND_TALES)) {
-            mutableDyes.add("HONEYCOMB");
-        }
-        DYES = Set.copyOf(mutableDyes);
-    }
-
-    private static final Set<String> INTERACTABLE_MATERIALS;
-
-    static {
-        // @formatter:off
-        // "temporary" fix for https://hub.spigotmc.org/jira/browse/SPIGOT-7813
-        // can (and should) be removed when 1.21 support is dropped
-        // List of all interactable 1.21 materials
-        INTERACTABLE_MATERIALS = Material.CHEST.isInteractable() ? null : Set.of(
-                "REDSTONE_ORE", "DEEPSLATE_REDSTONE_ORE", "CHISELED_BOOKSHELF", "DECORATED_POT", "CHEST", "CRAFTING_TABLE",
-                "FURNACE", "JUKEBOX", "OAK_FENCE", "SPRUCE_FENCE", "BIRCH_FENCE", "JUNGLE_FENCE", "ACACIA_FENCE", "CHERRY_FENCE",
-                "DARK_OAK_FENCE", "MANGROVE_FENCE", "BAMBOO_FENCE", "CRIMSON_FENCE", "WARPED_FENCE", "PUMPKIN",
-                "NETHER_BRICK_FENCE", "ENCHANTING_TABLE", "DRAGON_EGG", "ENDER_CHEST", "COMMAND_BLOCK", "BEACON", "ANVIL",
-                "CHIPPED_ANVIL", "DAMAGED_ANVIL", "LIGHT", "REPEATING_COMMAND_BLOCK", "CHAIN_COMMAND_BLOCK", "SHULKER_BOX",
-                "WHITE_SHULKER_BOX", "ORANGE_SHULKER_BOX", "MAGENTA_SHULKER_BOX", "LIGHT_BLUE_SHULKER_BOX", "YELLOW_SHULKER_BOX",
-                "LIME_SHULKER_BOX", "PINK_SHULKER_BOX", "GRAY_SHULKER_BOX", "LIGHT_GRAY_SHULKER_BOX", "CYAN_SHULKER_BOX",
-                "PURPLE_SHULKER_BOX", "BLUE_SHULKER_BOX", "BROWN_SHULKER_BOX", "GREEN_SHULKER_BOX", "RED_SHULKER_BOX",
-                "BLACK_SHULKER_BOX", "REPEATER", "COMPARATOR", "HOPPER", "DISPENSER", "DROPPER", "LECTERN", "LEVER",
-                "DAYLIGHT_DETECTOR", "TRAPPED_CHEST", "TNT", "NOTE_BLOCK", "STONE_BUTTON", "POLISHED_BLACKSTONE_BUTTON",
-                "OAK_BUTTON", "SPRUCE_BUTTON", "BIRCH_BUTTON", "JUNGLE_BUTTON", "ACACIA_BUTTON", "CHERRY_BUTTON",
-                "DARK_OAK_BUTTON", "MANGROVE_BUTTON", "BAMBOO_BUTTON", "CRIMSON_BUTTON", "WARPED_BUTTON", "IRON_DOOR", "OAK_DOOR",
-                "SPRUCE_DOOR", "BIRCH_DOOR", "JUNGLE_DOOR", "ACACIA_DOOR", "CHERRY_DOOR", "DARK_OAK_DOOR", "MANGROVE_DOOR",
-                "BAMBOO_DOOR", "CRIMSON_DOOR", "WARPED_DOOR", "COPPER_DOOR", "EXPOSED_COPPER_DOOR", "WEATHERED_COPPER_DOOR",
-                "OXIDIZED_COPPER_DOOR", "WAXED_COPPER_DOOR", "WAXED_EXPOSED_COPPER_DOOR", "WAXED_WEATHERED_COPPER_DOOR",
-                "WAXED_OXIDIZED_COPPER_DOOR", "IRON_TRAPDOOR", "OAK_TRAPDOOR", "SPRUCE_TRAPDOOR", "BIRCH_TRAPDOOR",
-                "JUNGLE_TRAPDOOR", "ACACIA_TRAPDOOR", "CHERRY_TRAPDOOR", "DARK_OAK_TRAPDOOR", "MANGROVE_TRAPDOOR",
-                "BAMBOO_TRAPDOOR", "CRIMSON_TRAPDOOR", "WARPED_TRAPDOOR", "COPPER_TRAPDOOR", "EXPOSED_COPPER_TRAPDOOR",
-                "WEATHERED_COPPER_TRAPDOOR", "OXIDIZED_COPPER_TRAPDOOR", "WAXED_COPPER_TRAPDOOR", "WAXED_EXPOSED_COPPER_TRAPDOOR",
-                "WAXED_WEATHERED_COPPER_TRAPDOOR", "WAXED_OXIDIZED_COPPER_TRAPDOOR", "OAK_FENCE_GATE", "SPRUCE_FENCE_GATE",
-                "BIRCH_FENCE_GATE", "JUNGLE_FENCE_GATE", "ACACIA_FENCE_GATE", "CHERRY_FENCE_GATE", "DARK_OAK_FENCE_GATE",
-                "MANGROVE_FENCE_GATE", "BAMBOO_FENCE_GATE", "CRIMSON_FENCE_GATE", "WARPED_FENCE_GATE", "STRUCTURE_BLOCK",
-                "JIGSAW", "OAK_SIGN", "SPRUCE_SIGN", "BIRCH_SIGN", "JUNGLE_SIGN", "ACACIA_SIGN", "CHERRY_SIGN", "DARK_OAK_SIGN",
-                "MANGROVE_SIGN", "BAMBOO_SIGN", "CRIMSON_SIGN", "WARPED_SIGN", "OAK_HANGING_SIGN", "SPRUCE_HANGING_SIGN",
-                "BIRCH_HANGING_SIGN", "JUNGLE_HANGING_SIGN", "ACACIA_HANGING_SIGN", "CHERRY_HANGING_SIGN",
-                "DARK_OAK_HANGING_SIGN", "MANGROVE_HANGING_SIGN", "BAMBOO_HANGING_SIGN", "CRIMSON_HANGING_SIGN",
-                "WARPED_HANGING_SIGN", "CAKE", "WHITE_BED", "ORANGE_BED", "MAGENTA_BED", "LIGHT_BLUE_BED", "YELLOW_BED",
-                "LIME_BED", "PINK_BED", "GRAY_BED", "LIGHT_GRAY_BED", "CYAN_BED", "PURPLE_BED", "BLUE_BED", "BROWN_BED",
-                "GREEN_BED", "RED_BED", "BLACK_BED", "CRAFTER", "BREWING_STAND", "CAULDRON", "FLOWER_POT", "LOOM", "COMPOSTER",
-                "BARREL", "SMOKER", "BLAST_FURNACE", "CARTOGRAPHY_TABLE", "FLETCHING_TABLE", "GRINDSTONE", "SMITHING_TABLE",
-                "STONECUTTER", "BELL", "CAMPFIRE", "SOUL_CAMPFIRE", "BEE_NEST", "BEEHIVE", "RESPAWN_ANCHOR", "CANDLE",
-                "WHITE_CANDLE", "ORANGE_CANDLE", "MAGENTA_CANDLE", "LIGHT_BLUE_CANDLE", "YELLOW_CANDLE", "LIME_CANDLE",
-                "PINK_CANDLE", "GRAY_CANDLE", "LIGHT_GRAY_CANDLE", "CYAN_CANDLE", "PURPLE_CANDLE", "BLUE_CANDLE", "BROWN_CANDLE",
-                "GREEN_CANDLE", "RED_CANDLE", "BLACK_CANDLE", "VAULT", "MOVING_PISTON", "REDSTONE_WIRE", "OAK_WALL_SIGN",
-                "SPRUCE_WALL_SIGN", "BIRCH_WALL_SIGN", "ACACIA_WALL_SIGN", "CHERRY_WALL_SIGN", "JUNGLE_WALL_SIGN",
-                "DARK_OAK_WALL_SIGN", "MANGROVE_WALL_SIGN", "BAMBOO_WALL_SIGN", "OAK_WALL_HANGING_SIGN",
-                "SPRUCE_WALL_HANGING_SIGN", "BIRCH_WALL_HANGING_SIGN", "ACACIA_WALL_HANGING_SIGN",
-                "CHERRY_WALL_HANGING_SIGN", "JUNGLE_WALL_HANGING_SIGN", "DARK_OAK_WALL_HANGING_SIGN",
-                "MANGROVE_WALL_HANGING_SIGN", "CRIMSON_WALL_HANGING_SIGN", "WARPED_WALL_HANGING_SIGN", "BAMBOO_WALL_HANGING_SIGN",
-                "WATER_CAULDRON", "LAVA_CAULDRON", "POWDER_SNOW_CAULDRON", "POTTED_TORCHFLOWER", "POTTED_OAK_SAPLING",
-                "POTTED_SPRUCE_SAPLING", "POTTED_BIRCH_SAPLING", "POTTED_JUNGLE_SAPLING", "POTTED_ACACIA_SAPLING",
-                "POTTED_CHERRY_SAPLING", "POTTED_DARK_OAK_SAPLING", "POTTED_MANGROVE_PROPAGULE", "POTTED_FERN",
-                "POTTED_DANDELION", "POTTED_POPPY", "POTTED_BLUE_ORCHID", "POTTED_ALLIUM", "POTTED_AZURE_BLUET",
-                "POTTED_RED_TULIP", "POTTED_ORANGE_TULIP", "POTTED_WHITE_TULIP", "POTTED_PINK_TULIP", "POTTED_OXEYE_DAISY",
-                "POTTED_CORNFLOWER", "POTTED_LILY_OF_THE_VALLEY", "POTTED_WITHER_ROSE", "POTTED_RED_MUSHROOM",
-                "POTTED_BROWN_MUSHROOM", "POTTED_DEAD_BUSH", "POTTED_CACTUS", "POTTED_BAMBOO", "SWEET_BERRY_BUSH",
-                "CRIMSON_WALL_SIGN", "WARPED_WALL_SIGN", "POTTED_CRIMSON_FUNGUS", "POTTED_WARPED_FUNGUS", "POTTED_CRIMSON_ROOTS",
-                "POTTED_WARPED_ROOTS", "CANDLE_CAKE", "WHITE_CANDLE_CAKE", "ORANGE_CANDLE_CAKE", "MAGENTA_CANDLE_CAKE",
-                "LIGHT_BLUE_CANDLE_CAKE", "YELLOW_CANDLE_CAKE", "LIME_CANDLE_CAKE", "PINK_CANDLE_CAKE", "GRAY_CANDLE_CAKE",
-                "LIGHT_GRAY_CANDLE_CAKE", "CYAN_CANDLE_CAKE", "PURPLE_CANDLE_CAKE", "BLUE_CANDLE_CAKE", "BROWN_CANDLE_CAKE",
-                "GREEN_CANDLE_CAKE", "RED_CANDLE_CAKE", "BLACK_CANDLE_CAKE", "CAVE_VINES", "CAVE_VINES_PLANT",
-                "POTTED_AZALEA_BUSH", "POTTED_FLOWERING_AZALEA_BUSH"
-        );
-        // @formatter:on
-    }
 
     private final EventDispatcher eventDispatcher;
     private final WorldEdit worldEdit;
@@ -413,6 +334,12 @@ public class PlayerEventListener implements Listener {
                     e.setCancelled(true);
                 }
             }
+        } else if (e.getVehicle() instanceof Minecart && e.getEntity() instanceof Player player) {
+            Plot plot = BukkitUtil.adapt(e.getVehicle().getLocation()).getOwnedPlot();
+            if (plot != null && !plot.isAdded(player.getUniqueId()) && !plot.getFlag(VehicleUseFlag.class)
+                    && !player.hasPermission(Permission.PERMISSION_ADMIN_INTERACT_OTHER.toString())) {
+                e.setCancelled(true);
+            }
         }
     }
 
@@ -465,7 +392,8 @@ public class PlayerEventListener implements Listener {
         }
         msg = replaceAliases(msg, part);
         for (String blocked : blockedCommands) {
-            if (blocked.equalsIgnoreCase(msg)) {
+            String command = blocked.trim().toLowerCase(Locale.ROOT);
+            if (msg.equals(command) || msg.startsWith(command + " ")) {
                 String perm;
                 if (plot != null && plot.isAdded(plotPlayer.getUUID())) {
                     perm = "plots.admin.command.blocked-cmds.shared";
@@ -479,6 +407,18 @@ public class PlayerEventListener implements Listener {
                 return;
             }
         }
+    }
+
+    @EventHandler
+    public void onCommandSend(final PlayerCommandSendEvent event) {
+        event.getCommands().removeIf(name -> {
+            final String alias = name.substring(name.indexOf(':') + 1).toLowerCase(Locale.ENGLISH);
+            if (Settings.Enabled_Components.TAB_COMPLETED_ALIASES.contains(alias)) {
+                return false;
+            }
+            final PluginCommand command = Bukkit.getPluginCommand(name);
+            return command != null && command.getExecutor() instanceof BukkitCommand;
+        });
     }
 
     private String replaceAliases(String msg, String part) {
@@ -579,6 +519,19 @@ public class PlayerEventListener implements Listener {
     public void playerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
         PlotPlayer<Player> pp = BukkitUtil.adapt(player);
+        // Respawning doesn't call a teleport event, so the plot has to be exited here. Otherwise, it would only be exited on the
+        // next teleport, setting the game mode of the plot area in an unrelated world (#4817)
+        if (!Settings.Teleport.ON_DEATH) {
+            PlotArea area = BukkitUtil.adapt(event.getRespawnLocation()).getPlotArea();
+            try (final MetaDataAccess<Plot> lastPlotAccess =
+                         pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_LAST_PLOT)) {
+                Plot lastPlot = lastPlotAccess.get().orElse(null);
+                if (lastPlot != null && (area == null || !area.equals(lastPlot.getArea()))) {
+                    plotListener.plotExit(pp, lastPlot, null, area);
+                    lastPlotAccess.remove();
+                }
+            }
+        }
         this.eventDispatcher.doRespawnTask(pp);
     }
 
@@ -931,28 +884,24 @@ public class PlayerEventListener implements Listener {
         if (plot == null) {
             return;
         }
-        if (!((plot.getFlag(ChatFlag.class) && area.isPlotChat() && plotPlayer.getAttribute("chat"))
-                || area.isForcingPlotChat())) {
-            return;
-        }
-        if (plot.isDenied(plotPlayer.getUUID()) && !plotPlayer.hasPermission(Permission.PERMISSION_ADMIN_CHAT_BYPASS)) {
+        if (!plotPlayer.isInPlotChat(plot)) {
             return;
         }
         event.setCancelled(true);
         Set<Player> recipients = event.getRecipients();
-        recipients.clear();
         Set<PlotPlayer<?>> spies = new HashSet<>();
         Set<PlotPlayer<?>> plotRecipients = new HashSet<>();
         for (final PlotPlayer<?> pp : PlotSquared.platform().playerManager().getPlayers()) {
-            if (pp.getAttribute("chatspy")) {
+            if (pp.getAttribute("chatspy") && pp.hasPermission(Permission.PERMISSION_ADMIN_COMMANDS_CHATSPY)) {
                 spies.add(pp);
-            } else {
+            } else if (recipients.contains(pp.getPlatformPlayer())) { // Other plugins remove players who ignore the sender
                 Plot current = pp.getCurrentPlot();
                 if (current != null && current.getBasePlot(false).equals(plot)) {
                     plotRecipients.add(pp);
                 }
             }
         }
+        recipients.clear();
         String message = event.getMessage();
         String sender = event.getPlayer().getDisplayName();
         PlotId id = plot.getId();
@@ -961,7 +910,7 @@ public class PlayerEventListener implements Listener {
         TagResolver.Builder builder = TagResolver.builder();
         builder.tag("world", Tag.inserting(Component.text(worldName)));
         builder.tag("plot_id", Tag.inserting(Component.text(id.toString())));
-        builder.tag("sender", Tag.inserting(Component.text(sender)));
+        builder.tag("sender", Tag.inserting(BukkitUtil.LEGACY_COMPONENT_SERIALIZER.deserialize(sender)));
         if (plotPlayer.hasPermission("plots.chat.color")) {
             builder.tag(
                     "msg", Tag.inserting(MiniMessage.miniMessage().deserialize(
@@ -1067,7 +1016,7 @@ public class PlayerEventListener implements Listener {
         }
         Material itemType = newItem.getType();
         if (!"[(+NBT)]".equals(newLore) || (oldItem.equals(newItem) && newLore.equals(oldLore))) {
-            if (newMeta == null || (itemType != Material.LEGACY_BANNER && itemType != Material.PLAYER_HEAD)) {
+            if (newMeta == null || itemType != Material.PLAYER_HEAD) {
                 return;
             }
         }
@@ -1075,17 +1024,7 @@ public class PlayerEventListener implements Listener {
         org.bukkit.block.BlockState state = block.getState();
         Material stateType = state.getType();
         if (stateType != itemType) {
-            if (stateType == Material.LEGACY_WALL_BANNER || stateType == Material.LEGACY_STANDING_BANNER) {
-                if (itemType != Material.LEGACY_BANNER) {
-                    return;
-                }
-            } else if (stateType == Material.LEGACY_SKULL) {
-                if (itemType != Material.LEGACY_SKULL_ITEM) {
-                    return;
-                }
-            } else {
-                return;
-            }
+            return;
         }
         Location location = BukkitUtil.adapt(state.getLocation());
         PlotArea area = location.getPlotArea();
@@ -1280,9 +1219,7 @@ public class PlayerEventListener implements Listener {
                 eventType = PlayerBlockEventType.INTERACT_BLOCK;
                 blocktype1 = BukkitAdapter.asBlockType(block.getType());
 
-                if (INTERACTABLE_MATERIALS != null
-                        ? INTERACTABLE_MATERIALS.contains(blockType.name())
-                        : blockType.isInteractable()) {
+                if (blockType.isInteractable()) {
                     if (!player.isSneaking()) {
                         break;
                     }
@@ -1329,7 +1266,7 @@ public class PlayerEventListener implements Listener {
                 // reset the player's hand item if spawning needs to be cancelled.
                 if (type == Material.ARMOR_STAND || type == Material.END_CRYSTAL) {
                     Plot plot = location.getOwnedPlotAbs();
-                    EntityType entityType = type == Material.ARMOR_STAND ? EntityType.ARMOR_STAND : END_CRYSTAL_ENTITY_TYPE;
+                    EntityType entityType = type == Material.ARMOR_STAND ? EntityType.ARMOR_STAND : EntityType.END_CRYSTAL;
                     if (BukkitEntityUtil.checkEntity(entityType, plot)) {
                         event.setCancelled(true);
                         break;
@@ -1369,7 +1306,7 @@ public class PlayerEventListener implements Listener {
                 return;
             }
         }
-        if (this.worldEdit != null && pp.getAttribute("worldedit")) {
+        if (this.worldEdit != null && pp.getAttribute("worldedit") && pp.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
             if (event.getMaterial() == Material.getMaterial(this.worldEdit.getConfiguration().wandItem)) {
                 return;
             }
@@ -1565,73 +1502,104 @@ public class PlayerEventListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHangingPlace(HangingPlaceEvent event) {
         Block block = event.getBlock().getRelative(event.getBlockFace());
-        Location location = BukkitUtil.adapt(block.getLocation());
-        PlotArea area = location.getPlotArea();
-        if (area == null) {
-            return;
-        }
-        Player p = event.getPlayer();
-        if (p == null) {
+        if (shouldCancelEntityPlace(event.getPlayer(), event.getEntity(), BukkitUtil.adapt(block.getLocation()))) {
             event.setCancelled(true);
-            return;
-        }
-        BukkitPlayer pp = BukkitUtil.adapt(p);
-        Plot plot = area.getPlot(location);
-        if (plot == null) {
-            if (!pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_ROAD)) {
-                pp.sendMessage(
-                        TranslatableCaption.of("permission.no_permission_event"),
-                        TagResolver.resolver(
-                                "node",
-                                Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_ROAD)
-                        )
-                );
-                event.setCancelled(true);
-            }
-        } else {
-            if (!plot.hasOwner()) {
-                if (!pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_UNOWNED)) {
-                    pp.sendMessage(
-                            TranslatableCaption.of("permission.no_permission_event"),
-                            TagResolver.resolver(
-                                    "node",
-                                    Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_UNOWNED)
-                            )
-                    );
-                    event.setCancelled(true);
-                }
-                return;
-            }
-            if (!plot.isAdded(pp.getUUID())) {
-                if (!plot.getFlag(HangingPlaceFlag.class)) {
-                    if (!pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_OTHER)) {
-                        pp.sendMessage(
-                                TranslatableCaption.of("permission.no_permission_event"),
-                                TagResolver.resolver(
-                                        "node",
-                                        Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_OTHER)
-                                )
-                        );
-                        event.setCancelled(true);
-                    }
-                    return;
-                }
-            }
-            if (BukkitEntityUtil.checkEntity(event.getEntity(), plot)) {
-                event.setCancelled(true);
-            }
-
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCushionPlace(EntityPlaceEvent event) {
+        Entity entity = event.getEntity();
+        if (!entity.getType().name().equals("CUSHION")) {
+            return;
+        }
+        if (shouldCancelEntityPlace(event.getPlayer(), entity, BukkitUtil.adapt(entity.getLocation()))) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Checks whether an entity (hanging entities, but also other block-attached entities such as cushions) may be placed by
+     * the given player. Sends the no-permission message to the player if not.
+     *
+     * @param player   the player placing it, {@code null} if it is not placed by a player
+     * @param entity   the entity being placed
+     * @param location the location the entity is placed at
+     * @return {@code true} if the placement should be cancelled
+     */
+    private boolean shouldCancelEntityPlace(@Nullable Player player, Entity entity, Location location) {
+        PlotArea area = location.getPlotArea();
+        if (area == null) {
+            return false;
+        }
+        if (player == null) {
+            return true;
+        }
+        BukkitPlayer pp = BukkitUtil.adapt(player);
+        Plot plot = area.getPlot(location);
+        if (plot == null) {
+            if (pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_ROAD)) {
+                return false;
+            }
+            pp.sendMessage(
+                    TranslatableCaption.of("permission.no_permission_event"),
+                    TagResolver.resolver(
+                            "node",
+                            Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_ROAD)
+                    )
+            );
+            return true;
+        }
+        if (!plot.hasOwner()) {
+            if (pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_UNOWNED)) {
+                return false;
+            }
+            pp.sendMessage(
+                    TranslatableCaption.of("permission.no_permission_event"),
+                    TagResolver.resolver(
+                            "node",
+                            Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_UNOWNED)
+                    )
+            );
+            return true;
+        }
+        if (!plot.isAdded(pp.getUUID()) && !plot.getFlag(HangingPlaceFlag.class)) {
+            if (pp.hasPermission(Permission.PERMISSION_ADMIN_BUILD_OTHER)) {
+                return false;
+            }
+            pp.sendMessage(
+                    TranslatableCaption.of("permission.no_permission_event"),
+                    TagResolver.resolver(
+                            "node",
+                            Tag.inserting(Permission.PERMISSION_ADMIN_BUILD_OTHER)
+                    )
+            );
+            return true;
+        }
+        return BukkitEntityUtil.checkEntity(entity, plot);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHangingBreakByEntity(HangingBreakByEntityEvent event) {
-        Entity remover = event.getRemover();
+        if (shouldCancelEntityBreak(event.getRemover(), event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Checks whether an entity (hanging entities, but also other block-attached entities such as cushions) may be broken by
+     * the given remover. Sends the no-permission message to the player if not.
+     *
+     * @param remover the entity breaking it (player, projectile, ...)
+     * @param entity  the entity being broken
+     * @return {@code true} if the break should be cancelled
+     */
+    boolean shouldCancelEntityBreak(Entity remover, Entity entity) {
         if (remover instanceof Player p) {
-            Location location = BukkitUtil.adapt(event.getEntity().getLocation());
+            Location location = BukkitUtil.adapt(entity.getLocation());
             PlotArea area = location.getPlotArea();
             if (area == null) {
-                return;
+                return false;
             }
             BukkitPlayer pp = BukkitUtil.adapt(p);
             Plot plot = area.getPlot(location);
@@ -1644,7 +1612,7 @@ public class PlayerEventListener implements Listener {
                                     Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_ROAD)
                             )
                     );
-                    event.setCancelled(true);
+                    return true;
                 }
             } else if (!plot.hasOwner()) {
                 if (!pp.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)) {
@@ -1655,11 +1623,11 @@ public class PlayerEventListener implements Listener {
                                     Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)
                             )
                     );
-                    event.setCancelled(true);
+                    return true;
                 }
             } else if (!plot.isAdded(pp.getUUID())) {
                 if (plot.getFlag(HangingBreakFlag.class)) {
-                    return;
+                    return false;
                 }
                 if (!pp.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_OTHER)) {
                     pp.sendMessage(
@@ -1669,20 +1637,20 @@ public class PlayerEventListener implements Listener {
                                     Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_OTHER)
                             )
                     );
-                    event.setCancelled(true);
                     plot.debug(p.getName()
                             + " could not break hanging entity because hanging-break = false");
+                    return true;
                 }
             }
         } else if (remover instanceof Projectile p) {
             if (p.getShooter() instanceof Player shooter) {
-                Location location = BukkitUtil.adapt(event.getEntity().getLocation());
+                Location location = BukkitUtil.adapt(entity.getLocation());
                 PlotArea area = location.getPlotArea();
                 if (area == null) {
-                    return;
+                    return false;
                 }
                 BukkitPlayer player = BukkitUtil.adapt(shooter);
-                Plot plot = area.getPlot(BukkitUtil.adapt(event.getEntity().getLocation()));
+                Plot plot = area.getPlot(BukkitUtil.adapt(entity.getLocation()));
                 if (plot != null) {
                     if (!plot.hasOwner()) {
                         if (!player.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)) {
@@ -1693,7 +1661,7 @@ public class PlayerEventListener implements Listener {
                                             Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_UNOWNED)
                                     )
                             );
-                            event.setCancelled(true);
+                            return true;
                         }
                     } else if (!plot.isAdded(player.getUUID())) {
                         if (!plot.getFlag(HangingBreakFlag.class)) {
@@ -1705,17 +1673,18 @@ public class PlayerEventListener implements Listener {
                                                 Tag.inserting(Permission.PERMISSION_ADMIN_DESTROY_OTHER)
                                         )
                                 );
-                                event.setCancelled(true);
                                 plot.debug(player.getName()
                                         + " could not break hanging entity because hanging-break = false");
+                                return true;
                             }
                         }
                     }
                 }
             }
         } else {
-            event.setCancelled(true);
+            return true;
         }
+        return false;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

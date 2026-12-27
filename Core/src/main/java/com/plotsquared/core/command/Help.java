@@ -21,13 +21,13 @@ package com.plotsquared.core.command;
 import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.player.PlotPlayer;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.StringMan;
 import com.plotsquared.core.util.helpmenu.HelpMenu;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
@@ -112,23 +112,21 @@ public class Help extends Command {
                 }
             }
             if (cat == null && page == 0) {
-                TextComponent.Builder builder = Component.text();
-                builder.append(TranslatableCaption.of("help.help_header").toComponent(player));
+                List<Component> lines = new ArrayList<>();
+                lines.add(TranslatableCaption.of("help.help_header").toComponent(player));
                 for (CommandCategory c : CommandCategory.values()) {
                     if (!c.canAccess(player)) {
                         continue;
                     }
-                    builder.append(Component.newline());
-                    builder.append(TranslatableCaption.of("help.help_info_item").toComponent(
+                    lines.add(ComponentHelper.runCommand(TranslatableCaption.of("help.help_info_item").toComponent(
                             player, TagResolver.builder()
                                     .tag("command", Tag.inserting(Component.text("/plot help")))
                                     .tag("category", Tag.inserting(Component.text(c.name().toLowerCase())))
                                     .tag("category_desc", Tag.inserting(c.toComponent(player)))
                                     .build()
-                    ));
+                    ), "/plot help " + c.name().toLowerCase(Locale.ENGLISH)));
                 }
-                builder.append(Component.newline());
-                builder.append(TranslatableCaption.of("help.help_info_item").toComponent(
+                lines.add(ComponentHelper.runCommand(TranslatableCaption.of("help.help_info_item").toComponent(
                         player, TagResolver.builder()
                                 .tag("command", Tag.inserting(Component.text("/plot help")))
                                 .tag("category", Tag.inserting(Component.text("all")))
@@ -138,10 +136,9 @@ public class Help extends Command {
                                                 .toComponent(player))
                                 )
                                 .build()
-                ));
-                builder.append(Component.newline());
-                builder.append(TranslatableCaption.of("help.help_footer").toComponent(player));
-                player.sendMessage(StaticCaption.of(MINI_MESSAGE.serialize(builder.asComponent())));
+                ), "/plot help all"));
+                lines.add(TranslatableCaption.of("help.help_footer").toComponent(player));
+                player.sendMessage(StaticCaption.of(MINI_MESSAGE.serialize(ComponentHelper.joinLines(lines))));
                 return true;
             }
             new HelpMenu(player).setCategory(catEnum).getCommands().generateMaxPages().generatePage(

@@ -76,6 +76,9 @@ public class Claim extends SubCommand {
             player.sendMessage(TranslatableCaption.of("errors.not_in_plot"));
             return false;
         }
+        if (!plot.getArea().isSchematicClaimSpecify()) {
+            schematic = null;
+        }
         final PlayerClaimPlotEvent event = this.eventDispatcher.callClaim(player, plot, schematic);
         schematic = event.getSchematic();
         if (event.getEventResult() == Result.DENY) {
@@ -128,6 +131,7 @@ public class Claim extends SubCommand {
                                         .tag("reason", Tag.inserting(Component.text("non-existent")))
                                         .build()
                         );
+                        return false;
                     }
                     if (!player.hasPermission(Permission.PERMISSION_CLAIM_SCHEMATIC
                             .format(schematic)) && !player.hasPermission(
@@ -137,6 +141,7 @@ public class Claim extends SubCommand {
                                 TranslatableCaption.of("permission.no_schematic_permission"),
                                 TagResolver.resolver("value", Tag.inserting(Component.text(schematic)))
                         );
+                        return false;
                     }
                 }
             }
@@ -185,8 +190,8 @@ public class Claim extends SubCommand {
                 player.sendMessage(
                         TranslatableCaption.of("economy.removed_granted_plot"),
                         TagResolver.builder()
-                                .tag("used_grants", Tag.inserting(Component.text(grants - 1)))
-                                .tag("remaining_grants", Tag.inserting(Component.text(grants)))
+                                .tag("used_grants", Tag.inserting(Component.text(1)))
+                                .tag("remaining_grants", Tag.inserting(Component.text(grants - 1)))
                                 .build()
                 );
             }

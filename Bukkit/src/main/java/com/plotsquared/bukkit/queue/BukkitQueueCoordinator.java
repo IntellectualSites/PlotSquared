@@ -113,7 +113,9 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
 
     @Override
     public void cancel() {
-        chunkCoordinator.cancel();
+        if (chunkCoordinator != null) {
+            chunkCoordinator.cancel();
+        }
     }
 
     @Override

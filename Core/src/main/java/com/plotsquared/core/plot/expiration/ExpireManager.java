@@ -38,6 +38,7 @@ import com.plotsquared.core.plot.flag.PlotFlag;
 import com.plotsquared.core.plot.flag.implementations.AnalysisFlag;
 import com.plotsquared.core.plot.flag.implementations.KeepFlag;
 import com.plotsquared.core.plot.flag.implementations.ServerPlotFlag;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.query.PlotQuery;
 import com.plotsquared.core.util.task.RunnableVal;
@@ -150,12 +151,12 @@ public class ExpireManager {
                             TagResolver resolver = TagResolver.builder()
                                     .tag("num", Tag.inserting(Component.text(num)))
                                     .tag("are_or_is", Tag.inserting(Component.text(num > 1 ? "plots are" : "plot is")))
-                                    .tag("list_cmd", Tag.preProcessParsed("/plot list expired"))
+                                    .tag("list_cmd", Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot list expired")))
                                     .tag("plot", Tag.inserting(Component.text(current.toString())))
-                                    .tag("cmd_del", Tag.preProcessParsed("/plot delete"))
-                                    .tag("cmd_keep_1d", Tag.preProcessParsed("/plot flag set keep 1d"))
-                                    .tag("cmd_keep", Tag.preProcessParsed("/plot flag set keep true"))
-                                    .tag("cmd_no_show_expir", Tag.preProcessParsed("/plot toggle clear-confirmation"))
+                                    .tag("cmd_del", Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot delete")))
+                                    .tag("cmd_keep_1d", Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot flag set keep 1d")))
+                                    .tag("cmd_keep", Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot flag set keep true")))
+                                    .tag("cmd_no_show_expir", Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot toggle clear-confirmation")))
                                     .build();
                             pp.sendMessage(msg, resolver);
                             return;

@@ -30,7 +30,6 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Backup profile for a plot without an owner
- * {@inheritDoc}
  */
 public class NullBackupProfile implements BackupProfile {
 

@@ -21,12 +21,14 @@ package com.plotsquared.core.command;
 import com.google.inject.Inject;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.generator.HybridPlotManager;
+import com.plotsquared.core.generator.HybridPlotWorld;
 import com.plotsquared.core.generator.HybridUtils;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotManager;
 import com.plotsquared.core.queue.QueueCoordinator;
+import com.plotsquared.core.util.ComponentHelper;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -60,7 +62,7 @@ public class DebugRoadRegen extends SubCommand {
         if (args.length < 1) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text(DebugRoadRegen.USAGE)))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
             );
             return false;
         }
@@ -82,7 +84,7 @@ public class DebugRoadRegen extends SubCommand {
             default -> {
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(Component.text(DebugRoadRegen.USAGE)))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
                 );
                 return false;
             }
@@ -110,7 +112,7 @@ public class DebugRoadRegen extends SubCommand {
                 );
                 player.sendMessage(
                         TranslatableCaption.of("debugroadregen.regen_all"),
-                        TagResolver.resolver("value", Tag.inserting(Component.text("/plot regenallroads")))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot regenallroads")))
                 );
             });
             manager.createRoadEast(plot, queue);
@@ -133,14 +135,14 @@ public class DebugRoadRegen extends SubCommand {
                 );
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.command_syntax"),
-                        TagResolver.resolver("value", Tag.inserting(Component.text(DebugRoadRegen.USAGE)))
+                        TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
                 );
                 return false;
             }
         } else if (args.length != 0) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text(DebugRoadRegen.USAGE)))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(DebugRoadRegen.USAGE)))
             );
             return false;
         }
@@ -156,13 +158,16 @@ public class DebugRoadRegen extends SubCommand {
             player.sendMessage(TranslatableCaption.of("errors.invalid_plot_world"));
             return true;
         }
-        player.sendMessage(
-                TranslatableCaption.of("debugroadregen.schematic"),
-                TagResolver.resolver("command", Tag.inserting(Component.text("/plot createroadschematic")))
-        );
+        if (!((HybridPlotWorld) area).ROAD_SCHEMATIC_ENABLED) {
+            player.sendMessage(
+                    TranslatableCaption.of("debugroadregen.no_schematic"),
+                    TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot createroadschematic")))
+            );
+            return false;
+        }
         player.sendMessage(
                 TranslatableCaption.of("debugroadregen.regenallroads"),
-                TagResolver.resolver("command", Tag.inserting(Component.text("/plot regenallroads")))
+                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot regenallroads")))
         );
         boolean result = this.hybridUtils.scheduleSingleRegionRoadUpdate(plot, height);
         if (!result) {

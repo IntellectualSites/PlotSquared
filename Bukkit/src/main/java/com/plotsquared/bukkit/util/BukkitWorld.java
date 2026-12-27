@@ -36,18 +36,6 @@ public class BukkitWorld implements World<org.bukkit.World> {
     // Upon world unload we should probably have the P2 BukkitWorld be GCed relatively eagerly, thus freeing the bukkit world.
     //  We also want to avoid circumstances where a bukkit world has been GCed, but a P2 BukkitWorld has not
     private static final Map<String, WeakReference<BukkitWorld>> worldMap = Maps.newHashMap();
-    private static final boolean HAS_MIN_Y;
-
-    static {
-        boolean temp;
-        try {
-            org.bukkit.World.class.getMethod("getMinHeight");
-            temp = true;
-        } catch (NoSuchMethodException e) {
-            temp = false;
-        }
-        HAS_MIN_Y = temp;
-    }
 
     // We want to allow GC to remove bukkit worlds, but not too eagerly
     private final SoftReference<org.bukkit.World> world;
@@ -94,7 +82,7 @@ public class BukkitWorld implements World<org.bukkit.World> {
      * @since 6.6.0
      */
     public static int getMinWorldHeight(org.bukkit.World world) {
-        return HAS_MIN_Y ? world.getMinHeight() : 0;
+        return world.getMinHeight();
     }
 
     /**
@@ -103,7 +91,7 @@ public class BukkitWorld implements World<org.bukkit.World> {
      * @since 6.6.0
      */
     public static int getMaxWorldHeight(org.bukkit.World world) {
-        return HAS_MIN_Y ? world.getMaxHeight() : 256;
+        return world.getMaxHeight();
     }
 
     @Override

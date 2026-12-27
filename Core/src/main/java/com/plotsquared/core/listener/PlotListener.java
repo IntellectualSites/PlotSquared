@@ -54,6 +54,7 @@ import com.plotsquared.core.plot.flag.implementations.TimeFlag;
 import com.plotsquared.core.plot.flag.implementations.TitlesFlag;
 import com.plotsquared.core.plot.flag.implementations.WeatherFlag;
 import com.plotsquared.core.plot.flag.types.TimedFlag;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.task.TaskManager;
 import com.plotsquared.core.util.task.TaskTime;
@@ -61,6 +62,7 @@ import com.sk89q.worldedit.world.gamemode.GameMode;
 import com.sk89q.worldedit.world.gamemode.GameModes;
 import com.sk89q.worldedit.world.item.ItemType;
 import com.sk89q.worldedit.world.item.ItemTypes;
+import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.Tag;
@@ -72,10 +74,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PlotListener {
 
@@ -84,6 +88,7 @@ public class PlotListener {
     private final HashMap<UUID, Interval> feedRunnable = new HashMap<>();
     private final HashMap<UUID, Interval> healRunnable = new HashMap<>();
     private final Map<UUID, List<StatusEffect>> playerEffects = new HashMap<>();
+    private final Map<UUID, BossBar> plotChatBossBars = new ConcurrentHashMap<>();
 
     private final EventDispatcher eventDispatcher;
 
@@ -150,6 +155,12 @@ public class PlotListener {
                     }
                 }
             }
+
+            if (Settings.Chat.PLOT_CHAT_BOSSBAR || !plotChatBossBars.isEmpty()) {
+                for (final PlotPlayer<?> player : PlotSquared.platform().playerManager().getPlayers()) {
+                    updatePlotChatBossBar(player);
+                }
+            }
         }, TaskTime.seconds(1L));
     }
 
@@ -172,6 +183,7 @@ public class PlotListener {
             lastPlot.set(plot);
         }
         this.eventDispatcher.callEntry(player, plot);
+        updatePlotChatBossBar(player, plot);
         if (plot.hasOwner()) {
             // This will inherit values from PlotArea
             final TitlesFlag.TitlesFlagValue titlesFlag = plot.getFlag(TitlesFlag.class);
@@ -492,13 +504,58 @@ public class PlotListener {
         } finally {
             this.eventDispatcher.callLeave(player, plot);
         }
+        if (nextPlot == null) {
+            updatePlotChatBossBar(player, null);
+        }
         return true;
+    }
+
+    /**
+     * Show, update or hide the plot chat boss bar of a player, depending on whether they are on a plot (claimed or
+     * unclaimed) and in plot chat
+     *
+     * @param player Player to update the boss bar for
+     * @since 7.7.0
+     */
+    public void updatePlotChatBossBar(final @NonNull PlotPlayer<?> player) {
+        updatePlotChatBossBar(player, player.getCurrentPlot());
+    }
+
+    private void updatePlotChatBossBar(final @NonNull PlotPlayer<?> player, final @Nullable Plot plot) {
+        if (!Settings.Chat.PLOT_CHAT_BOSSBAR || plot == null || !player.isInPlotChat(plot)) {
+            final BossBar bossBar = plotChatBossBars.remove(player.getUUID());
+            if (bossBar != null) {
+                player.getAudience().hideBossBar(bossBar);
+            }
+            return;
+        }
+        final Component name = TranslatableCaption.of("chat.plot_chat_bossbar").toComponent(
+                player,
+                TagResolver.resolver("world", Tag.inserting(Component.text(plot.getWorldName()))),
+                TagResolver.resolver("plot_id", Tag.inserting(Component.text(plot.getId().toString())))
+        );
+        final BossBar.Color color = BossBar.Color.NAMES.valueOr(
+                Settings.Chat.PLOT_CHAT_BOSSBAR_COLOR.toLowerCase(Locale.ENGLISH), BossBar.Color.YELLOW);
+        final BossBar.Overlay overlay = BossBar.Overlay.NAMES.valueOr(
+                Settings.Chat.PLOT_CHAT_BOSSBAR_STYLE.toLowerCase(Locale.ENGLISH), BossBar.Overlay.PROGRESS);
+        final BossBar existing = plotChatBossBars.get(player.getUUID());
+        if (existing != null) {
+            existing.name(name).color(color).overlay(overlay);
+            return;
+        }
+        final BossBar bossBar = BossBar.bossBar(name, BossBar.MAX_PROGRESS, color, overlay);
+        if (plotChatBossBars.putIfAbsent(player.getUUID(), bossBar) == null) {
+            player.getAudience().showBossBar(bossBar);
+        }
     }
 
     private void notifyPlotOwner(final PlotPlayer<?> player, final Plot plot, final PlotPlayer<?> owner, final Caption caption) {
         TagResolver resolver = TagResolver.builder()
                 .tag("player", Tag.inserting(Component.text(player.getName())))
-                .tag("plot", Tag.inserting(Component.text(plot.getId().toString())))
+                .tag("plot", Tag.selfClosingInserting(ComponentHelper.runCommand(
+                        Component.text(plot.getId().toString()),
+                        "/plot visit " + plot.getArea() + ";" + plot.getId()
+                )))
                 .tag("area", Tag.inserting(Component.text(String.valueOf(plot.getArea()))))
                 .build();
         if (!Settings.Chat.NOTIFICATION_AS_ACTIONBAR) {
@@ -512,6 +569,7 @@ public class PlotListener {
         feedRunnable.remove(uuid);
         healRunnable.remove(uuid);
         playerEffects.remove(uuid);
+        plotChatBossBars.remove(uuid);
     }
 
     /**
