@@ -278,7 +278,7 @@
   "debugroadregen.regen_done": "<prefix><gold>Regenerating plot south/east roads: </gold><gray><value></gray>\n<dark_gray> - </dark_gray><gold>Result: </gold><green>Success!</green>",
   "debugroadregen.regen_all": "<prefix><gray>To regen all roads: </gray><gold><value></gold>",
   "schematics.schematic_road_created": "<prefix><gold>Saved new road schematic. To test the schematic, fly to a few other plots and run <command>.</gold>",
-  "debugroadregen.schematic": "<prefix><red>If no schematic is set, the following will not do anything.</red>\n<gray> - To set a schematic, stand in a plot and use </gray><red><command></red>",
+  "debugroadregen.no_schematic": "<prefix><red>Roads are regenerated from the road schematic, but none is set for this plot world.</red>\n<gray> - To set a schematic, edit the road next to a plot, stand in that plot and use </gray><red><command></red>",
   "debugroadregen.regenallroads": "<prefix><red>To regenerate all roads: <command></red>",
   "debugroadregen.regenallroads_started": "<prefix><green>PlotSquared will now attempt to generate roads based on your input. This may take a while.</green>",
   "errors.invalid_player": "<prefix><red>Player not found: </red><gray><value></gray><red>.</red>",
