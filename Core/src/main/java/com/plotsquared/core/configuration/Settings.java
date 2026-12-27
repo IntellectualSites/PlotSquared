@@ -225,9 +225,9 @@ public class Settings extends Config {
         @Comment("Auto trim will not save chunks which aren't claimed")
         public static boolean
                 AUTO_TRIM = false;
-        @Comment("Max tile entities per chunk")
+        @Comment("Max tile entities per chunk. Negative values disable the limit")
         public static int MAX_TILES = 4096;
-        @Comment("Max entities per chunk")
+        @Comment("Max entities per chunk. Negative values disable the limit")
         public static int MAX_ENTITIES = 512;
         @Comment("Disable block physics")
         public static boolean DISABLE_PHYSICS = false;

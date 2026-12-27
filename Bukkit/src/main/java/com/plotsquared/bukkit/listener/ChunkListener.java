@@ -214,7 +214,7 @@ public class ChunkListener implements Listener {
                 return;
             }
             Entity[] entities = chunk.getEntities();
-            if (entities.length > Settings.Chunk_Processor.MAX_ENTITIES) {
+            if (Settings.Chunk_Processor.MAX_ENTITIES >= 0 && entities.length > Settings.Chunk_Processor.MAX_ENTITIES) {
                 event.getEntity().remove();
                 event.setCancelled(true);
                 this.lastChunk = chunk;
@@ -241,7 +241,7 @@ public class ChunkListener implements Listener {
             long start = System.currentTimeMillis();
             int i = 0;
             while (System.currentTimeMillis() - start < 250) {
-                if (i >= tiles.length - Settings.Chunk_Processor.MAX_TILES) {
+                if (Settings.Chunk_Processor.MAX_TILES < 0 || i >= tiles.length - Settings.Chunk_Processor.MAX_TILES) {
                     Objects.requireNonNull(TaskManager.removeTask(currentIndex)).cancel();
                     chunk.unload(true);
                     return;
@@ -259,7 +259,7 @@ public class ChunkListener implements Listener {
         }
         Entity[] entities = chunk.getEntities();
         BlockState[] tiles = getTiles(chunk);
-        if (entities.length > Settings.Chunk_Processor.MAX_ENTITIES) {
+        if (Settings.Chunk_Processor.MAX_ENTITIES >= 0 && entities.length > Settings.Chunk_Processor.MAX_ENTITIES) {
             int toRemove = entities.length - Settings.Chunk_Processor.MAX_ENTITIES;
             int index = 0;
             while (toRemove > 0 && index < entities.length) {
@@ -270,7 +270,7 @@ public class ChunkListener implements Listener {
                 }
             }
         }
-        if (tiles.length > Settings.Chunk_Processor.MAX_TILES) {
+        if (Settings.Chunk_Processor.MAX_TILES >= 0 && tiles.length > Settings.Chunk_Processor.MAX_TILES) {
             if (unload) {
                 cleanChunk(chunk);
                 return true;
