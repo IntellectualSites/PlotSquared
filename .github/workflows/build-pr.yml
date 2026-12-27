@@ -23,3 +23,5 @@ jobs:
           cache-provider: basic
       - name: Clean Build
         run: ./gradlew clean build
+      - name: Build Test Plugins
+        run: ./gradlew :test-plugins:build -PallTestPlugins

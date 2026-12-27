@@ -22,6 +22,3 @@ pstest check plotworld 4
 The arguments of `claim` are the amount of bases, the range and the seed. The argument of `check` is the radius used for condense.
 
 Expected result: `check` reports `0 failed`.
-
-With `-PextraPlugins=worldedit`, moved plots are currently reported with a `wrong amount of entities`, as entities are lost when
-moving plots without FAWE.

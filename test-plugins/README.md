@@ -36,6 +36,7 @@ project and updated by Renovate.
 |---|---|---|
 | [CondenseTest5071](CondenseTest5071/README.md) | `/plot condense` only moves plots outside of the radius and keeps their content | [#5071](https://github.com/IntellectualSites/PlotSquared/pull/5071) |
 | [MoveEventTest5072](MoveEventTest5072/README.md) | `/plot condense` calls the plot move events and respects their result | [#5072](https://github.com/IntellectualSites/PlotSquared/pull/5072) |
+| [EntityMoveTest5073](EntityMoveTest5073/README.md) | Entities are kept when moving, swapping and copying plots with WorldEdit | [#5073](https://github.com/IntellectualSites/PlotSquared/pull/5073) |
 
 ## When to use a test plugin
 
@@ -71,4 +72,5 @@ All test plugins are part of the project in IntelliJ, so completion, imports and
 - **Only useful for a single pull request**: Don't commit it. Add the source code, commands and expected results to the pull request
   description instead. Reviewers can copy it into a new folder to run it.
 
-Regular builds don't compile test plugins, so they may have to be updated after API changes. Remove those that are no longer useful.
+Pull requests compile all test plugins, but don't run them. Update them if an API change breaks one, or remove those that are no
+longer useful. Run `./gradlew :test-plugins:build -PallTestPlugins` to check them locally. They are never published.

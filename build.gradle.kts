@@ -56,10 +56,8 @@ subprojects {
     apply {
         plugin<JavaPlugin>()
         plugin<JavaLibraryPlugin>()
-        plugin<com.vanniktech.maven.publish.MavenPublishPlugin>()
         plugin<ShadowPlugin>()
         plugin<SpotlessPlugin>()
-        plugin<SigningPlugin>()
 
         plugin<EclipsePlugin>()
         plugin<IdeaPlugin>()
@@ -104,6 +102,13 @@ subprojects {
         } ?: run {
             logger.warn("Configuration 'shadowRuntimeElements' does not exist.")
         }
+    }
+}
+
+configure(subprojects.filter { it.name != "test-plugins" }) {
+    apply {
+        plugin<com.vanniktech.maven.publish.MavenPublishPlugin>()
+        plugin<SigningPlugin>()
     }
 
     signing {
@@ -180,7 +185,9 @@ subprojects {
             publishToMavenCentral()
         }
     }
+}
 
+subprojects {
     tasks {
 
         compileJava {

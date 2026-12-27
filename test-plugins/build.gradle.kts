@@ -1,4 +1,4 @@
-// Not set in IntelliJ, where all test plugins are compiled together
+// Not set in IntelliJ and with -PallTestPlugins, where all test plugins are compiled together
 val testPlugin = providers.gradleProperty("testPlugin").orNull
 
 require(testPlugin == null || file("$testPlugin/$testPlugin.java").isFile) {
@@ -29,7 +29,6 @@ dependencies {
 
 sourceSets.main {
     java.setSrcDirs(sourceDirectories)
-    java.include("**/*.java")
 }
 
 tasks {
