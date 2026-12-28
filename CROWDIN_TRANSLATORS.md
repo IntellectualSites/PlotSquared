@@ -1,8 +1,9 @@
-# Translators
+# Crowdin translators
 
-Thank you to everyone who translated PlotSquared on Crowdin.
+Thank you to everyone who translated PlotSquared on Crowdin, where translations were managed until December 2026.
 
-This list comes from Crowdin and covers all languages, including ones that are not available in this repository.
+This list is final and covers all languages, including ones that are not available in this repository. Newer contributors are credited
+in the Git history.
 
 ## Arabic
 
