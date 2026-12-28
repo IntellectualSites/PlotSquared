@@ -1,6 +1,7 @@
 dependencies {
     // Expected everywhere.
     compileOnlyApi(libs.checkerqual)
+    compileOnlyApi(libs.jetbrainsAnnotations)
 
     // Minecraft expectations
     compileOnlyApi(libs.gson)
@@ -41,7 +42,6 @@ dependencies {
     api(libs.cloudServices)
     api(libs.arkitektonika)
     api(libs.paster)
-    api(libs.informativeAnnotations)
 }
 
 fun gitOutput(vararg args: String): String =

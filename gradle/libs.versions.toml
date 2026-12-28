@@ -4,6 +4,7 @@ paper = "1.21.9-R0.1-SNAPSHOT"
 guice = "7.0.0"
 spotbugs = "4.10.5"
 checkerqual = "4.5.0"
+jetbrains-annotations = "26.1.0"
 gson = "2.11.0"
 guava = "33.3.1-jre"
 snakeyaml = "2.2"
@@ -27,7 +28,6 @@ arkitektonika = "2.1.4"
 squirrelid = "0.3.2"
 paster = "1.1.9"
 bstats = "3.2.1"
-informative-annotations = "1.6"
 vault = "1.7.1"
 serverlib = "2.3.7"
 
@@ -44,6 +44,7 @@ guice = { group = "com.google.inject", name = "guice", version.ref = "guice" }
 guiceassistedinject = { group = "com.google.inject.extensions", name = "guice-assistedinject", version.ref = "guice" }
 spotbugs = { group = "com.github.spotbugs", name = "spotbugs-annotations", version.ref = "spotbugs" }
 checkerqual = { group = "org.checkerframework", name = "checker-qual", version.ref = "checkerqual" }
+jetbrainsAnnotations = { group = "org.jetbrains", name = "annotations", version.ref = "jetbrains-annotations" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 snakeyaml = { group = "org.yaml", name = "snakeyaml", version.ref = "snakeyaml" }
@@ -70,7 +71,6 @@ squirrelid = { group = "org.enginehub", name = "squirrelid", version.ref = "squi
 arkitektonika = { group = "com.intellectualsites.arkitektonika", name = "Arkitektonika-Client", version.ref = "arkitektonika" }
 paster = { group = "com.intellectualsites.paster", name = "Paster", version.ref = "paster" }
 bstatsBukkit = { group = "org.bstats", name = "bstats-bukkit", version.ref = "bstats" }
-informativeAnnotations = { group = "com.intellectualsites.informative-annotations", name = "informative-annotations", version.ref = "informative-annotations" }
 vault = { group = "com.github.MilkBowl", name = "VaultAPI", version.ref = "vault" }
 serverlib = { group = "dev.notmyfault.serverlib", name = "ServerLib", version.ref = "serverlib" }
 

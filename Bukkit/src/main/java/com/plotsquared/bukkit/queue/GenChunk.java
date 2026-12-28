@@ -19,7 +19,6 @@
 package com.plotsquared.bukkit.queue;
 
 import com.google.common.base.Preconditions;
-import com.intellectualsites.annotations.DoNotUse;
 import com.plotsquared.bukkit.util.BukkitBlockUtil;
 import com.plotsquared.bukkit.util.BukkitUtil;
 import com.plotsquared.core.location.ChunkWrapper;
@@ -40,13 +39,14 @@ import org.bukkit.block.Biome;
 import org.bukkit.generator.ChunkGenerator.ChunkData;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Arrays;
 
 /**
  * Internal use only. Subject to changes at any time.
  */
-@DoNotUse
+@ApiStatus.Internal
 public class GenChunk extends ZeroedDelegateScopedQueueCoordinator {
 
     public final Biome[] biomes;
