@@ -41,6 +41,7 @@ import java.util.Objects;
  *
  * @see com.plotsquared.core.command.Move
  * @see com.plotsquared.core.command.Condense
+ * @see com.plotsquared.core.events.post.PostPlotMoveEvent
  * @since 7.7.0
  */
 public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEvent {

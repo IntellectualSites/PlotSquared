@@ -23,6 +23,8 @@ import com.plotsquared.core.plot.PlotId;
 
 /**
  * Called when a plot is cleared
+ *
+ * @see com.plotsquared.core.events.post.PostPlotClearEvent
  */
 public class PlotClearEvent extends PlotEvent implements CancellablePlotEvent {
 

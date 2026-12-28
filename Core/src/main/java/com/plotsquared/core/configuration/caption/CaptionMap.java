@@ -19,6 +19,7 @@
 package com.plotsquared.core.configuration.caption;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Locale;
 import java.util.Set;
@@ -69,7 +70,7 @@ public interface CaptionMap {
      *
      * @return An immutable set of TranslatableCaption
      */
-    @NonNull Set<TranslatableCaption> getCaptions();
+    @NonNull @Unmodifiable Set<TranslatableCaption> getCaptions();
 
     class NoSuchCaptionException extends IllegalArgumentException {
 

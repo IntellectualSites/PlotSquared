@@ -26,6 +26,8 @@ import java.util.UUID;
 /**
  * Called when a player is denied from a plot
  *
+ * @see com.plotsquared.core.events.PlayerPlotDenyEvent
+ * @see com.plotsquared.core.events.PlayerPlotRemoveEvent
  * @since 7.6.0
  */
 public final class PostPlayerPlotDeniedEvent extends PostPlayerPlotAddRemoveEvent {

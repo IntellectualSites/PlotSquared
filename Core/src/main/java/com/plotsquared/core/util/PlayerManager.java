@@ -39,6 +39,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -389,7 +390,7 @@ public abstract class PlayerManager<P extends PlotPlayer<? extends T>, T> {
      *
      * @return Unmodifiable collection of players
      */
-    public Collection<P> getPlayers() {
+    public @Unmodifiable Collection<P> getPlayers() {
         return Collections.unmodifiableCollection(new ArrayList<>(this.playerMap.values()));
     }
 

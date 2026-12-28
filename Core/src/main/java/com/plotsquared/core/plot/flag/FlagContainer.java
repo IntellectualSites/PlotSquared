@@ -26,6 +26,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -127,7 +128,7 @@ public class FlagContainer {
      *
      * @return Immutable flag map
      */
-    public Map<Class<?>, PlotFlag<?, ?>> getFlagMap() {
+    public @Unmodifiable Map<Class<?>, PlotFlag<?, ?>> getFlagMap() {
         return ImmutableMap.<Class<?>, PlotFlag<?, ?>>builder().putAll(this.flagMap).build();
     }
 

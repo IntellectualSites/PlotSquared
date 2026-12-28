@@ -26,6 +26,7 @@ import java.util.UUID;
 /**
  * Called when a player is going to be trusted to a plot
  *
+ * @see com.plotsquared.core.events.post.PostPlayerPlotTrustedEvent
  * @since 7.6.0
  */
 public class PlayerPlotTrustEvent extends PlayerPlotAddRemoveCancellableEvent {

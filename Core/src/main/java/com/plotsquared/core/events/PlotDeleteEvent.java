@@ -23,6 +23,8 @@ import com.plotsquared.core.plot.PlotId;
 
 /**
  * Called when a plot is deleted
+ *
+ * @see com.plotsquared.core.events.post.PostPlotDeleteEvent
  */
 public class PlotDeleteEvent extends PlotEvent implements CancellablePlotEvent {
 

@@ -32,6 +32,7 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.uuid.UUIDMapping;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -183,7 +184,7 @@ public final class TabCompletions {
      * @param highestLimit Highest number to include
      * @return Unmodifiable list of number completions
      */
-    public static @NonNull List<Command> completeNumbers(
+    public static @NonNull @Unmodifiable List<Command> completeNumbers(
             final @NonNull String input,
             final int amountLimit, final int highestLimit
     ) {
@@ -210,7 +211,7 @@ public final class TabCompletions {
      * @param input Input to filter with
      * @return Unmodifiable list of area completions
      */
-    public static @NonNull List<Command> completeAreas(final @NonNull String input) {
+    public static @NonNull @Unmodifiable List<Command> completeAreas(final @NonNull String input) {
         final List<Command> completions = new ArrayList<>();
         for (final PlotArea area : PlotSquared.get().getPlotAreaManager().getAllPlotAreas()) {
             String areaName = area.getWorldName();
