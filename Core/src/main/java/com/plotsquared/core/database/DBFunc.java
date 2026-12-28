@@ -113,7 +113,7 @@ public class DBFunc {
      * @param name
      * @return
      */
-    @Deprecated
+    @Deprecated(since = "4.390")
     public static boolean hasColumn(ResultSet resultSet, String name) {
         try {
             ResultSetMetaData meta = resultSet.getMetaData();

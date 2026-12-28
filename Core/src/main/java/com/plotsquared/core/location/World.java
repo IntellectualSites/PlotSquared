@@ -21,7 +21,6 @@ package com.plotsquared.core.location;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.key.Keyed;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 
@@ -112,7 +111,7 @@ public interface World<T> extends Keyed {
         }
 
         @Override
-        public @NotNull Key key() {
+        public @NonNull Key key() {
             throw new UnsupportedOperationException("Cannot get key from NullWorld");
         }
 

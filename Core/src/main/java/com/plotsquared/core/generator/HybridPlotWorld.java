@@ -91,6 +91,7 @@ public class HybridPlotWorld extends ClassicPlotWorld {
     @Inject
     private SchematicHandler schematicHandler;
 
+    // Keep javax.annotation.Nullable here: Guice reads it at runtime and the Checker Framework is not part of the plugin jar
     @Inject
     public HybridPlotWorld(
             @Assisted("world") final String worldName,

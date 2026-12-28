@@ -73,7 +73,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.jetbrains.annotations.NotNull;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -547,7 +546,7 @@ public abstract class PlotArea implements ComponentLike {
     }
 
     @Override
-    public @NotNull Component asComponent() {
+    public @NonNull Component asComponent() {
         return Component.text(toString());
     }
 
@@ -745,7 +744,7 @@ public abstract class PlotArea implements ComponentLike {
      * @return set of player's plots
      * @deprecated Use {@link #getPlots(UUID)}
      */
-    @Deprecated
+    @Deprecated(since = "4.390")
     public Set<Plot> getPlots(final @NonNull PlotPlayer<?> player) {
         return getPlots(player.getUUID());
     }
@@ -883,7 +882,7 @@ public abstract class PlotArea implements ComponentLike {
      * @deprecated Poorly implemented. May be removed in future.
      */
     //todo eventually remove
-    @Deprecated
+    @Deprecated(since = "4.390")
     public @NonNull Map<PlotId, Plot> getPlotsRaw() {
         return ImmutableMap.copyOf(plots);
     }

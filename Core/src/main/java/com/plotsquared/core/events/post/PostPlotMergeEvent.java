@@ -31,7 +31,7 @@ import com.plotsquared.core.plot.Plot;
 public class PostPlotMergeEvent extends PlotPlayerEvent {
 
     /**
-     * Instantiate a new PlotMergedEvent.
+     * Instantiate a new PostPlotMergeEvent.
      *
      * @param plotPlayer The {@link PlotPlayer} that initiated the merge.
      * @param plot       The final merged plot.

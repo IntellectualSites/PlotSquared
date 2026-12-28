@@ -33,7 +33,7 @@ import java.util.UUID;
 public final class PostPlayerPlotAddedEvent extends PostPlayerPlotAddRemoveEvent {
 
     /**
-     * PlayerPlotHelperEvent: Called when a player is added to a plot
+     * PostPlayerPlotAddedEvent: Called when a player is added to a plot
      *
      * @param initiator Player that initiated the event
      * @param plot      Plot in which the event occurred

@@ -19,6 +19,7 @@
 package com.plotsquared.core.configuration.serialization;
 
 import com.plotsquared.core.configuration.Configuration;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -160,7 +161,7 @@ public class ConfigurationSerialization {
      * @param alias Alias of the serializable
      * @return Registered class, or null if not found
      */
-    public static Class<? extends ConfigurationSerializable> getClassByAlias(String alias) {
+    public static @Nullable Class<? extends ConfigurationSerializable> getClassByAlias(String alias) {
         return aliases.get(alias);
     }
 

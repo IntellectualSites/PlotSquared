@@ -30,8 +30,35 @@ import java.util.Collections;
  * A plot flag is any property that can be assigned
  * to a plot, that will alter its functionality in some way.
  * These are user assignable in-game, or via configuration files.
+ * <p>
+ * The flag name is derived from the class name, the flag below is called {@code double-jump}. Extending one of the classes in
+ * {@code com.plotsquared.core.plot.flag.types} takes care of parsing and merging the values.
+ * {@snippet lang = "java":
+ * public class DoubleJumpFlag extends BooleanFlag<DoubleJumpFlag> {
+ *
+ *     public static final DoubleJumpFlag DOUBLE_JUMP_TRUE = new DoubleJumpFlag(true);
+ *     public static final DoubleJumpFlag DOUBLE_JUMP_FALSE = new DoubleJumpFlag(false);
+ *
+ *     private DoubleJumpFlag(boolean value) {
+ *         super(value, StaticCaption.of("Set to `true` to allow double jumps in the plot."));
+ *     }
+ *
+ *     @Override
+ *     protected DoubleJumpFlag flagOf(Boolean value) {
+ *         return value ? DOUBLE_JUMP_TRUE : DOUBLE_JUMP_FALSE;
+ *     }
+ *
+ * }
+ * }
+ * Every flag has to be registered with its default value after PlotSquared was enabled:
+ * {@snippet lang = "java":
+ * GlobalFlagContainer.getInstance().addFlag(DoubleJumpFlag.DOUBLE_JUMP_FALSE);
+ *
+ * boolean doubleJump = plot.getFlag(DoubleJumpFlag.class);
+ * }
  *
  * @param <T> Value contained in the flag.
+ * @see GlobalFlagContainer
  */
 public abstract class PlotFlag<T, F extends PlotFlag<T, F>> {
 

@@ -18,8 +18,8 @@
  */
 package com.plotsquared.core.util;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.io.IOException;
 import java.nio.file.FileVisitResult;
@@ -39,14 +39,14 @@ public class RecursiveDirectoryRemovalWalker extends SimpleFileVisitor<Path> {
     }
 
     @Override
-    public @NotNull FileVisitResult postVisitDirectory(@NotNull final Path dir, @Nullable final IOException exc) throws
+    public @NonNull FileVisitResult postVisitDirectory(@NonNull final Path dir, @Nullable final IOException exc) throws
             IOException {
         Files.delete(dir);
         return FileVisitResult.CONTINUE;
     }
 
     @Override
-    public @NotNull FileVisitResult visitFile(@NotNull final Path file, @NotNull final BasicFileAttributes attrs) throws
+    public @NonNull FileVisitResult visitFile(@NonNull final Path file, @NonNull final BasicFileAttributes attrs) throws
             IOException {
         Files.delete(file);
         return FileVisitResult.CONTINUE;

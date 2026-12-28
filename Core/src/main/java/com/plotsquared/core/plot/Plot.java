@@ -149,7 +149,7 @@ public class Plot {
      *
      * @deprecated magical
      */
-    @Deprecated
+    @Deprecated(since = "3.1.0")
     public int temp;
     /**
      * List of trusted (with plot permissions).
@@ -612,7 +612,7 @@ public class Plot {
     /**
      * Efficiently get the players currently inside this plot<br>
      * - Will return an empty list if no players are in the plot<br>
-     * - Remember, you can cast a PlotPlayer to its respective implementation (BukkitPlayer, SpongePlayer) to obtain the player object
+     * - Remember, you can cast a PlotPlayer to its respective implementation (e.g. BukkitPlayer) to obtain the player object
      *
      * @return list of PlotPlayer(s) or an empty list
      */
@@ -986,7 +986,7 @@ public class Plot {
      * @deprecated Use {@link Plot#addDenied(UUID)} calling
      *         {@link EventDispatcher#callPlayerDeny(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
-    @Deprecated
+    @Deprecated(since = "7.6.0")
     public void setDenied(final @NonNull Set<UUID> uuids) {
         boolean larger = uuids.size() > getDenied().size();
         HashSet<UUID> intersection;
@@ -1030,7 +1030,7 @@ public class Plot {
      * @deprecated Use {@link Plot#addTrusted(UUID)} calling
      *         {@link EventDispatcher#callPlayerTrust(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
-    @Deprecated
+    @Deprecated(since = "7.6.0")
     public void setTrusted(final @NonNull Set<UUID> uuids) {
         boolean larger = uuids.size() > getTrusted().size();
         HashSet<UUID> intersection = new HashSet<>(larger ? getTrusted() : uuids);
@@ -1065,7 +1065,7 @@ public class Plot {
      * @deprecated Use {@link Plot#addMember(UUID)} calling
      *         {@link EventDispatcher#callPlayerAdd(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
-    @Deprecated
+    @Deprecated(since = "7.6.0")
     public void setMembers(final @NonNull Set<UUID> uuids) {
         boolean larger = uuids.size() > getMembers().size();
         HashSet<UUID> intersection = new HashSet<>(larger ? getMembers() : uuids);
@@ -1413,7 +1413,7 @@ public class Plot {
      * @return Location of center
      * @deprecated May cause synchronous chunk loads, use {@link #getCenter(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getCenterSynchronous() {
         Location[] corners = getCorners();
         Location top = corners[0];
@@ -1443,7 +1443,7 @@ public class Plot {
      * @return side where players should teleport to
      * @deprecated May cause synchronous chunk loads, use {@link #getSide(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getSideSynchronous() {
         CuboidRegion largest = getLargestRegion();
         int x = (largest.getMaximumPoint().getX() >> 1) - (largest.getMinimumPoint().getX() >> 1) + largest
@@ -1486,7 +1486,7 @@ public class Plot {
      * @return the plot home location
      * @deprecated May cause synchronous chunk loading, use {@link #getHome(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getHomeSynchronous() {
         BlockLoc home = this.getPosition();
         if (home == null || home.getX() == 0 && home.getZ() == 0) {
@@ -1600,7 +1600,7 @@ public class Plot {
      * @return location of home for members or visitors
      * @deprecated May cause synchronous chunk loads, use {@link #getDefaultHome(boolean, Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getDefaultHomeSynchronous(final boolean member) {
         Plot plot = this.getBasePlot(false);
         BlockLoc loc = member ? area.defaultHome() : area.nonmemberHome();
@@ -1888,7 +1888,7 @@ public class Plot {
      * @return biome at center of plot
      * @deprecated May cause synchronous chunk loads, use {@link #getBiome(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public BiomeType getBiomeSynchronous() {
         final Location location = this.getCenterSynchronous();
         return this.worldUtil.getBiomeSynchronous(location.getWorldName(), location.getX(), location.getZ());
@@ -2015,7 +2015,7 @@ public class Plot {
      * @return new Location[] { bottom, top }
      * @deprecated as merged plots no longer need to be rectangular
      */
-    @Deprecated
+    @Deprecated(since = "3.2.0")
     public Location[] getCorners() {
         if (!this.isMerged()) {
             return new Location[]{this.getBottomAbs(), this.getTopAbs()};
@@ -2028,7 +2028,7 @@ public class Plot {
      * @deprecated in favor of getCorners()[0];<br>
      */
     // Won't remove as suggestion also points to deprecated method
-    @Deprecated
+    @Deprecated(since = "3.2.0")
     public Location getBottom() {
         return this.getCorners()[0];
     }
@@ -2038,7 +2038,7 @@ public class Plot {
      * @deprecated in favor of getCorners()[1];
      */
     // Won't remove as suggestion also points to deprecated method
-    @Deprecated
+    @Deprecated(since = "3.2.0")
     public Location getTop() {
         return this.getCorners()[1];
     }

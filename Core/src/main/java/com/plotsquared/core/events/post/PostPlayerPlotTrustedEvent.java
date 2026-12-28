@@ -33,7 +33,7 @@ import java.util.UUID;
 public final class PostPlayerPlotTrustedEvent extends PostPlayerPlotAddRemoveEvent {
 
     /**
-     * PlayerPlotTrustedEvent: Called when a plot trusted user is added/removed
+     * PostPlayerPlotTrustedEvent: Called when a plot trusted user is added/removed
      *
      * @param initiator Player that initiated the event
      * @param plot      Plot in which the event occurred
