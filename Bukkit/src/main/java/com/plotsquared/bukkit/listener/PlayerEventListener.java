@@ -727,17 +727,11 @@ public class PlayerEventListener implements Listener {
         }
         // Entering a vehicle moves the player onto it without a move event, so handle the plot entry here
         Plot plot = BukkitUtil.adapt(event.getVehicle().getLocation()).getPlot();
-        if (plot == null) {
+        // This is also called when a player rejoins on a vehicle, cancelling it would remove the vehicle
+        if (plot == null || plot.equals(BukkitUtil.adapt(player.getLocation()).getPlot())) {
             return;
         }
-        BukkitPlayer pp = BukkitUtil.adapt(player);
-        try (final MetaDataAccess<Plot> lastPlotAccess =
-                     pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_LAST_PLOT)) {
-            if (plot.equals(lastPlotAccess.get().orElse(null))) {
-                return;
-            }
-        }
-        if (!plotListener.plotEntry(pp, plot)) {
+        if (!plotListener.plotEntry(BukkitUtil.adapt(player), plot)) {
             event.setCancelled(true);
         }
     }
