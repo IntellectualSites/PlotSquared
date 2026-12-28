@@ -30,7 +30,7 @@ import com.plotsquared.core.plot.Plot;
 public class PostPlotDeleteEvent extends PlotEvent {
 
     /**
-     * Instantiate a new PlotDeleteEvent.
+     * Instantiate a new PostPlotDeleteEvent.
      *
      * @param plot The plot which was deleted.
      */

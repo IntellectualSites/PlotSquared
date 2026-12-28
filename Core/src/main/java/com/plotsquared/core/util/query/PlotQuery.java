@@ -49,6 +49,14 @@ import java.util.stream.Stream;
  * <p>
  * The queries can be reused as no results are stored
  * in the query itself
+ * {@snippet lang = "java":
+ * List<Plot> plots = PlotQuery.newQuery()
+ *         .inWorld("plotworld")
+ *         .ownedBy(player)
+ *         .whereBasePlot()
+ *         .withSortingStrategy(SortingStrategy.SORT_BY_CREATION)
+ *         .asList();
+ * }
  */
 public final class PlotQuery implements Iterable<Plot> {
 

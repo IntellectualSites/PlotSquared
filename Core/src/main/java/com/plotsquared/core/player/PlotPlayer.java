@@ -87,7 +87,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * The abstract class supporting {@code BukkitPlayer} and {@code SpongePlayer}.
+ * The abstract class extended by the player implementation of the platform, e.g. {@code BukkitPlayer}.
  */
 public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer, LocaleHolder {
 
@@ -850,8 +850,8 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      * access instance, that MUST be closed. It is meant to be used with try-with-resources,
      * like such:
      * <pre>{@code
-     * try (final MetaDataAccess<Integer> access = player.accessPersistentMetaData(PlayerMetaKeys.GRANTS)) {
-     *     int grants = access.get();
+     * try (final MetaDataAccess<Integer> access = player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_GRANTED_PLOTS)) {
+     *     int grants = access.get().orElse(0);
      *     access.set(grants + 1);
      * }
      * }</pre>
@@ -869,9 +869,9 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      * access instance, that MUST be closed. It is meant to be used with try-with-resources,
      * like such:
      * <pre>{@code
-     * try (final MetaDataAccess<Integer> access = player.accessTemporaryMetaData(PlayerMetaKeys.GRANTS)) {
-     *     int grants = access.get();
-     *     access.set(grants + 1);
+     * try (final MetaDataAccess<Boolean> access = player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
+     *     boolean kicked = access.get().orElse(false);
+     *     access.set(true);
      * }
      * }</pre>
      *

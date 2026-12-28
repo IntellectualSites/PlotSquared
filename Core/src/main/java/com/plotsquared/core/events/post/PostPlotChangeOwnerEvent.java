@@ -37,7 +37,7 @@ public class PostPlotChangeOwnerEvent extends PlotPlayerEvent {
     private final UUID oldOwner;
 
     /**
-     * Instantiate a new PlotChangedOwnerEvent.
+     * Instantiate a new PostPlotChangeOwnerEvent.
      *
      * @param initiator The player who executed the owner change.
      * @param plot      The plot which owner was changed.

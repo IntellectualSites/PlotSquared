@@ -189,9 +189,8 @@ public abstract class PlayerManager<P extends PlotPlayer<? extends T>, T> {
 
     /**
      * Attempts to resolve the username by an uuid
-     * <p>
-     * <b>Note:</b> blocks the thread until the name was resolved or failed
      *
+     * @apiNote Blocks the thread until the name was resolved or failed
      * @param owner The UUID of the owner
      * @return A caption containing either the name, {@code None}, {@code Everyone} or {@code Unknown}
      * @see #resolveName(UUID, boolean)

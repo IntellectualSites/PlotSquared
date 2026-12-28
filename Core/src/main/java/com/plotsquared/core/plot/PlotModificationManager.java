@@ -1089,7 +1089,7 @@ public final class PlotModificationManager {
      *                  otherwise writes to the queue but does not enqueue.
      * @return {@code true} if the update was successful, {@code false} if not
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0")
     public boolean setComponent(
             String component,
             String blocks,

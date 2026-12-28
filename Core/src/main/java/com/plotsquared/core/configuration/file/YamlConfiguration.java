@@ -36,7 +36,8 @@ import java.util.Map;
 
 /**
  * An implementation of {@link Configuration} which saves all files in Yaml.
- * Note that this implementation is not synchronized.
+ *
+ * @apiNote This implementation is not synchronized.
  */
 public class YamlConfiguration extends FileConfiguration {
 

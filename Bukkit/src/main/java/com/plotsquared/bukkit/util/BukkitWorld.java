@@ -24,7 +24,6 @@ import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.jetbrains.annotations.NotNull;
 
 import java.lang.ref.SoftReference;
 import java.lang.ref.WeakReference;
@@ -125,7 +124,7 @@ public class BukkitWorld implements World<org.bukkit.World> {
 
     @Override
     @SuppressWarnings("PatternValidation") // kyori pattern validation...
-    public @NotNull Key key() {
+    public @NonNull Key key() {
         if (this.key == null) {
             NamespacedKey bukkitKey = getPlatformWorld().getKey();
             this.key = Key.key(bukkitKey.getNamespace(), bukkitKey.getKey());

@@ -33,7 +33,7 @@ public class PostPlotUnlinkEvent extends PlotEvent {
     private final PlotUnlinkEvent.REASON reason;
 
     /**
-     * Instantiate a new PlotUnlinkedEvent.
+     * Instantiate a new PostPlotUnlinkEvent.
      *
      * @param plot   The unlinked plot.
      * @param reason The reason for the unlink.

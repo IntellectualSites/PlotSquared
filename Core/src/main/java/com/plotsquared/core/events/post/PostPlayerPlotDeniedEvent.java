@@ -33,7 +33,7 @@ import java.util.UUID;
 public final class PostPlayerPlotDeniedEvent extends PostPlayerPlotAddRemoveEvent {
 
     /**
-     * PlayerPlotDeniedEvent: Called when the denied UUID list is modified for a plot.
+     * PostPlayerPlotDeniedEvent: Called when the denied UUID list is modified for a plot.
      *
      * @param initiator Player that initiated the event
      * @param plot      Plot in which the event occurred

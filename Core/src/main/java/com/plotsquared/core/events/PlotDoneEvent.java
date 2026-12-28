@@ -22,7 +22,7 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotId;
 
 /**
- * Called when a plot is cleared
+ * Called when a plot is being set as done
  */
 public class PlotDoneEvent extends PlotEvent implements CancellablePlotEvent {
 
