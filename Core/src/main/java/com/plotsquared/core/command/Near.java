@@ -51,7 +51,7 @@ public class Near extends Command {
         final Plot plot = check(player.getCurrentPlot(), TranslatableCaption.of("errors.not_in_plot"));
         player.sendMessage(
                 TranslatableCaption.of("near.plot_near"),
-                TagResolver.resolver("list", Tag.inserting(Component.text(StringMan.join(plot.getPlayersInPlot(), ", "))))
+                TagResolver.resolver("list", Tag.inserting(Component.text(StringMan.join(getPlayersInPlotVisible(plot, player), ", "))))
         );
         return CompletableFuture.completedFuture(true);
     }

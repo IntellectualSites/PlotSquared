@@ -18,16 +18,15 @@
  */
 package com.plotsquared.core.setup;
 
-
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotAreaTerrainType;
 import com.plotsquared.core.plot.PlotAreaType;
 import com.plotsquared.core.plot.PlotId;
 import com.plotsquared.core.util.SetupUtils;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -91,7 +90,7 @@ public class PlotAreaBuilder {
         return this.plotManager;
     }
 
-    @NotNull
+    @NonNull
     @Contract(" -> !null")
     public PlotAreaType plotAreaType() {
         return Objects.requireNonNullElse(this.plotAreaType, PlotAreaType.NORMAL);
@@ -135,7 +134,7 @@ public class PlotAreaBuilder {
         return this;
     }
 
-    public PlotAreaBuilder plotAreaType(@NotNull PlotAreaType plotAreaType) {
+    public PlotAreaBuilder plotAreaType(@NonNull PlotAreaType plotAreaType) {
         Objects.requireNonNull(plotAreaType, "PlotAreaType must not be null");
         this.plotAreaType = plotAreaType;
         return this;

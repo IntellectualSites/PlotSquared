@@ -26,7 +26,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * CommandCategory.
@@ -82,9 +81,9 @@ public enum CommandCategory implements Caption {
     }
 
     // TODO this method shouldn't be invoked
-    @Deprecated
+    @Deprecated(since = "6.0.0")
     @Override
-    public @NotNull String toString() {
+    public @NonNull String toString() {
         return this.caption.getComponent(LocaleHolder.console());
     }
 

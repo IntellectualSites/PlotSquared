@@ -28,6 +28,7 @@ import java.util.UUID;
 /**
  * Called after the owner of a plot was updated.
  *
+ * @see com.plotsquared.core.events.PlotChangeOwnerEvent
  * @since 6.2.0
  */
 public class PostPlotChangeOwnerEvent extends PlotPlayerEvent {
@@ -36,7 +37,7 @@ public class PostPlotChangeOwnerEvent extends PlotPlayerEvent {
     private final UUID oldOwner;
 
     /**
-     * Instantiate a new PlotChangedOwnerEvent.
+     * Instantiate a new PostPlotChangeOwnerEvent.
      *
      * @param initiator The player who executed the owner change.
      * @param plot      The plot which owner was changed.

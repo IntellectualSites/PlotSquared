@@ -225,9 +225,9 @@ public class Settings extends Config {
         @Comment("Auto trim will not save chunks which aren't claimed")
         public static boolean
                 AUTO_TRIM = false;
-        @Comment("Max tile entities per chunk")
+        @Comment("Max tile entities per chunk. Negative values disable the limit")
         public static int MAX_TILES = 4096;
-        @Comment("Max entities per chunk")
+        @Comment("Max entities per chunk. Negative values disable the limit")
         public static int MAX_ENTITIES = 512;
         @Comment("Disable block physics")
         public static boolean DISABLE_PHYSICS = false;
@@ -280,6 +280,9 @@ public class Settings extends Config {
 
         @Comment("Display scientific numbers (4.2E8)")
         public static boolean SCIENTIFIC = false;
+        @Comment({"Flags to hide from the flags shown in `/plot info`, e.g. 'use'",
+                "This is a visual change only, the flags still apply and remain visible in `/plot info flags`"})
+        public static List<String> HIDDEN_PLOT_INFO_FLAGS = new ArrayList<>();
         @Comment("Replace wall when merging")
         public static boolean MERGE_REPLACE_WALL = true;
         @Comment("Always show explosion Particles, even if explosion flag is set to false")
@@ -511,6 +514,16 @@ public class Settings extends Config {
 
         @Comment("Should the plot chat be logged to console?")
         public static boolean LOG_PLOTCHAT_TO_CONSOLE = true;
+
+        @Comment({"Whether a boss bar should be shown to players while they are on a plot and their messages are sent to plot chat.",
+                "The text can be changed with the lang key \"chat.plot_chat_bossbar\"."})
+        public static boolean PLOT_CHAT_BOSSBAR = false;
+
+        @Comment("The color of the plot chat boss bar. One of: pink, blue, red, green, yellow, purple, white")
+        public static String PLOT_CHAT_BOSSBAR_COLOR = "yellow";
+
+        @Comment("The style of the plot chat boss bar. One of: progress, notched_6, notched_10, notched_12, notched_20")
+        public static String PLOT_CHAT_BOSSBAR_STYLE = "progress";
 
         @Comment({"Whether an action bar message should be send over a chat message for notification purposes such for the ",
                 "notify-enter, notify-leave, greeting or farewell flag."})
@@ -807,26 +820,24 @@ public class Settings extends Config {
         public static boolean COMPONENT_PRESETS = true;
         @Comment("Enable per user locale")
         public static boolean PER_USER_LOCALE = false;
-        @Comment({"The default locale. Before changing the language, make sure you downloaded the appropriate file and put it " +
-                "in the 'lang' folder.",
-                "You can find additional translations here: https://intellectualsites.crowdin.com/plotsquared"
+        @Comment({"The default locale, for example 'de' or 'pt-BR'. Before changing the language, make sure you downloaded the " +
+                "appropriate file and put it in the 'lang' folder.",
+                "You can find translations here: https://github.com/IntellectualSites/PlotSquared/tree/main/translations"
         })
         public static String DEFAULT_LOCALE = "en";
         @Comment("Use UUID cache to complete usernames")
         public static boolean EXTENDED_USERNAME_COMPLETION = true;
-        @Comment("Command aliases that will be tab completed")
+        @Comment({"Only the aliases listed here are tab completed, others are hidden but can still be used.",
+                "Custom aliases can't be added. Supported aliases: plot, plots, p, plotsquared, p2, ps, 2, plotme"})
         public static List<String> TAB_COMPLETED_ALIASES = Arrays.asList(
                 "plot",
                 "plots",
                 "p",
                 "plotsquared",
-                "plot2",
                 "p2",
                 "ps",
                 "2",
-                "plotme",
-                "plotz",
-                "ap"
+                "plotme"
         );
         @Comment("Whether PlotSquared should hook into MvDWPlaceholderAPI or not")
         public static boolean USE_MVDWAPI = true;

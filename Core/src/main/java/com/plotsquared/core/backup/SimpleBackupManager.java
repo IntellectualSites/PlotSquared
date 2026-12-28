@@ -44,7 +44,8 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
- * {@inheritDoc}
+ * Default backup manager, which stores backups of owned plots. Uses the {@code backups} folder
+ * in the plugin directory unless a different path is given
  */
 @Singleton
 public class SimpleBackupManager implements BackupManager {
@@ -98,7 +99,8 @@ public class SimpleBackupManager implements BackupManager {
     @Override
     public void automaticBackup(@Nullable PlotPlayer<?> player, final @NonNull Plot plot, @NonNull Runnable whenDone) {
         final BackupProfile profile;
-        if (!this.shouldAutomaticallyBackup() || (profile = getProfile(plot)) instanceof NullBackupProfile) {
+        if (!this.shouldAutomaticallyBackup() || this.getBackupLimit() == 0
+                || (profile = getProfile(plot)) instanceof NullBackupProfile) {
             whenDone.run();
         } else {
             if (player != null) {
@@ -124,8 +126,8 @@ public class SimpleBackupManager implements BackupManager {
                 } else {
                     if (player != null) {
                         player.sendMessage(TranslatableCaption.of("backups.backup_automatic_finished"));
-                        TaskManager.runTaskAsync(whenDone);
                     }
+                    TaskManager.runTaskAsync(whenDone);
                 }
             });
         }

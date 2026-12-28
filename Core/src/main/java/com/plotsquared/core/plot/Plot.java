@@ -54,6 +54,7 @@ import com.plotsquared.core.plot.flag.types.DoubleFlag;
 import com.plotsquared.core.plot.schematic.Schematic;
 import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.queue.QueueCoordinator;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.PlayerManager;
@@ -79,6 +80,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.lang.ref.Cleaner;
 import java.text.DecimalFormat;
@@ -99,6 +101,7 @@ import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import static com.plotsquared.core.util.entity.EntityCategories.CAP_ANIMAL;
@@ -146,7 +149,7 @@ public class Plot {
      *
      * @deprecated magical
      */
-    @Deprecated
+    @Deprecated(since = "3.1.0")
     public int temp;
     /**
      * List of trusted (with plot permissions).
@@ -182,9 +185,7 @@ public class Plot {
     /**
      * plot owner
      * (Merged plots can have multiple owners)
-     * Direct access is Deprecated: use getOwners()
-     *
-     * @deprecated
+     * Use {@link #getOwners()} instead of accessing this field directly.
      */
     private UUID owner;
     /**
@@ -199,6 +200,13 @@ public class Plot {
      * For persistent metadata use the flag system
      */
     private ConcurrentHashMap<String, Object> meta;
+
+    /**
+     * Number of merges that are still removing the roads around this plot. Not shared with connected plots, as those can
+     * change while a merge is running.
+     */
+    private final AtomicInteger roadRemovals = new AtomicInteger();
+
     /**
      * The cached origin plot.
      * - The origin plot is used for plot grouping and relational data
@@ -604,7 +612,7 @@ public class Plot {
     /**
      * Efficiently get the players currently inside this plot<br>
      * - Will return an empty list if no players are in the plot<br>
-     * - Remember, you can cast a PlotPlayer to its respective implementation (BukkitPlayer, SpongePlayer) to obtain the player object
+     * - Remember, you can cast a PlotPlayer to its respective implementation (e.g. BukkitPlayer) to obtain the player object
      *
      * @return list of PlotPlayer(s) or an empty list
      */
@@ -716,7 +724,7 @@ public class Plot {
      *
      * @return Immutable set of plot owners
      */
-    public @NonNull Set<UUID> getOwners() {
+    public @NonNull @Unmodifiable Set<UUID> getOwners() {
         ImmutableSet.Builder<UUID> owners = ImmutableSet.builder();
         for (Plot plot : getConnectedPlots()) {
             UUID owner = plot.getOwner();
@@ -975,10 +983,10 @@ public class Plot {
      * Sets the denied users for this plot.
      *
      * @param uuids uuids to deny
-     * @deprecated Use {@link Plot#addDenied(UUID)} (UUID)} calling
+     * @deprecated Use {@link Plot#addDenied(UUID)} calling
      *         {@link EventDispatcher#callPlayerDeny(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
-    @Deprecated
+    @Deprecated(since = "7.6.0")
     public void setDenied(final @NonNull Set<UUID> uuids) {
         boolean larger = uuids.size() > getDenied().size();
         HashSet<UUID> intersection;
@@ -1022,7 +1030,7 @@ public class Plot {
      * @deprecated Use {@link Plot#addTrusted(UUID)} calling
      *         {@link EventDispatcher#callPlayerTrust(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
-    @Deprecated
+    @Deprecated(since = "7.6.0")
     public void setTrusted(final @NonNull Set<UUID> uuids) {
         boolean larger = uuids.size() > getTrusted().size();
         HashSet<UUID> intersection = new HashSet<>(larger ? getTrusted() : uuids);
@@ -1054,10 +1062,10 @@ public class Plot {
      * Sets the members for this plot.
      *
      * @param uuids uuids to set member status for
-     * @deprecated Use {@link Plot#addMember(UUID)} (UUID)} (UUID)} calling
+     * @deprecated Use {@link Plot#addMember(UUID)} calling
      *         {@link EventDispatcher#callPlayerAdd(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
-    @Deprecated
+    @Deprecated(since = "7.6.0")
     public void setMembers(final @NonNull Set<UUID> uuids) {
         boolean larger = uuids.size() > getMembers().size();
         HashSet<UUID> intersection = new HashSet<>(larger ? getMembers() : uuids);
@@ -1160,7 +1168,7 @@ public class Plot {
      *
      * @return Immutable set containing the flags associated with the plot
      */
-    public Set<PlotFlag<?, ?>> getFlags() {
+    public @Unmodifiable Set<PlotFlag<?, ?>> getFlags() {
         return ImmutableSet.copyOf(flagContainer.getFlagMap().values());
     }
 
@@ -1294,6 +1302,18 @@ public class Plot {
         return count;
     }
 
+    void addRoadRemoval() {
+        this.roadRemovals.incrementAndGet();
+    }
+
+    void finishRoadRemoval() {
+        this.roadRemovals.decrementAndGet();
+    }
+
+    boolean isRemovingRoads() {
+        return this.roadRemovals.get() > 0;
+    }
+
     /**
      * Returns true if a previous task was running
      *
@@ -1391,9 +1411,9 @@ public class Plot {
 
     /**
      * @return Location of center
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getCenter(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getCenterSynchronous() {
         Location[] corners = getCorners();
         Location top = corners[0];
@@ -1421,9 +1441,9 @@ public class Plot {
 
     /**
      * @return side where players should teleport to
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getSide(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getSideSynchronous() {
         CuboidRegion largest = getLargestRegion();
         int x = (largest.getMaximumPoint().getX() >> 1) - (largest.getMinimumPoint().getX() >> 1) + largest
@@ -1464,9 +1484,9 @@ public class Plot {
 
     /**
      * @return the plot home location
-     * @deprecated May cause synchronous chunk loading
+     * @deprecated May cause synchronous chunk loading, use {@link #getHome(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getHomeSynchronous() {
         BlockLoc home = this.getPosition();
         if (home == null || home.getX() == 0 && home.getZ() == 0) {
@@ -1578,9 +1598,9 @@ public class Plot {
     /**
      * @param member if to get the home for plot members
      * @return location of home for members or visitors
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getDefaultHome(boolean, Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getDefaultHomeSynchronous(final boolean member) {
         Plot plot = this.getBasePlot(false);
         BlockLoc loc = member ? area.defaultHome() : area.nonmemberHome();
@@ -1820,6 +1840,14 @@ public class Plot {
                 e.printStackTrace();
                 return true;
             }
+            if (sch == null) {
+                LOGGER.warn(
+                        "Could not load the schematic '{}' when claiming plot {}. 'schematic.file' in the worlds.yml has to be the"
+                                + " name of a single, existing schematic.",
+                        plotworld.getSchematicFile(),
+                        this
+                );
+            }
             schematicHandler.paste(
                     sch,
                     this,
@@ -1858,9 +1886,9 @@ public class Plot {
 
     /**
      * @return biome at center of plot
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getBiome(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public BiomeType getBiomeSynchronous() {
         final Location location = this.getCenterSynchronous();
         return this.worldUtil.getBiomeSynchronous(location.getWorldName(), location.getX(), location.getZ());
@@ -1987,7 +2015,7 @@ public class Plot {
      * @return new Location[] { bottom, top }
      * @deprecated as merged plots no longer need to be rectangular
      */
-    @Deprecated
+    @Deprecated(since = "3.2.0")
     public Location[] getCorners() {
         if (!this.isMerged()) {
             return new Location[]{this.getBottomAbs(), this.getTopAbs()};
@@ -2000,7 +2028,7 @@ public class Plot {
      * @deprecated in favor of getCorners()[0];<br>
      */
     // Won't remove as suggestion also points to deprecated method
-    @Deprecated
+    @Deprecated(since = "3.2.0")
     public Location getBottom() {
         return this.getCorners()[0];
     }
@@ -2010,7 +2038,7 @@ public class Plot {
      * @deprecated in favor of getCorners()[1];
      */
     // Won't remove as suggestion also points to deprecated method
-    @Deprecated
+    @Deprecated(since = "3.2.0")
     public Location getTop() {
         return this.getCorners()[1];
     }
@@ -2036,7 +2064,7 @@ public class Plot {
      * @return success or not
      */
     public boolean removeDenied(UUID uuid) {
-        if (uuid == DBFunc.EVERYONE && !denied.contains(uuid)) {
+        if (DBFunc.EVERYONE.equals(uuid) && !denied.contains(uuid)) {
             boolean result = false;
             for (UUID other : new HashSet<>(getDenied())) {
                 result = rmvDenied(other) || result;
@@ -2065,7 +2093,7 @@ public class Plot {
      * @return success or not
      */
     public boolean removeTrusted(UUID uuid) {
-        if (uuid == DBFunc.EVERYONE && !trusted.contains(uuid)) {
+        if (DBFunc.EVERYONE.equals(uuid) && !trusted.contains(uuid)) {
             boolean result = false;
             for (UUID other : new HashSet<>(getTrusted())) {
                 result = rmvTrusted(other) || result;
@@ -2097,7 +2125,7 @@ public class Plot {
         if (this.members == null) {
             return false;
         }
-        if (uuid == DBFunc.EVERYONE && !members.contains(uuid)) {
+        if (DBFunc.EVERYONE.equals(uuid) && !members.contains(uuid)) {
             boolean result = false;
             for (UUID other : new HashSet<>(this.members)) {
                 result = rmvMember(other) || result;
@@ -2166,12 +2194,12 @@ public class Plot {
      */
     public void setAlias(String alias) {
         for (Plot current : this.getConnectedPlots()) {
-            String name = this.getSettings().getAlias();
+            String name = current.getSettings().getAlias();
             if (alias == null) {
                 alias = "";
             }
             if (name.equals(alias)) {
-                return;
+                continue;
             }
             current.getSettings().setAlias(alias);
             DBFunc.setAlias(current, alias);
@@ -2396,7 +2424,7 @@ public class Plot {
      *
      * @return a Set of Plots connected to this Plot
      */
-    public Set<Plot> getConnectedPlots() {
+    public @Unmodifiable Set<Plot> getConnectedPlots() {
         if (this.settings == null) {
             return Collections.singleton(this);
         }
@@ -2725,7 +2753,7 @@ public class Plot {
             resultConsumer.accept(true);
         };
         if (this.area.isHomeAllowNonmember() || plot.isAdded(player.getUUID())) {
-            this.getHome(locationConsumer);
+            plot.getHome(locationConsumer);
         } else {
             this.getDefaultHome(false, locationConsumer);
         }
@@ -2793,7 +2821,14 @@ public class Plot {
      */
     public void mergePlot(Plot lesserPlot, boolean removeRoads, @Nullable QueueCoordinator queue) {
         Plot greaterPlot = this;
-        lesserPlot.getPlotModificationManager().removeSign();
+        // Merged plots only keep the sign of their base plot
+        final Plot base = greaterPlot.getBasePlot(false);
+        final Plot otherBase = lesserPlot.getBasePlot(false);
+        if (!base.equals(otherBase)) {
+            final boolean otherFirst = otherBase.id.getY() < base.id.getY()
+                    || otherBase.id.getY() == base.id.getY() && otherBase.id.getX() < base.id.getX();
+            (otherFirst ? base : otherBase).getPlotModificationManager().removeSign();
+        }
         if (lesserPlot.getId().getX() == greaterPlot.getId().getX()) {
             if (lesserPlot.getId().getY() > greaterPlot.getId().getY()) {
                 Plot tmp = lesserPlot;
@@ -2887,20 +2922,74 @@ public class Plot {
     }
 
     public CompletableFuture<Caption> format(final Caption iInfo, PlotPlayer<?> player, final boolean full) {
+        return format(iInfo, player, full, false);
+    }
+
+    /**
+     * Replaces the placeholders of a caption with the information of this plot.
+     *
+     * @param iInfo     the caption to format
+     * @param player    the player to format the caption for
+     * @param full      whether hidden flags and the ratings of all categories are included
+     * @param clickable whether the id, alias, description, flags and added or denied players are clickable. Only use
+     *                  this for captions that aren't written by players
+     * @return the formatted caption
+     * @since 7.7.0
+     */
+    public CompletableFuture<Caption> format(
+            final Caption iInfo, final PlotPlayer<?> player, final boolean full, final boolean clickable
+    ) {
         final CompletableFuture<Caption> future = new CompletableFuture<>();
         int num = this.getConnectedPlots().size();
-        ComponentLike alias = !this.getAlias().isEmpty() ?
+        final Plot currentPlot = clickable ? player.getCurrentPlot() : null;
+        final boolean standingOnPlot = currentPlot != null && this.hasOwner() && this.getConnectedPlots().contains(currentPlot);
+        final boolean plotOwner = this.isOwner(player.getUUID());
+        Component alias = !this.getAlias().isEmpty() ?
                 Component.text(this.getAlias()) :
                 TranslatableCaption.of("info.none").toComponent(player);
+        if (standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_ADMIN_ALIAS_SET))
+                && player.hasPermission("plots.alias")
+                && player.hasPermission(Permission.PERMISSION_ALIAS_SET)) {
+            alias = ComponentHelper.suggestCommand(alias, "/plot alias set <alias>");
+        }
+        final Component finalAlias = alias;
+        final boolean flagInfo = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_SET_FLAG_OTHER))
+                && player.hasPermission("plots.flag")
+                && player.hasPermission("plots.flag.info");
+        final boolean editDescription = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND.format("setdescription")))
+                && player.hasPermission("plots.set.desc");
+        final boolean setFlag = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_SET_FLAG_OTHER))
+                && player.hasPermission("plots.flag")
+                && player.hasPermission(Permission.PERMISSION_SET_FLAG);
+        final boolean editAdded = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_TRUST));
+        final boolean editTrusted = editAdded && player.hasPermission(Permission.PERMISSION_TRUST);
+        final boolean editMembers = editAdded && player.hasPermission(Permission.PERMISSION_ADD);
+        final boolean editDenied = standingOnPlot
+                && (plotOwner || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_DENY))
+                && player.hasPermission(Permission.PERMISSION_DENY);
         Location bot = this.getCorners()[0];
         PlotSquared.platform().worldUtil().getBiome(
                 Objects.requireNonNull(this.getWorldName()),
                 bot.getX(),
                 bot.getZ(),
                 biome -> {
-                    ComponentLike trusted = PlayerManager.getPlayerList(this.getTrusted(), player);
-                    ComponentLike members = PlayerManager.getPlayerList(this.getMembers(), player);
-                    ComponentLike denied = PlayerManager.getPlayerList(this.getDenied(), player);
+                    Component trusted = PlayerManager.getPlayerList(this.getTrusted(), player);
+                    if (editTrusted) {
+                        trusted = ComponentHelper.suggestCommand(trusted, "/plot trust <player>");
+                    }
+                    Component members = PlayerManager.getPlayerList(this.getMembers(), player);
+                    if (editMembers) {
+                        members = ComponentHelper.suggestCommand(members, "/plot add <player>");
+                    }
+                    Component denied = PlayerManager.getPlayerList(this.getDenied(), player);
+                    if (editDenied) {
+                        denied = ComponentHelper.suggestCommand(denied, "/plot deny <player>");
+                    }
                     ComponentLike seen;
                     ExpireManager expireManager = PlotSquared.platform().expireManager();
                     if (Settings.Enabled_Components.PLOT_EXPIRY && expireManager != null) {
@@ -2918,16 +3007,28 @@ public class Plot {
                         seen = TranslatableCaption.of("info.never").toComponent(player);
                     }
 
-                    ComponentLike description = TranslatableCaption.of("info.plot_no_description").toComponent(player);
+                    Component description = TranslatableCaption.of("info.plot_no_description").toComponent(player);
                     String descriptionValue = this.getFlag(DescriptionFlag.class);
                     if (!descriptionValue.isEmpty()) {
                         description = Component.text(descriptionValue);
                     }
+                    if (editDescription) {
+                        description = ComponentHelper.suggestCommand(description, "/plot desc <description>");
+                    }
 
-                    ComponentLike flags;
+                    Component flags;
                     Collection<PlotFlag<?, ?>> flagCollection = this.getApplicableFlags(true);
+                    if (!full) {
+                        flagCollection = flagCollection.stream()
+                                .filter(flag -> Settings.General.HIDDEN_PLOT_INFO_FLAGS.stream()
+                                        .noneMatch(flag.getName()::equalsIgnoreCase))
+                                .toList();
+                    }
                     if (flagCollection.isEmpty()) {
                         flags = TranslatableCaption.of("info.none").toComponent(player);
+                        if (setFlag) {
+                            flags = ComponentHelper.suggestCommand(flags, "/plot flag set <flag>");
+                        }
                     } else {
                         TextComponent.Builder flagBuilder = Component.text();
                         String prefix = "";
@@ -2944,7 +3045,12 @@ public class Plot {
                                             TranslatableCaption.of("info.plot_flag_list").getComponent(player)
                                     ),
                                     TagResolver.builder()
-                                            .tag("flag", Tag.inserting(Component.text(flag.getName())))
+                                            .tag("flag", Tag.selfClosingInserting(flagInfo
+                                                    ? ComponentHelper.runCommand(
+                                                            Component.text(flag.getName()),
+                                                            "/plot flag info " + flag.getName()
+                                                    )
+                                                    : Component.text(flag.getName())))
                                             .tag("value", Tag.inserting(Component.text(CaptionUtility.formatRaw(
                                                     player,
                                                     value.toString()
@@ -2987,18 +3093,22 @@ public class Plot {
                     sdf.setTimeZone(TimeZone.getTimeZone(Settings.Timeformat.TIME_ZONE));
                     String newDate = sdf.format(creationDate);
 
-                    tagBuilder.tag("id", Tag.inserting(Component.text(getId().toString())));
-                    tagBuilder.tag("alias", Tag.inserting(alias));
+                    Component id = Component.text(getId().toString());
+                    if (clickable && this.getArea() != null) {
+                        id = ComponentHelper.runCommand(id, "/plot visit " + this.getArea() + ";" + this.getId());
+                    }
+                    tagBuilder.tag("id", Tag.selfClosingInserting(id));
+                    tagBuilder.tag("alias", Tag.selfClosingInserting(finalAlias));
                     tagBuilder.tag("num", Tag.inserting(Component.text(num)));
-                    tagBuilder.tag("desc", Tag.inserting(description));
+                    tagBuilder.tag("desc", Tag.selfClosingInserting(description));
                     tagBuilder.tag("biome", Tag.inserting(Component.text(biome.toString().toLowerCase())));
                     tagBuilder.tag("owner", Tag.inserting(owner));
-                    tagBuilder.tag("members", Tag.inserting(members));
+                    tagBuilder.tag("members", Tag.selfClosingInserting(members));
                     tagBuilder.tag("player", Tag.inserting(Component.text(player.getName())));
-                    tagBuilder.tag("trusted", Tag.inserting(trusted));
-                    tagBuilder.tag("denied", Tag.inserting(denied));
+                    tagBuilder.tag("trusted", Tag.selfClosingInserting(trusted));
+                    tagBuilder.tag("denied", Tag.selfClosingInserting(denied));
                     tagBuilder.tag("seen", Tag.inserting(seen));
-                    tagBuilder.tag("flags", Tag.inserting(flags));
+                    tagBuilder.tag("flags", Tag.selfClosingInserting(flags));
                     tagBuilder.tag("creationdate", Tag.inserting(Component.text(newDate)));
                     tagBuilder.tag("build", Tag.inserting(Component.text(build)));
                     tagBuilder.tag("size", Tag.inserting(Component.text(getConnectedPlots().size())));

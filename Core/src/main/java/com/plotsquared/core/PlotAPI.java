@@ -50,7 +50,20 @@ import java.util.UUID;
  * <li>{@link PlotSquared}</li>
  * </ul>
  *
- * @version 6
+ * <p>Get the plots of a player and listen to PlotSquared events:
+ * {@snippet lang = "java":
+ * PlotAPI plotAPI = new PlotAPI();
+ *
+ * PlotPlayer<?> player = plotAPI.wrapPlayer(uuid);
+ * if (player != null) {
+ *     Set<Plot> plots = plotAPI.getPlayerPlots(player);
+ * }
+ *
+ * plotAPI.registerListener(new ServerPlotListener());
+ * }
+ *
+ * @see PlotQuery
+ * @see #registerListener(Object)
  */
 @SuppressWarnings({"unused", "WeakerAccess"})
 public class PlotAPI {
@@ -107,7 +120,7 @@ public class PlotAPI {
     /**
      * Gets the block/biome set queue
      *
-     * @return GlobalBlockQueue.IMP
+     * @return the global block queue
      */
     public @NonNull GlobalBlockQueue getBlockQueue() {
         return PlotSquared.platform().globalBlockQueue();
@@ -176,9 +189,7 @@ public class PlotAPI {
     /**
      * Gets the PlotPlayer for a UUID.
      *
-     * <p><i>Please note that PlotSquared can be configured to provide
-     * different UUIDs than Bukkit</i>
-     *
+     * @apiNote PlotSquared can be configured to provide different UUIDs than Bukkit
      * @param uuid the uuid of the player to wrap
      * @return a {@link PlotPlayer}
      */
@@ -197,7 +208,20 @@ public class PlotAPI {
     }
 
     /**
-     * Registers a listener for PlotSquared Events
+     * Registers a listener for PlotSquared Events. Listener methods take the event as their only parameter and are annotated
+     * with {@link com.google.common.eventbus.Subscribe}, not with the event handler annotation of the platform.
+     * {@snippet lang = "java":
+     * public class ServerPlotListener {
+     *
+     *     @Subscribe
+     *     public void onPlotDelete(PlotDeleteEvent event) {
+     *         if (event.getPlot().getFlag(ServerPlotFlag.class)) {
+     *             event.setEventResult(Result.DENY);
+     *         }
+     *     }
+     *
+     * }
+     * }
      *
      * @param listener the listener class to register
      * @see EventDispatcher#registerListener(Object)

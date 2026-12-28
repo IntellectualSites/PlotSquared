@@ -26,6 +26,9 @@ import java.util.UUID;
 /**
  * Called when a player is going to be removed from a plot (could be removed from added, trusted, or denied)
  *
+ * @see com.plotsquared.core.events.post.PostPlayerPlotAddedEvent
+ * @see com.plotsquared.core.events.post.PostPlayerPlotTrustedEvent
+ * @see com.plotsquared.core.events.post.PostPlayerPlotDeniedEvent
  * @since 7.6.0
  */
 public class PlayerPlotRemoveEvent extends PlayerPlotAddRemoveCancellableEvent {

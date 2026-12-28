@@ -21,18 +21,24 @@ package com.plotsquared.core.command;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.comment.CommentInbox;
 import com.plotsquared.core.plot.comment.CommentManager;
 import com.plotsquared.core.plot.comment.PlotComment;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.StringMan;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedList;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 @CommandDeclaration(command = "comment",
         aliases = {"msg"},
@@ -47,7 +53,7 @@ public class Comment extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))
+                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                             .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                             .build()
             );
@@ -69,7 +75,7 @@ public class Comment extends SubCommand {
                 player.sendMessage(
                         TranslatableCaption.of("comment.comment_syntax"),
                         TagResolver.builder()
-                                .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))
+                                .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                                 .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                                 .build()
                 );
@@ -83,7 +89,7 @@ public class Comment extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))
+                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                             .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                             .build()
             );
@@ -106,7 +112,7 @@ public class Comment extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(Component.text("/plot comment [X;Z]")))
+                            .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
                             .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
                             .build()
             );
@@ -114,13 +120,29 @@ public class Comment extends SubCommand {
         }
 
         for (final PlotPlayer<?> pp : PlotSquared.platform().playerManager().getPlayers()) {
-            if (pp.getAttribute("chatspy")) {
+            if (pp.getAttribute("chatspy") && pp.hasPermission(Permission.PERMISSION_ADMIN_COMMANDS_CHATSPY)) {
                 pp.sendMessage(StaticCaption.of("/plot comment " + StringMan.join(args, " ")));
             }
         }
 
         player.sendMessage(TranslatableCaption.of("comment.comment_added"));
         return true;
+    }
+
+    @Override
+    public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
+        // A trailing space is either passed as an empty last argument or, by the async tab completion, only indicated by "space"
+        final int completedArgs = space ? args.length : args.length - 1;
+        if (completedArgs > 0) {
+            return Collections.emptyList();
+        }
+        final String input = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        return CommentManager.inboxes.keySet().stream()
+                .filter(inbox -> inbox.startsWith(input))
+                .sorted()
+                .map(inbox -> new Command(null, true, inbox, "", RequiredType.PLAYER, CommandCategory.CHAT) {
+                })
+                .collect(Collectors.toCollection(LinkedList::new));
     }
 
 }

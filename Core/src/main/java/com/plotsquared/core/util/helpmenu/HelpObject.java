@@ -22,27 +22,29 @@ import com.plotsquared.core.command.Argument;
 import com.plotsquared.core.command.Command;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.player.PlotPlayer;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.StringMan;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.jetbrains.annotations.NotNull;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 public class HelpObject implements ComponentLike {
 
     private final Component rendered;
 
     public HelpObject(final Command command, final String label, final PlotPlayer<?> audience) {
-        this.rendered = TranslatableCaption.of("help.help_item").toComponent(audience, TagResolver.builder()
-                .tag("usage", Tag.inserting(Component.text(command.getUsage().replace("{label}", label))))
+        final String usage = command.getUsage().replace("{label}", label);
+        this.rendered = ComponentHelper.suggestCommand(TranslatableCaption.of("help.help_item").toComponent(audience, TagResolver.builder()
+                .tag("usage", Tag.inserting(Component.text(usage)))
                 .tag("alias", Tag.inserting(Component.text(
                         command.getAliases().isEmpty() ? "" : StringMan.join(command.getAliases(), " | ")
                 )))
                 .tag("desc", Tag.inserting(command.getDescription().toComponent(audience)))
                 .tag("arguments", Tag.inserting(Component.text(buildArgumentList(command.getRequiredArguments()))))
                 .tag("label", Tag.inserting(Component.text(label)))
-                .build());
+                .build()), usage);
     }
 
     private String buildArgumentList(final Argument<?>[] arguments) {
@@ -58,7 +60,7 @@ public class HelpObject implements ComponentLike {
     }
 
     @Override
-    public @NotNull Component asComponent() {
+    public @NonNull Component asComponent() {
         return this.rendered;
     }
 

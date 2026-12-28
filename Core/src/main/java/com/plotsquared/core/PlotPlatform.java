@@ -22,7 +22,6 @@ import cloud.commandframework.services.ServicePipeline;
 import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.TypeLiteral;
-import com.intellectualsites.annotations.DoNotUse;
 import com.plotsquared.core.backup.BackupManager;
 import com.plotsquared.core.configuration.caption.LocaleHolder;
 import com.plotsquared.core.generator.GeneratorWrapper;
@@ -48,6 +47,7 @@ import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.io.File;
 
@@ -344,13 +344,21 @@ public interface PlotPlatform<P> extends LocaleHolder {
      * @return worldedit implementations
      * @since 6.3.0
      */
-    @DoNotUse
+    @ApiStatus.Internal
     @NonNull String worldEditImplementations();
 
     /**
      * Load the caption maps
      */
     void copyCaptionMaps();
+
+    /**
+     * Resend the available commands to all online players, e.g. after the tab completed aliases have changed
+     *
+     * @since 7.7.0
+     */
+    default void updateCommands() {
+    }
 
     /**
      * Get the {@link PermissionHandler} implementation for the platform

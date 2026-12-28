@@ -18,17 +18,20 @@
  */
 package com.plotsquared.core.command;
 
+import com.google.inject.Inject;
 import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
-import com.plotsquared.core.util.StringMan;
+import com.plotsquared.core.util.ComponentHelper;
+import com.plotsquared.core.util.EconHandler;
 import com.sk89q.worldedit.command.util.SuggestionHelper;
 import com.sk89q.worldedit.world.biome.BiomeType;
 import com.sk89q.worldedit.world.biome.BiomeTypes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.Collection;
 import java.util.Locale;
@@ -42,6 +45,13 @@ import java.util.stream.Collectors;
         requiredType = RequiredType.NONE)
 public class Biome extends SetCommand {
 
+    private final EconHandler econHandler;
+
+    @Inject
+    public Biome(final @NonNull EconHandler econHandler) {
+        this.econHandler = econHandler;
+    }
+
     @Override
     public boolean set(final PlotPlayer<?> player, final Plot plot, final String value) {
         BiomeType biome = null;
@@ -49,14 +59,26 @@ public class Biome extends SetCommand {
             biome = BiomeTypes.get(value.toLowerCase());
         } catch (final Exception ignore) {
         }
+        final double price = CommandPrice.get(this.econHandler, player, plot, "biome");
         if (biome == null) {
             String separator = TranslatableCaption.of("blocklist.block_list_separator").getComponent(player);
             player.sendMessage(TranslatableCaption.of("biome.need_biome"));
             player.sendMessage(
                     StaticCaption.of(
                             TranslatableCaption.of("commandconfig.subcommand_set_options_header_only").getComponent(player)
-                                    + StringMan.join(BiomeType.REGISTRY.values(), separator)
-                    )
+                                    + BiomeType.REGISTRY.values().stream()
+                                    .map(type -> type.getId().replace("minecraft:", ""))
+                                    .sorted()
+                                    .map(name -> "<biome:'" + name + "'>")
+                                    .collect(Collectors.joining(separator))
+                    ),
+                    TagResolver.resolver("biome", (arguments, context) -> {
+                        final String name = arguments.popOr("Missing biome").value();
+                        final String command = "/plot biome " + name;
+                        return Tag.selfClosingInserting(price > 0d
+                                ? ComponentHelper.suggestCommand(Component.text(name), command)
+                                : ComponentHelper.runCommand(Component.text(name), command));
+                    })
             );
             return false;
         }
@@ -68,6 +90,10 @@ public class Biome extends SetCommand {
             player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return false;
         }
+        if (!CommandPrice.checkAffordable(this.econHandler, player, price)) {
+            return false;
+        }
+        CommandPrice.withdraw(this.econHandler, player, price);
         plot.addRunning();
         plot.getPlotModificationManager().setBiome(biome, () -> {
             plot.removeRunning();

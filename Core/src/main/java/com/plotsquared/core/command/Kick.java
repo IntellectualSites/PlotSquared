@@ -86,7 +86,7 @@ public class Kick extends SubCommand {
             } else {
                 Set<PlotPlayer<?>> players = new HashSet<>();
                 for (UUID uuid : uuids) {
-                    if (uuid == DBFunc.EVERYONE) {
+                    if (DBFunc.EVERYONE.equals(uuid)) {
                         for (PlotPlayer<?> pp : plot.getPlayersInPlot()) {
                             if (pp == player || pp.hasPermission(Permission.PERMISSION_ADMIN_ENTRY_DENIED)) {
                                 continue;

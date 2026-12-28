@@ -21,6 +21,7 @@ package com.plotsquared.bukkit.managers;
 import com.google.inject.Singleton;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.WorldCreator;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -32,7 +33,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  *         in favor of the build in setup wizard.
  *         However, this class will be kept around for a while, given it's not a maintenance burden.
  */
-@Deprecated
+@Deprecated(forRemoval = true, since = "6.0.0")
 @Singleton
 public class MultiverseWorldManager extends BukkitWorldManager {
 
@@ -40,14 +41,15 @@ public class MultiverseWorldManager extends BukkitWorldManager {
     public @Nullable World handleWorldCreation(final @NonNull String worldName, final @Nullable String generator) {
         // First let Bukkit register the world
         this.setGenerator(worldName, generator);
+        final World world = Bukkit.createWorld(new WorldCreator(worldName).generator(generator));
         // Then we send the console command
-        final StringBuilder commandBuilder = new StringBuilder("mv create ")
+        final StringBuilder commandBuilder = new StringBuilder("mv import ")
                 .append(worldName).append(" normal");
         if (generator != null) {
             commandBuilder.append(" -g ").append(generator);
         }
         Bukkit.getServer().dispatchCommand(Bukkit.getServer().getConsoleSender(), commandBuilder.toString());
-        return Bukkit.getWorld(worldName);
+        return world;
     }
 
     @Override

@@ -26,12 +26,14 @@ import java.util.UUID;
 /**
  * Called when a plot trusted user is added/removed
  *
+ * @see com.plotsquared.core.events.PlayerPlotTrustEvent
+ * @see com.plotsquared.core.events.PlayerPlotRemoveEvent
  * @since 7.6.0
  */
 public final class PostPlayerPlotTrustedEvent extends PostPlayerPlotAddRemoveEvent {
 
     /**
-     * PlayerPlotTrustedEvent: Called when a plot trusted user is added/removed
+     * PostPlayerPlotTrustedEvent: Called when a plot trusted user is added/removed
      *
      * @param initiator Player that initiated the event
      * @param plot      Plot in which the event occurred

@@ -23,9 +23,12 @@ import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.player.MetaDataAccess;
 import com.plotsquared.core.player.PlayerMetaDataKeys;
 import com.plotsquared.core.player.PlotPlayer;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.task.TaskManager;
 import com.plotsquared.core.util.task.TaskTime;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -50,14 +53,25 @@ public class CmdConfirm {
             final PlotPlayer<?> player, String commandStr,
             final Runnable runnable
     ) {
+        addPending(player, commandStr == null ? null : Component.text(commandStr), runnable);
+    }
+
+    static void addPending(
+            final PlotPlayer<?> player, final @Nullable Component command,
+            final Runnable runnable
+    ) {
         removePending(player);
-        if (commandStr != null) {
+        if (command != null) {
             player.sendMessage(
                     TranslatableCaption.of("confirm.requires_confirm"),
                     TagResolver.builder()
-                            .tag("command", Tag.inserting(Component.text(commandStr)))
+                            .tag("command", Tag.inserting(command))
                             .tag("timeout", Tag.inserting(Component.text(Settings.Confirmation.CONFIRMATION_TIMEOUT_SECONDS)))
-                            .tag("value", Tag.inserting(Component.text("/plot confirm")))
+                            .tag("value", Tag.selfClosingInserting(Component.text("/plot confirm")
+                                    .clickEvent(ClickEvent.runCommand(ComponentHelper.visibleCommand("/plot confirm")))
+                                    .hoverEvent(HoverEvent.showText(TranslatableCaption
+                                            .of("confirm.confirm_hover")
+                                            .toComponent(player)))))
                             .build()
             );
         }
