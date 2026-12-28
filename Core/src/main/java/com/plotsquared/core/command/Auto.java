@@ -232,9 +232,10 @@ public class Auto extends SubCommand {
      * {@code /plot auto}. Does nothing if the player already owns a plot or is not allowed to use the command.
      *
      * @param player the player who joined
+     * @since TODO
      */
     public void claimOnFirstJoin(final @NonNull PlotPlayer<?> player) {
-        if (!player.getPlots().isEmpty() || !canExecute(player, false)) {
+        if (!player.getPlots().isEmpty()) {
             return;
         }
         final String world = Settings.Claim.AUTO_CLAIM_ON_FIRST_JOIN_WORLD;
@@ -248,6 +249,10 @@ public class Auto extends SubCommand {
         if (plotArea == null) {
             LOGGER.warn("Could not claim a plot for {} on first join, please set 'auto-claim-on-first-join-world' to a valid "
                     + "plot area", player.getName());
+            return;
+        }
+        // The player might have joined in another world, so check the permission in the world of the plot area
+        if (!player.hasPermission(plotArea.getWorldName(), getPermission())) {
             return;
         }
         autoClaim(player, plotArea, new String[0]);
@@ -343,12 +348,13 @@ public class Auto extends SubCommand {
                 return true;
             }
         }
+        double cost = 0d;
         if (this.econHandler != null && plotarea.useEconomy() && !player.hasPermission(Permission.PERMISSION_ADMIN_BYPASS_ECON)) {
             PlotExpression costExp = plotarea.getPrices().get("claim");
             PlotExpression mergeCostExp = plotarea.getPrices().get("merge");
             int size = sizeX * sizeZ;
             double mergeCost = size <= 1 || mergeCostExp == null ? 0d : mergeCostExp.evaluate(size);
-            double cost = costExp.evaluate(Settings.Limit.GLOBAL ?
+            cost = costExp.evaluate(Settings.Limit.GLOBAL ?
                     player.getPlotCount() :
                     player.getPlotCount(plotarea.getWorldName()));
             cost = size * cost + mergeCost;
@@ -370,11 +376,6 @@ public class Auto extends SubCommand {
                     );
                     return false;
                 }
-                this.econHandler.withdrawMoney(player, cost);
-                player.sendMessage(
-                        TranslatableCaption.of("economy.removed_balance"),
-                        TagResolver.resolver("money", Tag.inserting(Component.text(this.econHandler.format(cost))))
-                );
             }
         }
 
@@ -388,7 +389,15 @@ public class Auto extends SubCommand {
         if (plots.isEmpty()) {
             player.sendMessage(TranslatableCaption.of("errors.no_free_plots"));
             return false;
-        } else if (plots.size() == 1) {
+        }
+        if (cost > 0d) {
+            this.econHandler.withdrawMoney(player, cost);
+            player.sendMessage(
+                    TranslatableCaption.of("economy.removed_balance"),
+                    TagResolver.resolver("money", Tag.inserting(Component.text(this.econHandler.format(cost))))
+            );
+        }
+        if (plots.size() == 1) {
             this.claimSingle(player, plots.get(0), plotarea, schematic);
         } else {
             final Iterator<Plot> plotIterator = plots.iterator();

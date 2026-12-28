@@ -625,7 +625,10 @@ public class Settings extends Config {
         public static int
                 MAX_AUTO_AREA = 4;
         @Comment({"Automatically claim a plot for players joining the server for the first time",
-                "This works like `/plot auto`, so the `plots.auto` permission, plot limits and claim prices apply"})
+                "This works like `/plot auto`, so the `plots.auto` permission, plot limits and claim prices apply",
+                "The permission is checked in the plot world, but the `plots.plot.<number>` limit in the world the player joins in",
+                "Players are teleported to the plot if `teleport.on_auto` is enabled, which can interfere with spawn or tutorial plugins",
+                "This is only tried once, players who leave right away or can't afford the plot don't get another attempt"})
         public static boolean AUTO_CLAIM_ON_FIRST_JOIN = false;
         @Comment({"The plot world to use for `auto-claim-on-first-join`, or `world;area` if the world has multiple plot areas",
                 "Can be left empty if there is only one plot area"})
