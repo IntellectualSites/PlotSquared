@@ -356,7 +356,10 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
 
         // Do stuff that was previously done in PlotSquared
         // Kill entities
-        if (Settings.Enabled_Components.KILL_ROAD_MOBS || Settings.Enabled_Components.KILL_ROAD_VEHICLES) {
+        if (Settings.Enabled_Components.KILL_ROAD_MOBS
+                || Settings.Enabled_Components.KILL_ROAD_VEHICLES
+                || Settings.Enabled_Components.KILL_ROAD_ITEMS
+                || Settings.Enabled_Components.KILL_ROAD_PROJECTILES) {
             this.runEntityTask();
         }
 
@@ -813,7 +816,6 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                         case "LEASH_KNOT":
                         case "FIREWORK_ROCKET":
                         case "LIGHTNING_BOLT":
-                        case "WITHER_SKULL":
                         case "UNKNOWN":
                         case "PLAYER":
                             // non moving / unmovable
@@ -876,9 +878,16 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                         case "SMALL_FIREBALL":
                         case "FIREBALL":
                         case "DRAGON_FIREBALL":
+                        case "WITHER_SKULL":
+                            if (Settings.Enabled_Components.KILL_ROAD_PROJECTILES
+                                    && BukkitUtil.adapt(entity.getLocation()).isUnownedPlotArea()) {
+                                this.removeRoadEntity(entity, iterator);
+                            }
+                            // not affected by gravity, may never hit anything
+                            continue;
                         case "ITEM":
                             if (Settings.Enabled_Components.KILL_ROAD_ITEMS
-                                    && plotArea.getOwnedPlotAbs(BukkitUtil.adapt(entity.getLocation())) == null) {
+                                    && BukkitUtil.adapt(entity.getLocation()).isUnownedPlotArea()) {
                                 this.removeRoadEntity(entity, iterator);
                             }
                             // dropped item
