@@ -514,7 +514,8 @@
   "flags.flag_category_mixed": "<gray>Flagi o mieszanej wartości</gray>",
   "flags.flag_description_entity_cap": "<gray>Ustaw ten parametr na liczbę całkowitą, aby ograniczyć ilość obiektów na działce.</gray>",
   "flags.flag_description_explosion": "<gray>Ustaw na `true` aby włączyć eksplozje na działce lub `false` aby je wyłączyć.</gray>",
-  "flags.flag_description_music": "<gray>Ustaw identyfikator dysku muzycznego (nazwa elementu), aby odtwarzać dysk muzyczny w obrębie działki</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Ustaw na `true` aby włączyć lot na działce, gdy w trybie przetrwania lub przygody</gray>\n<gray>Ustaw na `default` aby użyć domyślnej gry, i `false`, aby całkowicie wyłączyć lot.</gray>",
   "flags.flag_description_untrusted": "<gray>Ustaw na `false` aby uniemożliwić niezaufanym graczom odwiedzanie działki.</gray>",
   "flags.flag_description_deny_exit": "<gray>Ustaw na `true` aby uniemożliwić graczom opuszczanie wykresu.</gray>",
@@ -616,7 +617,8 @@
   "flags.flag_error_long": "Wartość flagi musi być liczbą dodatnią całkowitą (dozwolone są duże liczby).",
   "flags.flag_error_invalid_block": "Podana wartość nie jest poprawną kategorią bloku lub bloku.",
   "flags.flag_error_double": "Wartość flagi musi być liczbą dziesiętną.",
-  "flags.flag_error_music": "Wartość flagi musi być prawidłowym ID płyty muzycznej.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Wartość flagi musi być w formacie </red><grey>\"Tytuł\" \"Podtytuł\"</grey><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -710,5 +712,7 @@
   "plotjukebox.jukebox_header": "Działka Jukebox",
   "plotjukebox.click_to_play": "<green>Kliknij aby zagrać!</green>",
   "plotjukebox.cancel_music": "<gold>Anuluj muzykę</gold>",
-  "plotjukebox.reset_music": "<red>Kliknij, aby usunąć muzykę!</red>"
+  "plotjukebox.reset_music": "<red>Kliknij, aby usunąć muzykę!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

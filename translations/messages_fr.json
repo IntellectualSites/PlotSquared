@@ -514,7 +514,8 @@
   "flags.flag_category_mixed": "<gray>Mixed Value Flags</gray>",
   "flags.flag_description_entity_cap": "<gray>Définissez ce paramètre à un nombre entier afin de limiter le nombre d'entités au sein de la parcelle.</gray>",
   "flags.flag_description_explosion": "<gray>Définissez ce paramètre à `true` pour autoriser les explosions au sein de la parcelle, et à `false` pour les interdire.</gray>",
-  "flags.flag_description_music": "<gray>Définissez ce paramètre à l'identifiant d'un disque de musique (son nom) afin de le jouer au sein de la parcelle.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Définissez ce paramètre à `true` pour autoriser le vol au sein de la parcelle, pour tous les modes de jeu</gray>\n<gray>, à `default` pour l'autorisation en fonction du mode de jeu, et à `false` pour le désactiver entièrement.</gray>",
   "flags.flag_description_untrusted": "<gray>Définissez ce paramètre à `false` afin d'interdire l'accès à la parcelle pour les joueurs qui ne sont pas de confiance.</gray>",
   "flags.flag_description_deny_exit": "<gray>Définissez ce paramètre à `true` afin d'empêcher les joueurs de sortir de la parcelle.</gray>",
@@ -616,7 +617,8 @@
   "flags.flag_error_long": "La valeur de ce paramètre doit être un nombre entier positif (grands nombres autorisés).",
   "flags.flag_error_invalid_block": "La valeur fournie n'est ni un bloc ni une catégorie de blocs valide.",
   "flags.flag_error_double": "La valeur de ce paramètre doit être un nombre décimal.",
-  "flags.flag_error_music": "La valeur de ce paramètre doit être un ID de disque de musique valide.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "La valeur du paramètre doit suivre le format suivant </red><gray>\"Un titre\" \"Le sous-titre\"</gray><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -710,5 +712,7 @@
   "plotjukebox.jukebox_header": "Jukebox de Parcelle",
   "plotjukebox.click_to_play": "<green>Cliquez pour jouer !</green>",
   "plotjukebox.cancel_music": "<gold>Annuler la musique</gold>",
-  "plotjukebox.reset_music": "<red>Cliquez pour supprimer la musique !</red>"
+  "plotjukebox.reset_music": "<red>Cliquez pour supprimer la musique !</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

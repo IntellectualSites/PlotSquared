@@ -514,7 +514,8 @@
   "flags.flag_category_mixed": "<gray>Flags de Valor Mixto</gray>",
   "flags.flag_description_entity_cap": "<gray>Pon un valor entero para limitar la cantidad de entidades en la parcela.</gray>",
   "flags.flag_description_explosion": "<gray>Pon `true` para habilitar explosiones en esta parcela, y `false` para deshabilitarlas.</gray>",
-  "flags.flag_description_music": "<gray>Set to a music disk ID (item name) to play the music disc inside the plot.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Pon `true` para habilitar el vuelo dentro de la parcela estando en Survival o Aventura</gray>\n<gray>Pon `default` para usar el GameMode predefinido, y `false` para deshabilitar el vuelo de manera completa.</gray>",
   "flags.flag_description_untrusted": "<gray>Pon `false` para prevenir que los jugadores no confiados visiten la parcela.</gray>",
   "flags.flag_description_deny_exit": "<gray>Pon `true` para prevenir que los jugadores salgan de la parcela.</gray>",
@@ -616,7 +617,8 @@
   "flags.flag_error_long": "El valor del Flag debe ser un número entero positivo (se permiten números largos).",
   "flags.flag_error_invalid_block": "El valor indicado no es un bloque o categoría de bloques válido.",
   "flags.flag_error_double": "El valor del flag debe ser un número decimal válido.",
-  "flags.flag_error_music": "El valor del flag debe ser un ID de disco musical válido.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Asegurate de que los valores de <yellow> Flag </yellow> deben estar de la siguiente manera: </red><gray>\"Titulo\" \"Subtitulo\"</gray><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -710,5 +712,7 @@
   "plotjukebox.jukebox_header": "Caja de música de parcela",
   "plotjukebox.click_to_play": "<green>Click para reproducir!</green>",
   "plotjukebox.cancel_music": "<gold>Cancelar música</gold>",
-  "plotjukebox.reset_music": "<red>Click para sacar la música!</red>"
+  "plotjukebox.reset_music": "<red>Click para sacar la música!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

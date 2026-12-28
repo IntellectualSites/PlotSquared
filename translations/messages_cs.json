@@ -514,7 +514,8 @@
   "flags.flag_category_mixed": "<gray>Mixed Value vlajky</gray>",
   "flags.flag_description_entity_cap": "<gray>Nastavte celočíselnou hodnotu pro omezení počtu entit na ploše.</gray>",
   "flags.flag_description_explosion": "<gray>Nastavte na `true` pro povolení explozí na ploše a `false` pro jejich vypnutí</gray>",
-  "flags.flag_description_music": "<gray>Set to a music disk ID (item name) to play the music disc inside the plot.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Nastavte na `true` pro povolení létání na ploše v režimu survival nebo adventure</gray>\n<gray>nastavte na `default` pro použití výchozího gamemode, a `false` pro úplné vypnutí letu.</gray>",
   "flags.flag_description_untrusted": "<gray>Nastavte na `false` pro zakázání nedůvěryhodných hráčů navštívit plochu.</gray>",
   "flags.flag_description_deny_exit": "<gray>Nastavte na `true` pro zakázání hráčům opustit plochu.</gray>",
@@ -616,7 +617,8 @@
   "flags.flag_error_long": "Hodnota vlajky musí být celé kladné číslo (povolena velká čísla).",
   "flags.flag_error_invalid_block": "Zadaná hodnota není platnou kategorii bloku nebo bloku.",
   "flags.flag_error_double": "Hodnota vlajky musí být desetinné číslo.",
-  "flags.flag_error_music": "Hodnota vlajky musí být platné ID music disku.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Hodnota vlajky musí být ve formátu </red><grey>\"Titulek\" \"Podtitulek\"</grey><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -710,5 +712,7 @@
   "plotjukebox.jukebox_header": "Jukebox Plochy",
   "plotjukebox.click_to_play": "<green>Klikněte pro hraní!</green>",
   "plotjukebox.cancel_music": "<gold>Zrušit hudbu</gold>",
-  "plotjukebox.reset_music": "<red>Klikněte pro odstranění hudby!</red>"
+  "plotjukebox.reset_music": "<red>Klikněte pro odstranění hudby!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

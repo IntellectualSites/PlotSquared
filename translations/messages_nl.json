@@ -514,7 +514,8 @@
   "flags.flag_category_mixed": "<gray>Gemengde waarden vlaggen</gray>",
   "flags.flag_description_entity_cap": "<gray>Zet op een gehele waarde om het aantal entiteiten op het plot te beperken.</gray>",
   "flags.flag_description_explosion": "<gray>Zet op `true` om explosies in te schakelen in het plot, en `false` om ze uit te schakelen.</gray>",
-  "flags.flag_description_music": "<gray>Stel in op een muziekschijf ID (item naam) om de muziekschijf binnen het plot af te spelen.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Zet op `true` om vlucht binnen het plot in te schakelen wanneer u in overleven of avontuur modus bent</gray>\n<gray>zet op `default` om de standaard spelmodus te gebruiken, en `false` om vlucht volledig uit te schakelen.</gray>",
   "flags.flag_description_untrusted": "<gray>Zet op `false` om niet-vertrouwde spelers niet toe te staan om het plot te bezoeken.</gray>",
   "flags.flag_description_deny_exit": "<gray>Zet op `true` om spelers niet toe te staan om het plot te verlaten.</gray>",
@@ -616,7 +617,8 @@
   "flags.flag_error_long": "Vlag waarde moet een geheel positief getal zijn (grote getallen toegestaan).",
   "flags.flag_error_invalid_block": "De opgegeven waarde is geen geldig blok of blokcategorie.",
   "flags.flag_error_double": "Vlag waarde moet een decimaal getal zijn.",
-  "flags.flag_error_music": "Vlag waarde moet een geldige muziekplaat ID zijn.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Vlag waarde moet in het formaat </red><grey>\"Een titel\" \"De subtitel\"</grey><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -710,5 +712,7 @@
   "plotjukebox.jukebox_header": "Plot Jukebox",
   "plotjukebox.click_to_play": "<green>Klik om te spelen!</green>",
   "plotjukebox.cancel_music": "<gold>Annuleer muziek</gold>",
-  "plotjukebox.reset_music": "<red>Klik om de muziek te verwijderen!</red>"
+  "plotjukebox.reset_music": "<red>Klik om de muziek te verwijderen!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

@@ -514,7 +514,8 @@
   "flags.flag_category_mixed": "<gray>Флаги змішаних значень</gray>",
   "flags.flag_description_entity_cap": "<gray>Встановіть ціле значення, щоб обмежити кількість об’єктів на ділянці.</gray>",
   "flags.flag_description_explosion": "<gray>Встановіть значення `true`, щоб увімкнути вибухи на ділянці, і `false`, щоб вимкнути їх.</gray>",
-  "flags.flag_description_music": "<gray>Встановіть ідентифікатор музичного диска (назва елемента), щоб відтворити музичний диск всередині ділянки.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Установіть значення `true`, щоб увімкнути політ у сюжеті в режимі виживання або пригоди</gray>\n<gray>встановити значення `default`, щоб використовувати режим гри за замовчуванням, і `false`, щоб повністю вимкнути політ.</gray>",
   "flags.flag_description_untrusted": "<gray>Установіть значення `false`, щоб заборонити ненадійним гравцям відвідувати ділянку.</gray>",
   "flags.flag_description_deny_exit": "<gray>Встановіть значення `true`, щоб заборонити гравцям вийти з ділянки.</gray>",
@@ -616,7 +617,8 @@
   "flags.flag_error_long": "Значення флагу має бути цілим додатним числом (допускаються великі числа).",
   "flags.flag_error_invalid_block": "Надане значення не є дійсним блоком або категорією блоку.",
   "flags.flag_error_double": "Значення флагу має бути десятковим числом.",
-  "flags.flag_error_music": "Значенням флагу має бути дійсний ідентифікатор музичного диска.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Значення флагу має бути у форматі </red><grey>\"A title\" \"The subtitle\"</grey><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -710,5 +712,7 @@
   "plotjukebox.jukebox_header": "Музичний Автомат ділянки",
   "plotjukebox.click_to_play": "<green>Натисніть, щоб грати!</green>",
   "plotjukebox.cancel_music": "<gold>Скасувати музику</gold>",
-  "plotjukebox.reset_music": "<red>Клацніть, щоб видалити музику!</red>"
+  "plotjukebox.reset_music": "<red>Клацніть, щоб видалити музику!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

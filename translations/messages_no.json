@@ -514,7 +514,8 @@
   "flags.flag_category_mixed": "<gray>Miksede Verdiflagg</gray>",
   "flags.flag_description_entity_cap": "<gray>Sett til et heltallverdi for å begrense mengden fiendtlige enheter på tomten.</gray>",
   "flags.flag_description_explosion": "<gray>Sett til 'sann' for å aktivere eksplosjoner på tomt, og 'usann' for å deaktivere.</gray>",
-  "flags.flag_description_music": "<gray>Set to a music disk ID (item name) to play the music disc inside the plot.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Sett til 'sann for å aktivere flyvning på tomten når i overlevelses- eller eventyrmodus</gray>\n<gray>satt til 'standard' for å bruke spillmodusstandard, og 'usann' for å deaktivere flyvning helt.</gray>",
   "flags.flag_description_untrusted": "<gray>Sett til 'usann' for å hindre upålitelige spillere fra å gå til tomten.</gray>",
   "flags.flag_description_deny_exit": "<gray>Sett til 'sann' for å forhindre spillere fra å forlate tomten.</gray>",
@@ -616,7 +617,8 @@
   "flags.flag_error_long": "Flaggverdi må være et helt positivt nummer (Store tall er tillatt).",
   "flags.flag_error_invalid_block": "Angitt verdi er ikke en gyldig blokk eller blokk-kategori.",
   "flags.flag_error_double": "Flaggverdi må være et desimaltall.",
-  "flags.flag_error_music": "Flaggverdi må være en gyldig musikkdisk ID.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Flag value must be in the format </red><grey>\"A title\" \"The subtitle\"</grey><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -710,5 +712,7 @@
   "plotjukebox.jukebox_header": "Platespiller for tomt",
   "plotjukebox.click_to_play": "<green>Trykk for å spille!</green>",
   "plotjukebox.cancel_music": "<gold>Stopp musikk</gold>",
-  "plotjukebox.reset_music": "<red>Trykk for å fjerne musikk!</red>"
+  "plotjukebox.reset_music": "<red>Trykk for å fjerne musikk!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

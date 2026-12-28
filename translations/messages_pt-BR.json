@@ -514,7 +514,8 @@
   "flags.flag_category_mixed": "<gray>Material Flags</gray>",
   "flags.flag_description_entity_cap": "<gray>Define para um valor inteiro para limitar a quantidade de entidades no terreno.</gray>",
   "flags.flag_description_explosion": "<gray>Defina como `true` para habilitar explosões no terreno e `false` para desativá-las.</gray>",
-  "flags.flag_description_music": "<gray>Defina um ID de disco de música (nome do item) para tocar o disco de música dentro do terreno.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Defina como `true` para habilitar o voo dentro do plot quando em sobrevivência ou modo aventura</gray>\n<gray>definir como `default` para usar o padrão do modo de jogo, e `false` para desativar o voo completamente.</gray>",
   "flags.flag_description_untrusted": "<gray>Defina como `false` para não permitir que jogadores não confiáveis acessem o terreno.</gray>",
   "flags.flag_description_deny_exit": "<gray>Defina como `false` para não permitir que jogadores não confiáveis acessem o terreno.</gray>",
@@ -616,7 +617,8 @@
   "flags.flag_error_long": "O valor da bandeira deve ser um número positivo inteiro (números grandes permitidos).",
   "flags.flag_error_invalid_block": "O valor fornecido não é um bloco válido ou uma categoria de bloco.",
   "flags.flag_error_double": "O valor da bandeira deve ser um número inteiro e positivo.",
-  "flags.flag_error_music": "Valor do sinalizador deve ser um ID válido de disco de música.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Valor da bandeira deve estar no formato </red><grey>\"Um título\" \"O subtítulo\"</grey><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -710,5 +712,7 @@
   "plotjukebox.jukebox_header": "Jukebox do Terreno",
   "plotjukebox.click_to_play": "<green>Clique para iniciar!</green>",
   "plotjukebox.cancel_music": "<gold>Cancelar música</gold>",
-  "plotjukebox.reset_music": "<red>Clique para remover a música!</red>"
+  "plotjukebox.reset_music": "<red>Clique para remover a música!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

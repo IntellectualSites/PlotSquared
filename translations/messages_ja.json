@@ -514,7 +514,8 @@
   "flags.flag_category_mixed": "<gray>混合値フラグ</gray>",
   "flags.flag_description_entity_cap": "<gray>プロット上の図形の量を制限するための整数値を設定します。</gray>",
   "flags.flag_description_explosion": "<gray>プロットで爆発を有効にするには `true` に、無効にするには `false` に設定します</gray>",
-  "flags.flag_description_music": "<gray>レコード (item name) を設定すると、プロット内でレコードが再生されます。</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>サバイバルモードまたはアドベンチャーモードでプロット内の飛行を有効にするには、「true」に設定します</gray>\n\n<gray>デフォルトのゲームモードを使用するには「default」に設定し、「false」に設定して飛行を完全に無効化します。</gray>",
   "flags.flag_description_untrusted": "<gray>信頼できないプレイヤーがプロットに侵入することを禁止するには、`false` に設定します。</gray>",
   "flags.flag_description_deny_exit": "<gray>`true`に設定すると、プレイヤーはプロットから出ることができなくなります。</gray>",
@@ -616,7 +617,8 @@
   "flags.flag_error_long": "フラグ値は正の整数でなければなりません (大きな数字が許容されます)。",
   "flags.flag_error_invalid_block": "指定された値は有効なブロックまたはブロックカテゴリではありません。",
   "flags.flag_error_double": "フラグ値は浮動小数点数でなければなりません。",
-  "flags.flag_error_music": "フラグ値は有効な音楽ディスクIDでなければなりません。",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "フラグ値は </red><grey>\"A title\" \"The subtitle\"</grey><red> でなければなりません。",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -710,5 +712,7 @@
   "plotjukebox.jukebox_header": "ジュークボックス",
   "plotjukebox.click_to_play": "<green>クリックして再生！</green>",
   "plotjukebox.cancel_music": "<gold>音楽をキャンセル</gold>",
-  "plotjukebox.reset_music": "<red>クリックして音楽を削除！</red>"
+  "plotjukebox.reset_music": "<red>クリックして音楽を削除！</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }
