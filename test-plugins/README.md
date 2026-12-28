@@ -37,6 +37,7 @@ project and updated by Renovate.
 | [CondenseTest5071](CondenseTest5071/README.md) | `/plot condense` only moves plots outside of the radius and keeps their content |
 | [MoveEventTest5072](MoveEventTest5072/README.md) | `/plot condense` calls the plot move events and respects their result |
 | [EntityMoveTest5073](EntityMoveTest5073/README.md) | Entities are kept when moving, swapping and copying plots with WorldEdit |
+| [HomeTest4348](HomeTest4348/README.md) | Plot homes in the corner of a plot and the default home of owners |
 
 ## What to test
 
