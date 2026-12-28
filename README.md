@@ -29,7 +29,7 @@ is to provide a lag-free and smooth experience.
 * [Discord](https://discord.gg/intellectualsites)
 * [Wiki](https://intellectualsites.gitbook.io/plotsquared/)
 * [Issues](https://github.com/IntellectualSites/PlotSquared/issues)
-* [Translations](https://intellectualsites.crowdin.com/plotsquared/)
+* [Translations](#translations)
 * [Contributing](https://github.com/IntellectualSites/.github/blob/main/CONTRIBUTING.md)
 
 ### Developer Resources
@@ -37,6 +37,27 @@ is to provide a lag-free and smooth experience.
 * [API Documentation](https://intellectualsites.gitbook.io/plotsquared/api/api-documentation)
 * [Event API](https://intellectualsites.gitbook.io/plotsquared/api/event-api)
 * [Flag API](https://intellectualsites.gitbook.io/plotsquared/api/flag-api)
+
+### Translations
+
+PlotSquared ships with English. Other languages are in the [`translations`](translations) directory. To use one:
+
+1. Download its file, for example `messages_de.json`, and put it in `plugins/PlotSquared/lang`.
+2. Set `default-locale` in `settings.yml` to the language in the file name, for example `de` or `pt-BR`.
+3. Run `/plot reload` or restart the server.
+
+To update a language, replace the file with the latest version. Keep a copy if you customized any messages.
+
+Changes are welcome as pull requests:
+
+* Every file contains all messages. The ones that aren't translated yet are in English. To list them, run
+  `./gradlew syncTranslations --info`.
+* Keep placeholders such as `<plot>` or `<player>`, click actions and closing tags exactly as they are in English. The build checks this.
+* When you add, change or remove a message in [`messages_en.json`](Core/src/main/resources/lang/messages_en.json), run
+  `./gradlew syncTranslations` and commit the updated translations too. Messages you changed are reset to English in all languages.
+  Run it once your English text is final, or commit before you change the same message again.
+
+Thank you to all [translators](TRANSLATORS.md) who contributed on Crowdin.
 
 # Official Addons
 
