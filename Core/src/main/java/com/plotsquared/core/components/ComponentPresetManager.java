@@ -22,6 +22,7 @@ import com.google.inject.Inject;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.backup.BackupManager;
 import com.plotsquared.core.command.MainCommand;
+import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.configuration.file.YamlConfiguration;
 import com.plotsquared.core.configuration.serialization.ConfigurationSerialization;
@@ -195,21 +196,23 @@ public class ComponentPresetManager {
                     return false;
                 }
 
-                final String componentName = componentPreset.component().name().toLowerCase();
-                if (!player.hasPermission(Permission.PERMISSION_SET_COMPONENT.format(componentName))) {
-                    getPlayer().sendMessage(
-                            TranslatableCaption.of("permission.no_permission"),
-                            TagResolver.resolver(
-                                    "node",
-                                    Tag.inserting(Component.text(
-                                            Permission.PERMISSION_SET_COMPONENT.format(componentName)
-                                    ))
-                            )
-                    );
-                    return false;
-                }
-                if (!PatternUtil.checkMaterialPermissions(player, componentName, componentPreset.pattern())) {
-                    return false;
+                if (Settings.General.INDIVIDUAL_SET_PERMISSIONS) {
+                    final String componentName = componentPreset.component().name().toLowerCase();
+                    if (!player.hasPermission(Permission.PERMISSION_SET_COMPONENT.format(componentName))) {
+                        getPlayer().sendMessage(
+                                TranslatableCaption.of("permission.no_permission"),
+                                TagResolver.resolver(
+                                        "node",
+                                        Tag.inserting(Component.text(
+                                                Permission.PERMISSION_SET_COMPONENT.format(componentName)
+                                        ))
+                                )
+                        );
+                        return false;
+                    }
+                    if (!PatternUtil.checkMaterialPermissions(player, null, componentName, componentPreset.pattern())) {
+                        return false;
+                    }
                 }
 
                 if (plot.getRunning() > 0) {

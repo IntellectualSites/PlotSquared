@@ -35,27 +35,21 @@ import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.world.block.BaseBlock;
 import com.sk89q.worldedit.world.block.BlockCategory;
 import com.sk89q.worldedit.world.block.BlockState;
+import com.sk89q.worldedit.world.block.BlockStateHolder;
 import com.sk89q.worldedit.world.block.BlockType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
-import java.util.regex.Matcher;
 
 public class PatternUtil {
 
     private static final java.util.regex.Pattern WEIGHT_PREFIX = java.util.regex.Pattern.compile("^[0-9]+(\\.[0-9]*)?%");
-    /**
-     * A single block with optional random-state prefix, block states and trailing data. Deliberately strict: separators in
-     * unexpected places may be interpreted differently by WorldEdit or FAWE and could hide further materials.
-     */
-    private static final java.util.regex.Pattern SINGLE_BLOCK = java.util.regex.Pattern.compile(
-            "\\*?([a-z0-9_.:/-]+)(?:\\[[^\\[\\]{}&\"']*])?(?:[|{][^,&]*)?");
 
     public static BaseBlock apply(@NonNull Pattern pattern, int x, int y, int z) {
         Preconditions.checkNotNull(pattern, "Pattern may not be null");
@@ -145,55 +139,45 @@ public class PatternUtil {
     }
 
     /**
-     * Extracts permission key(s) from a single pattern entry.
-     * For regular blocks, strips a leading percentage weight, the random-state prefix ({@code *}), the {@code minecraft:}
-     * namespace, block states and trailing block data, then returns a singleton list.
-     * For block categories (entries starting with {@code ##}), resolves the category to its
-     * constituent block identifiers so that individual block permissions apply correctly.
-     * For example, {@code "30%minecraft:oak_stairs[facing=north]"} returns {@code ["oak_stairs"]}
-     * and {@code "##wool"} returns the ids of all wool block types.
-     * <p>
-     * Entries that cannot be reduced to a single block (e.g. grouped patterns) are returned as-is, so that they are only
-     * permitted by a wildcard permission. The result is only empty if the entry itself is blank.
+     * Resolves the blocks a single pattern entry can place, for use as permission keys. The entry is parsed instead of
+     * matched by its text, so aliases and player dependent inputs such as {@code hand} return the actual block.
+     * Block categories such as {@code ##wool} return all of their blocks.
      *
-     * @param blockEntry a single pattern entry, as returned by {@link #splitPattern(String)}
-     * @return normalised block names suitable as permission keys
+     * @param parsePlayer the player to parse the entry for, or {@code null} to parse it without a player
+     * @param entry       a single pattern entry, as returned by {@link #splitPattern(String)}
+     * @return the block ids without the {@code minecraft:} namespace, empty if the blocks cannot be determined
+     * @since TODO
      */
-    public static List<String> extractPermissionKeys(final @NonNull String blockEntry) {
-        final String entry = blockEntry.toLowerCase(Locale.ENGLISH).trim();
-        if (entry.isEmpty()) {
-            return List.of();
-        }
+    private static List<String> resolveBlocks(final @Nullable PlotPlayer<?> parsePlayer, final @NonNull String entry) {
         // Strip percentage weight prefix (e.g. "30%gold_block" -> "gold_block")
-        final String key = WEIGHT_PREFIX.matcher(entry).replaceFirst("");
-        // Resolve block categories to their constituent block identifiers
-        if (key.startsWith("##")) {
-            final String categoryId = key.substring(2).replaceAll("[*^|]+", "");
-            final BlockCategory category = BlockCategory.REGISTRY.get(categoryId);
-            if (category != null) {
-                final Set<BlockType> blockTypes = category.getAll();
-                if (!blockTypes.isEmpty()) {
-                    final List<String> keys = new ArrayList<>(blockTypes.size());
-                    for (final BlockType blockType : blockTypes) {
-                        keys.add(stripMinecraftNamespace(blockType.getId().toLowerCase(Locale.ENGLISH)));
-                    }
-                    return keys;
-                }
-            }
-            // Unknown or empty category — return the raw key so the permission check is not silently skipped
-            return List.of(key);
+        String input = WEIGHT_PREFIX.matcher(entry).replaceFirst("");
+        if (input.startsWith("##")) {
+            final BlockCategory category = BlockCategory.REGISTRY.get(
+                    input.substring(input.startsWith("##*") ? 3 : 2).toLowerCase(Locale.ENGLISH)
+            );
+            return category == null ? List.of() : category.getAll().stream().map(PatternUtil::permissionKey).toList();
         }
-        final Matcher matcher = SINGLE_BLOCK.matcher(key);
-        if (matcher.matches()) {
-            final String id = stripMinecraftNamespace(matcher.group(1));
-            if (!id.isEmpty()) {
-                return List.of(id);
-            }
+        // Random states (e.g. "*oak_log") only affect the states, not the block
+        if (input.startsWith("*")) {
+            input = input.substring(1);
         }
-        return List.of(entry);
+        final Pattern pattern = parse(parsePlayer, input, false);
+        if (pattern instanceof BlockStateHolder<?> block) {
+            return List.of(permissionKey(block.getBlockType()));
+        }
+        if (pattern instanceof BlockPattern blockPattern) {
+            return List.of(permissionKey(blockPattern.getBlock().getBlockType()));
+        }
+        return List.of();
     }
 
-    private static String stripMinecraftNamespace(final String id) {
+    /**
+     * Gets the id of a block without the {@code minecraft:} namespace, as used in permissions.
+     *
+     * @since TODO
+     */
+    private static String permissionKey(final BlockType blockType) {
+        final String id = blockType.getId().toLowerCase(Locale.ENGLISH);
         return id.startsWith("minecraft:") ? id.substring(10) : id;
     }
 
@@ -218,37 +202,54 @@ public class PatternUtil {
 
     /**
      * Checks that a player may use every material of a pattern for the given plot component, and
-     * informs the player about the first missing permission.
+     * informs the player about the first missing permission. Patterns whose blocks cannot be determined, e.g. patterns
+     * depending on the existing blocks or changing the biome, require
+     * {@link Permission#PERMISSION_ADMIN_SET_UNRESTRICTED}.
      *
-     * @param player    the player to check
-     * @param component the plot component name
-     * @param material  the raw material/pattern string
+     * @param player      the player to check
+     * @param parsePlayer the player the pattern is parsed for, or {@code null} if it is parsed without a player
+     * @param component   the plot component name
+     * @param material    the raw material/pattern string
      * @return {@code true} if the player may use all materials
      * @since TODO
      */
     public static boolean checkMaterialPermissions(
             final @NonNull PlotPlayer<?> player,
+            final @Nullable PlotPlayer<?> parsePlayer,
             final @NonNull String component,
             final @NonNull String material
     ) {
         final String stub = Permission.PERMISSION_SET_COMPONENT.format(component);
-        for (final String blockEntry : splitPattern(material)) {
-            for (final String key : extractPermissionKeys(blockEntry)) {
-                if (!hasMaterialPermission(player, stub, key)) {
-                    player.sendMessage(
-                            TranslatableCaption.of("permission.no_permission"),
-                            TagResolver.resolver(
-                                    "node",
-                                    Tag.inserting(Component.text(
-                                            Permission.PERMISSION_SET_COMPONENT_VALUE.format(component, key)
-                                    ))
-                            )
-                    );
+        for (final String part : splitPattern(material)) {
+            final String entry = part.trim();
+            if (entry.isEmpty()) {
+                continue;
+            }
+            final List<String> blocks = resolveBlocks(parsePlayer, entry);
+            if (blocks.isEmpty() && !player.hasPermission(Permission.PERMISSION_ADMIN_SET_UNRESTRICTED)) {
+                sendNoPermission(player, Permission.PERMISSION_ADMIN_SET_UNRESTRICTED.toString());
+                return false;
+            }
+            for (final String block : blocks) {
+                if (!hasMaterialPermission(player, stub, block)) {
+                    sendNoPermission(player, Permission.PERMISSION_SET_COMPONENT_VALUE.format(component, block));
                     return false;
                 }
             }
         }
         return true;
+    }
+
+    /**
+     * Informs a player about a missing permission.
+     *
+     * @since TODO
+     */
+    private static void sendNoPermission(final PlotPlayer<?> player, final String node) {
+        player.sendMessage(
+                TranslatableCaption.of("permission.no_permission"),
+                TagResolver.resolver("node", Tag.inserting(Component.text(node)))
+        );
     }
 
     public static boolean isAir(Pattern pattern) {

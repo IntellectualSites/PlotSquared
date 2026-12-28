@@ -148,7 +148,8 @@ public class Set extends SubCommand {
                             return true;
                         }
 
-                        if (!PatternUtil.checkMaterialPermissions(player, component, material)) {
+                        if (Settings.General.INDIVIDUAL_SET_PERMISSIONS
+                                && !PatternUtil.checkMaterialPermissions(player, player, component, material)) {
                             return false;
                         }
 

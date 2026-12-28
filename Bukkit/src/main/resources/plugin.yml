@@ -214,6 +214,7 @@ permissions:
       plots.admin.chat.bypass: true
       plots.admin.backup.other: true
       plots.admin.unsafe: true
+      plots.admin.set.unrestricted: true
       plots.admin.debug.other: true
       plots.admin.area.sudo: true
       plots.admin.interact.blockedcommands: true
@@ -253,6 +254,8 @@ permissions:
   plots.teleport.delay.bypass:
     default: op
   plots.admin.border.bypass:
+    default: op
+  plots.admin.set.unrestricted:
     default: op
   plots.worldedit.bypass:
     default: op

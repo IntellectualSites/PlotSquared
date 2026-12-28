@@ -18,6 +18,7 @@
  */
 package com.plotsquared.core.command;
 
+import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.permissions.Permission;
@@ -66,7 +67,8 @@ public class Biome extends SetCommand {
         if (biomeId.startsWith("minecraft:")) {
             biomeId = biomeId.substring(10);
         }
-        if (!PatternUtil.hasMaterialPermission(player, Permission.PERMISSION_SET_BIOME.toString(), biomeId)) {
+        if (Settings.General.INDIVIDUAL_SET_PERMISSIONS
+                && !PatternUtil.hasMaterialPermission(player, Permission.PERMISSION_SET_BIOME.toString(), biomeId)) {
             player.sendMessage(
                     TranslatableCaption.of("permission.no_permission"),
                     TagResolver.resolver(

@@ -284,6 +284,10 @@ public class Settings extends Config {
         public static boolean MERGE_REPLACE_WALL = true;
         @Comment("Always show explosion Particles, even if explosion flag is set to false")
         public static boolean ALWAYS_SHOW_EXPLOSIONS = false;
+        @Comment({"Require an individual permission for every block and biome players set on their plot, in addition to the general one,",
+                "e.g. 'plots.set.border.gold_block' or 'plots.set.biome.desert'. Use 'plots.set.border.*' to allow all blocks.",
+                "This applies to all plot components, component presets and biomes. 'plots.admin.set.unrestricted' bypasses it."})
+        public static boolean INDIVIDUAL_SET_PERMISSIONS = false;
         @Comment({"Blocks that may not be used in plot components",
                 "Checkout the wiki article regarding plot components before modifying: https://intellectualsites.gitbook.io/plotsquared/customization/plot-components"})
         public static List<String>
