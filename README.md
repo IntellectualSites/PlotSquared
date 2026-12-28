@@ -50,6 +50,8 @@ Each file is named after its language tag, for example `messages_de.json` or `me
   the affected translation instead.
 * When you change the meaning of an English string, remove its translations so they fall back to English.
 
+Thank you to all [translators](TRANSLATORS.md) who contributed on Crowdin.
+
 # Official Addons
 
 * [Plot2Dynmap](http://www.spigotmc.org/resources/plot2dynmap.1292/)
