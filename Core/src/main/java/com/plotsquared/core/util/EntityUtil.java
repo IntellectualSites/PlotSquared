@@ -71,8 +71,6 @@ public class EntityUtil {
                 mobs = plot.countEntities();
             }
             if (mobs[i] >= cap) {
-                plot.setMeta("EntityCount", mobs);
-                plot.setMeta("EntityCountTime", System.currentTimeMillis());
                 plot.debug("Prevented spawning of mob because it would exceed " + flag.getName());
                 return true;
             }
@@ -82,8 +80,8 @@ public class EntityUtil {
                 final int i = capNumeral(flag.getName());
                 mobs[i]++;
             }
-            plot.setMeta("EntityCount", mobs);
-            plot.setMeta("EntityCountTime", System.currentTimeMillis());
+            // Keep the time of the last count, otherwise removed entities are still counted if others keep spawning
+            plot.getBasePlot(false).setMeta("EntityCount", mobs);
         }
         return false;
     }

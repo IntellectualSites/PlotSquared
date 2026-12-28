@@ -88,77 +88,35 @@ public class BukkitRegionManager extends RegionManager {
 
     @Override
     public int[] countEntities(@NonNull Plot plot) {
-        int[] existing = (int[]) plot.getMeta("EntityCount");
-        if (existing != null && (System.currentTimeMillis() - (long) plot.getMeta("EntityCountTime") < 1000)) {
-            return existing;
+        final Plot basePlot = plot.getBasePlot(false);
+        final int[] existing = (int[]) basePlot.getMeta("EntityCount");
+        if (existing != null && (System.currentTimeMillis() - (long) basePlot.getMeta("EntityCountTime") < 1000)) {
+            return existing.clone();
         }
-        PlotArea area = plot.getArea();
-        World world = BukkitUtil.getWorld(area.getWorldName());
-        Location bot = plot.getBottomAbs();
-        Location top = plot.getTopAbs();
-        int bx = bot.getX() >> 4;
-        int bz = bot.getZ() >> 4;
-
-        int tx = top.getX() >> 4;
-        int tz = top.getZ() >> 4;
-
-        int size = tx - bx << 4;
-
-        Set<Chunk> chunks = new HashSet<>();
-        for (int X = bx; X <= tx; X++) {
-            for (int Z = bz; Z <= tz; Z++) {
-                if (world.isChunkLoaded(X, Z)) {
-                    chunks.add(world.getChunkAt(X, Z));
-                }
-            }
-        }
-
-        boolean doWhole = false;
-        List<Entity> entities = null;
-        if (size > 200 && chunks.size() > 200) {
-            entities = world.getEntities();
-            if (entities.size() < 16 + size / 8) {
-                doWhole = true;
-            }
-        }
-
-        int[] count = new int[6];
-        if (doWhole) {
-            for (Entity entity : entities) {
-                org.bukkit.Location location = entity.getLocation();
-                PaperSupport.getChunkAtAsync(location).thenAccept(chunk -> {
-                    if (chunks.contains(chunk)) {
-                        int X = chunk.getX();
-                        int Z = chunk.getZ();
-                        if (X > bx && X < tx && Z > bz && Z < tz) {
-                            count(count, entity);
-                        } else {
-                            Plot other = area.getPlot(BukkitUtil.adapt(location));
-                            if (plot.equals(other)) {
-                                count(count, entity);
-                            }
-                        }
-                    }
-                });
-            }
-        } else {
-            for (Chunk chunk : chunks) {
-                int X = chunk.getX();
-                int Z = chunk.getZ();
-                Entity[] entities1 = chunk.getEntities();
-                for (Entity entity : entities1) {
-                    if (X == bx || X == tx || Z == bz || Z == tz) {
-                        Plot other = area.getPlot(BukkitUtil.adapt(entity.getLocation()));
-                        if (plot.equals(other)) {
-                            count(count, entity);
-                        }
-                    } else {
-                        count(count, entity);
+        final PlotArea area = basePlot.getArea();
+        final World world = BukkitUtil.getWorld(area.getWorldName());
+        // Regions of merged plots can share chunks, so collect them first to not count entities twice
+        final Set<Chunk> chunks = new HashSet<>();
+        for (final CuboidRegion region : basePlot.getRegions()) {
+            for (int x = region.getMinimumPoint().getX() >> 4; x <= region.getMaximumPoint().getX() >> 4; x++) {
+                for (int z = region.getMinimumPoint().getZ() >> 4; z <= region.getMaximumPoint().getZ() >> 4; z++) {
+                    if (world.isChunkLoaded(x, z)) {
+                        chunks.add(world.getChunkAt(x, z));
                     }
                 }
             }
         }
-        return count;
+        final int[] count = new int[6];
+        for (final Chunk chunk : chunks) {
+            for (final Entity entity : chunk.getEntities()) {
+                if (basePlot.equals(area.getPlot(BukkitUtil.adapt(entity.getLocation())))) {
+                    count(count, entity);
+                }
+            }
+        }
+        basePlot.setMeta("EntityCount", count);
+        basePlot.setMeta("EntityCountTime", System.currentTimeMillis());
+        return count.clone();
     }
 
     @Override
