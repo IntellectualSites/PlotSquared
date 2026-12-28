@@ -55,6 +55,7 @@ Changes are welcome as pull requests:
 * Keep placeholders such as `<plot>` or `<player>`, click actions and closing tags exactly as they are in English. The build checks this.
 * When you add, change or remove a message in [`messages_en.json`](Core/src/main/resources/lang/messages_en.json), run
   `./gradlew syncTranslations` and commit the updated translations too. Messages you changed are reset to English in all languages.
+  Run it once your English text is final, or commit before you change the same message again.
 
 Thank you to all [translators](TRANSLATORS.md) who contributed on Crowdin.
 
