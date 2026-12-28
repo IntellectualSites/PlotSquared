@@ -1,5 +1,5 @@
 <p align="center">
-    <img src="https://raw.githubusercontent.com/IntellectualSites/Assets/main/plugins/PlotSquared/PlotSquared.svg" width="250">
+    <img src="https://raw.githubusercontent.com/IntellectualSites/.github/main/assets/logos/PlotSquared.svg" width="250">
 </p>
 
 ---

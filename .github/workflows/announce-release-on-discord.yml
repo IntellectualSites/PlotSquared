@@ -10,6 +10,6 @@ jobs:
       emoji: "<:plotsquared:730750385886593039>"
       roles: "<@&525015541815967744> <@&679322738552471574> <@&699293353862496266>"
       download: "[Spigot](<https://www.spigotmc.org/resources/77506/>)"
-      avatar: https://raw.githubusercontent.com/IntellectualSites/Assets/main/plugins/PlotSquared/PlotSquared.png
+      avatar: https://raw.githubusercontent.com/IntellectualSites/.github/main/assets/logos/PlotSquared.png
     secrets:
       DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
