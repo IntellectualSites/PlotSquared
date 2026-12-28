@@ -475,8 +475,8 @@ public class PlayerEventListener implements Listener {
         PlotSquared.platform().playerManager().removePlayer(player.getUniqueId());
         final PlotPlayer<Player> pp = BukkitUtil.adapt(player);
 
-        // we're stripping the country code as we don't want to differ between countries
-        pp.setLocale(Locale.forLanguageTag(player.getLocale().substring(0, 2)));
+        // Minecraft uses underscores, for example pt_br
+        pp.setLocale(Locale.forLanguageTag(player.getLocale().replace('_', '-')));
 
         Location location = pp.getLocation();
         PlotArea area = location.getPlotArea();
@@ -1926,8 +1926,8 @@ public class PlayerEventListener implements Listener {
             return;
         }
         BukkitPlayer player = BukkitUtil.adapt(event.getPlayer());
-        // we're stripping the country code as we don't want to differ between countries
-        player.setLocale(Locale.forLanguageTag(event.getLocale().substring(0, 2)));
+        // Minecraft uses underscores, for example pt_br
+        player.setLocale(Locale.forLanguageTag(event.getLocale().replace('_', '-')));
     }
 
     @EventHandler
