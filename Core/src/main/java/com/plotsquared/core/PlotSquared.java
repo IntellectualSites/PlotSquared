@@ -185,9 +185,9 @@ public class PlotSquared {
         this.captionLoader = CaptionLoader.of(
                 Locale.ENGLISH,
                 CaptionLoader.patternExtractor(Pattern.compile("messages_(.*)\\.json")),
-                DefaultCaptionProvider.forClassLoader(
+                DefaultCaptionProvider.forClassLoaderFormatString(
                         this.getClass().getClassLoader(),
-                        locale -> "lang/messages_" + locale.toLanguageTag() + ".json" // the path in our jar file
+                        "lang/messages_%s.json" // the path in our jar file
                 ),
                 TranslatableCaption.DEFAULT_NAMESPACE
         );

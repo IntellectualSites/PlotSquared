@@ -25,7 +25,6 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -49,10 +48,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Validates the translations in {@code src/main/resources/lang} against the English source file.
+ * Validates the translations in the {@code translations} directory against the English source file.
  */
-class BundledTranslationsTest {
+class TranslationsTest {
 
+    private static final Path TRANSLATIONS = Path.of("..", "translations"); // relative to the Core project
     private static final Pattern FILE_NAME = Pattern.compile("messages_(.*)\\.json");
     private static final Pattern TAG = Pattern.compile("<([A-Za-z0-9_.]+)(?=[:>])");
     private static final Pattern UNPARSED_TAG = Pattern.compile("</?[A-Za-z0-9_.]+[:>]");
@@ -68,8 +68,8 @@ class BundledTranslationsTest {
     @TempDir
     private Path directory;
 
-    private static Path langDirectory() throws URISyntaxException {
-        return Path.of(BundledTranslationsTest.class.getResource("/lang/messages_en.json").toURI()).getParent();
+    private static Map<String, String> loadEnglish() throws IOException, URISyntaxException {
+        return load(Path.of(TranslationsTest.class.getResource("/lang/messages_en.json").toURI()));
     }
 
     private static Map<String, String> load(final Path file) throws IOException {
@@ -78,10 +78,9 @@ class BundledTranslationsTest {
         }
     }
 
-    static List<String> translations() throws IOException, URISyntaxException {
-        try (final Stream<Path> files = Files.list(langDirectory())) {
+    static List<String> translations() throws IOException {
+        try (final Stream<Path> files = Files.list(TRANSLATIONS)) {
             return files.map(file -> file.getFileName().toString())
-                    .filter(name -> !name.equals("messages_en.json"))
                     .sorted()
                     .toList();
         }
@@ -104,10 +103,10 @@ class BundledTranslationsTest {
     @ParameterizedTest
     @MethodSource("translations")
     void matchesEnglishSource(final String fileName) throws IOException, URISyntaxException {
-        final Map<String, String> english = load(langDirectory().resolve("messages_en.json"));
+        final Map<String, String> english = loadEnglish();
         final List<String> problems = new ArrayList<>();
 
-        load(langDirectory().resolve(fileName)).forEach((key, message) -> {
+        load(TRANSLATIONS.resolve(fileName)).forEach((key, message) -> {
             if (!english.containsKey(key)) {
                 problems.add(key + ": does not exist in messages_en.json");
             } else if (!requiredTags(english.get(key)).equals(requiredTags(message))) {
@@ -136,7 +135,7 @@ class BundledTranslationsTest {
         return component instanceof TextComponent text && UNPARSED_TAG.matcher(text.content()).find()
                 || component.hoverEvent() != null && component.hoverEvent().value() instanceof Component hover
                 && hasUnparsedTag(hover)
-                || component.children().stream().anyMatch(BundledTranslationsTest::hasUnparsedTag);
+                || component.children().stream().anyMatch(TranslationsTest::hasUnparsedTag);
     }
 
     private static Set<String> clickEvents(final Component component) {
@@ -151,10 +150,10 @@ class BundledTranslationsTest {
     @ParameterizedTest
     @MethodSource("translations")
     void isParsedLikeEnglishSource(final String fileName) throws IOException, URISyntaxException {
-        final Map<String, String> english = load(langDirectory().resolve("messages_en.json"));
+        final Map<String, String> english = loadEnglish();
         final List<String> problems = new ArrayList<>();
 
-        load(langDirectory().resolve(fileName)).forEach((key, message) -> {
+        load(TRANSLATIONS.resolve(fileName)).forEach((key, message) -> {
             if (!english.containsKey(key)) {
                 return; // reported by matchesEnglishSource
             }
@@ -180,23 +179,16 @@ class BundledTranslationsTest {
         final CaptionLoader loader = CaptionLoader.of(
                 Locale.ENGLISH,
                 CaptionLoader.patternExtractor(FILE_NAME),
-                DefaultCaptionProvider.forClassLoader(
-                        getClass().getClassLoader(),
-                        locale -> "lang/messages_" + locale.toLanguageTag() + ".json"
-                ),
+                DefaultCaptionProvider.forClassLoaderFormatString(getClass().getClassLoader(), "lang/messages_%s.json"),
                 "test"
         );
 
-        final CaptionMap captions = loader.loadOrCreateSingle(this.directory.resolve(fileName));
+        final CaptionMap captions = loader.loadOrCreateSingle(
+                Files.copy(TRANSLATIONS.resolve(fileName), this.directory.resolve(fileName)));
 
-        load(langDirectory().resolve(fileName)).forEach((key, message) ->
+        load(TRANSLATIONS.resolve(fileName)).forEach((key, message) ->
                 assertEquals(message, captions.getMessage(TranslatableCaption.of("test", key)), key));
-        assertEquals(load(langDirectory().resolve("messages_en.json")).size(), captions.getCaptions().size());
-    }
-
-    @Test
-    void translationsAreBundled() throws IOException, URISyntaxException {
-        assertTrue(translations().contains("messages_de.json"));
+        assertEquals(loadEnglish().size(), captions.getCaptions().size());
     }
 
 }

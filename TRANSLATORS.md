@@ -2,7 +2,7 @@
 
 Thank you to everyone who translated PlotSquared on Crowdin.
 
-This list comes from Crowdin and covers all languages, including ones that are not bundled with PlotSquared.
+This list comes from Crowdin and covers all languages, including ones that are not available in this repository.
 
 ## Arabic
 

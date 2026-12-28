@@ -40,10 +40,17 @@ is to provide a lag-free and smooth experience.
 
 ### Translations
 
-The translations are in [`Core/src/main/resources/lang`](Core/src/main/resources/lang), and changes are welcome as pull requests.
-Each file is named after its language tag, for example `messages_de.json` or `messages_pt-BR.json`.
+PlotSquared ships with English. Other languages are in the [`translations`](translations) directory. To use one:
 
-* `messages_en.json` is the source. Only translate keys that exist there.
+1. Download its file, for example `messages_de.json`, and put it in `plugins/PlotSquared/lang`.
+2. Set `default-locale` in `settings.yml` to the language in the file name, for example `de` or `pt-BR`.
+3. Run `/plot reload` or restart the server.
+
+To update a language, replace the file with the latest version. Keep a copy if you customized any messages.
+
+Changes are welcome as pull requests:
+
+* [`messages_en.json`](Core/src/main/resources/lang/messages_en.json) is the source. Only translate keys that exist there.
 * Leave out strings you can't translate. They fall back to English.
 * Keep placeholders such as `<plot>` or `<player>`, click actions and closing tags exactly as they are in English. The build checks this.
 * When you rename a placeholder or remove a key in English, update all translations too. If you don't speak the language, remove

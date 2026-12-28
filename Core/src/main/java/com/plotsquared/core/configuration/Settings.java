@@ -820,10 +820,9 @@ public class Settings extends Config {
         public static boolean COMPONENT_PRESETS = true;
         @Comment("Enable per user locale")
         public static boolean PER_USER_LOCALE = false;
-        @Comment({"The default locale, for example 'de' or 'pt-BR'. The file for a bundled language is created in the 'lang' folder " +
-                "on startup.",
-                "Bundled languages: https://github.com/IntellectualSites/PlotSquared/tree/main/Core/src/main/resources/lang",
-                "To use another language, put a 'messages_<locale>.json' file in the 'lang' folder."
+        @Comment({"The default locale, for example 'de' or 'pt-BR'. Before changing the language, make sure you downloaded the " +
+                "appropriate file and put it in the 'lang' folder.",
+                "You can find translations here: https://github.com/IntellectualSites/PlotSquared/tree/main/translations"
         })
         public static String DEFAULT_LOCALE = "en";
         @Comment("Use UUID cache to complete usernames")

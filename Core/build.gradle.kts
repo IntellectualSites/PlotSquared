@@ -64,6 +64,10 @@ tasks.processResources {
 }
 
 tasks {
+    test {
+        inputs.dir(rootProject.file("translations")) // checked by TranslationsTest
+    }
+
     javadoc {
         val opt = options as StandardJavadocDocletOptions
         opt.links("https://docs.enginehub.org/javadoc/com.sk89q.worldedit/worldedit-core/" + libs.worldeditCore.get().versionConstraint.toString())
