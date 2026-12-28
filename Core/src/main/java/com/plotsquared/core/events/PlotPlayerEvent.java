@@ -21,15 +21,29 @@ package com.plotsquared.core.events;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 
+/**
+ * Base class of the events that involve a {@link PlotPlayer} and a {@link Plot}.
+ */
 public abstract class PlotPlayerEvent extends PlotEvent {
 
     private final PlotPlayer<?> plotPlayer;
 
+    /**
+     * PlotPlayerEvent: Called when an action involving a player and a plot is performed
+     *
+     * @param plotPlayer The player involved in the event
+     * @param plot       The plot involved in the event
+     */
     public PlotPlayerEvent(PlotPlayer<?> plotPlayer, Plot plot) {
         super(plot);
         this.plotPlayer = plotPlayer;
     }
 
+    /**
+     * Obtain the player involved in the event
+     *
+     * @return the player, or {@code null} if a {@link PlotMergeEvent} was not caused by a player
+     */
     public PlotPlayer<?> getPlotPlayer() {
         return this.plotPlayer;
     }

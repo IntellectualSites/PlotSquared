@@ -22,7 +22,13 @@ import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 
 /**
+ * Called when a player leaves a plot, regardless of whether the plot is claimed. This includes players leaving the server.
+ * <p>
+ * This event can't be cancelled. It is also fired for the players inside a plot if the plot is unclaimed or its flags change,
+ * followed by a {@link PlayerEnterPlotEvent}.
+ * </p>
  *
+ * @see PlayerEnterPlotEvent
  */
 public class PlayerLeavePlotEvent extends PlotPlayerEvent {
 
