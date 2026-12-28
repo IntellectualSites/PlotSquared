@@ -645,21 +645,23 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
     }
 
     /**
-     * Play music for this player.
+     * Play music for this player. Does nothing by default, platforms have to override it to support music.
      *
      * @param location where to play the music. Ignored if the volume is reduced, in which case the music follows the player
      * @param sound    the key of the sound to play
      * @param volume   the volume between 0 and 1
      * @since TODO
      */
-    public abstract void playMusic(@NonNull Location location, @NonNull String sound, float volume);
+    public void playMusic(@NonNull Location location, @NonNull String sound, float volume) {
+    }
 
     /**
-     * Stop the music started by {@link #playMusic(Location, String, float)}.
+     * Stop the music started by {@link #playMusic(Location, String, float)}. Does nothing by default.
      *
      * @since TODO
      */
-    public abstract void stopMusic();
+    public void stopMusic() {
+    }
 
     /**
      * Check if this player is banned.

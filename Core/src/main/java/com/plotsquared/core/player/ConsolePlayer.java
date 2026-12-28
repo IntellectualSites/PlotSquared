@@ -224,14 +224,6 @@ public class ConsolePlayer extends PlotPlayer<Actor> {
     }
 
     @Override
-    public void playMusic(@NonNull Location location, @NonNull String sound, float volume) {
-    }
-
-    @Override
-    public void stopMusic() {
-    }
-
-    @Override
     public void kick(String message) {
     }
 

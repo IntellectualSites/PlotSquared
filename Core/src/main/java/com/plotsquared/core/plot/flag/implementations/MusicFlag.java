@@ -23,6 +23,8 @@ import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.music.MusicManager;
 import com.plotsquared.core.plot.flag.FlagParseException;
 import com.plotsquared.core.plot.flag.PlotFlag;
+import com.sk89q.worldedit.world.item.ItemType;
+import com.sk89q.worldedit.world.item.ItemTypes;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -30,26 +32,59 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import java.util.Collection;
 
 /**
- * Holds the ID of the track played on a plot. Use {@link com.plotsquared.core.music.MusicManager#getSound(String)} to resolve
- * the ID to a sound.
+ * Holds the track played on a plot. Use {@link #getTrack()} to get its ID and
+ * {@link com.plotsquared.core.music.MusicManager#getSound(String)} to resolve the ID to a sound.
  * <p>
- * The value used to be an {@link com.sk89q.worldedit.world.item.ItemType} and is a {@link String} now, as tracks are no longer
- * limited to music discs.
+ * The value of the flag is only an item representing the track: the music disc, {@link ItemTypes#AIR} if there is no music, or
+ * {@link ItemTypes#JUKEBOX} for all tracks that are not a music disc.
  */
-public class MusicFlag extends PlotFlag<String, MusicFlag> {
+public class MusicFlag extends PlotFlag<ItemType, MusicFlag> {
 
     private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + MusicFlag.class.getSimpleName());
     private static final String NONE = "minecraft:air";
+    private static final String DISC_PREFIX = "minecraft:music_disc_";
 
-    public static final MusicFlag MUSIC_FLAG_NONE = new MusicFlag(NONE);
+    public static final MusicFlag MUSIC_FLAG_NONE = new MusicFlag(ItemTypes.AIR);
+
+    private final String track;
 
     /**
      * Construct a new flag instance.
      *
      * @param value Flag value
      */
-    protected MusicFlag(@NonNull String value) {
+    protected MusicFlag(@NonNull ItemType value) {
+        this(value, value.getId());
+    }
+
+    private MusicFlag(@NonNull ItemType value, @NonNull String track) {
         super(value, TranslatableCaption.of("flags.flag_category_music"), TranslatableCaption.of("flags.flag_description_music"));
+        this.track = track;
+    }
+
+    /**
+     * Create a flag instance for a track
+     *
+     * @param track Track ID, as returned by {@link MusicManager#findId(String)}
+     * @return Flag instance
+     * @since TODO
+     */
+    public static @NonNull MusicFlag ofTrack(final @NonNull String track) {
+        if (track.equals(NONE)) {
+            return MUSIC_FLAG_NONE;
+        }
+        final ItemType disc = track.startsWith(DISC_PREFIX) ? ItemTypes.get(track) : null;
+        return new MusicFlag(disc == null ? ItemTypes.JUKEBOX : disc, track);
+    }
+
+    /**
+     * Get the ID of the track
+     *
+     * @return Track ID, {@code minecraft:air} if there is no music
+     * @since TODO
+     */
+    public @NonNull String getTrack() {
+        return this.track;
     }
 
     @Override
@@ -57,7 +92,7 @@ public class MusicFlag extends PlotFlag<String, MusicFlag> {
         if (input.isEmpty() || input.equalsIgnoreCase(NONE)) {
             return MUSIC_FLAG_NONE;
         }
-        return PlotSquared.platform().musicManager().findId(input).map(MusicFlag::new).orElseThrow(
+        return PlotSquared.platform().musicManager().findId(input).map(MusicFlag::ofTrack).orElseThrow(
                 () -> new FlagParseException(this, input, TranslatableCaption.of("flags.flag_error_music")));
     }
 
@@ -78,18 +113,29 @@ public class MusicFlag extends PlotFlag<String, MusicFlag> {
                 throw e;
             }
             LOGGER.warn("Unknown music track '{}' is used by a plot. No music is played until the track exists again", value);
-            return new MusicFlag(value);
+            return ofTrack(value);
         }
     }
 
     @Override
-    public MusicFlag merge(@NonNull String newValue) {
-        return newValue.equals(NONE) ? this : new MusicFlag(newValue);
+    public MusicFlag merge(@NonNull ItemType newValue) {
+        return merge(flagOf(newValue));
+    }
+
+    /**
+     * Merge this flag with another one. In contrast to {@link #merge(ItemType)}, this keeps tracks that are not a music disc.
+     *
+     * @param other Flag to merge with
+     * @return The other flag, or this flag if the other one has no music
+     * @since TODO
+     */
+    public @NonNull MusicFlag merge(final @NonNull MusicFlag other) {
+        return other.track.equals(NONE) ? this : other;
     }
 
     @Override
     public String toString() {
-        return getValue();
+        return this.track;
     }
 
     @Override
@@ -103,8 +149,18 @@ public class MusicFlag extends PlotFlag<String, MusicFlag> {
     }
 
     @Override
-    protected MusicFlag flagOf(@NonNull String value) {
+    protected MusicFlag flagOf(@NonNull ItemType value) {
         return new MusicFlag(value);
+    }
+
+    @Override
+    public boolean equals(final Object o) {
+        return super.equals(o) && this.track.equals(((MusicFlag) o).track);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.track.hashCode();
     }
 
 }

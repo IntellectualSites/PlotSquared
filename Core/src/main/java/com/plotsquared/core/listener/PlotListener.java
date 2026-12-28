@@ -286,7 +286,8 @@ public class PlotListener {
                     player.stopMusic();
                 }
                 final int volume = plot.getFlag(MusicVolumeFlag.class);
-                PlotSquared.platform().musicManager().getSound(plot.getFlag(MusicFlag.class)).ifPresent(sound -> {
+                final String track = plot.getFlagContainer().getFlag(MusicFlag.class).getTrack();
+                PlotSquared.platform().musicManager().getSound(track).ifPresent(sound -> {
                     final Location entryLocation = player.getLocation();
                     musicMeta.set(entryLocation);
                     plot.getCenter(center -> {

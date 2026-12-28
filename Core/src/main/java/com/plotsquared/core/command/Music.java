@@ -199,7 +199,7 @@ public class Music extends SubCommand {
     }
 
     private void setMusic(final PlotPlayer<?> player, final Plot plot, final MusicTrack track) {
-        final PlotFlag<?, ?> plotFlag = plot.getFlagContainer().getFlag(MusicFlag.class).createFlagInstance(track.id());
+        final PlotFlag<?, ?> plotFlag = MusicFlag.ofTrack(track.id());
         final PlotFlagAddEvent event = this.eventDispatcher.callFlagAdd(plotFlag, plot);
         if (event.getEventResult() == Result.DENY) {
             player.sendMessage(
@@ -213,7 +213,7 @@ public class Music extends SubCommand {
                 TranslatableCaption.of("flag.flag_added"),
                 TagResolver.builder()
                         .tag("flag", Tag.inserting(Component.text("music")))
-                        .tag("value", Tag.inserting(Component.text(event.getFlag().getValue().toString())))
+                        .tag("value", Tag.inserting(Component.text(event.getFlag().toString())))
                         .build()
         );
     }
