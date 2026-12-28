@@ -104,12 +104,13 @@ class TranslationsTest {
     @MethodSource("translations")
     void matchesEnglishSource(final String fileName) throws IOException, URISyntaxException {
         final Map<String, String> english = loadEnglish();
+        final Map<String, String> translation = load(TRANSLATIONS.resolve(fileName));
         final List<String> problems = new ArrayList<>();
 
-        load(TRANSLATIONS.resolve(fileName)).forEach((key, message) -> {
-            if (!english.containsKey(key)) {
-                problems.add(key + ": does not exist in messages_en.json");
-            } else if (!requiredTags(english.get(key)).equals(requiredTags(message))) {
+        assertEquals(new TreeSet<>(english.keySet()), new TreeSet<>(translation.keySet()),
+                fileName + " has different keys than messages_en.json. Run './gradlew syncTranslations' to update it.");
+        translation.forEach((key, message) -> {
+            if (!requiredTags(english.get(key)).equals(requiredTags(message))) {
                 problems.add(key + ": expected the tags " + requiredTags(english.get(key))
                         + " but found " + requiredTags(message));
             }

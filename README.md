@@ -50,12 +50,11 @@ To update a language, replace the file with the latest version. Keep a copy if y
 
 Changes are welcome as pull requests:
 
-* [`messages_en.json`](Core/src/main/resources/lang/messages_en.json) is the source. Only translate keys that exist there.
-* Leave out strings you can't translate. They fall back to English.
+* Every file contains all messages. The ones that aren't translated yet are in English. To list them, run
+  `./gradlew syncTranslations --info`.
 * Keep placeholders such as `<plot>` or `<player>`, click actions and closing tags exactly as they are in English. The build checks this.
-* When you rename a placeholder or remove a key in English, update all translations too. If you don't speak the language, remove
-  the affected translation instead.
-* When you change the meaning of an English string, remove its translations so they fall back to English.
+* When you add, change or remove a message in [`messages_en.json`](Core/src/main/resources/lang/messages_en.json), run
+  `./gradlew syncTranslations` and commit the updated translations too. Messages you changed are reset to English in all languages.
 
 Thank you to all [translators](TRANSLATORS.md) who contributed on Crowdin.
 
