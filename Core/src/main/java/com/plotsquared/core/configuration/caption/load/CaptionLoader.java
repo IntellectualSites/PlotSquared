@@ -269,7 +269,7 @@ public final class CaptionLoader {
             } else { // fallback for languages not provided
                 LOGGER.info(
                         "The message file for locale '{}' is missing {} message(s), using the '{}' defaults for them. " +
-                                "You may be able to find updated translations at https://intellectualsites.crowdin.com/plotsquared",
+                                "The bundled translations are listed at https://github.com/IntellectualSites/PlotSquared/tree/main/Core/src/main/resources/lang",
                         locale, missingKeys.size(), this.defaultLocale
                 );
             }

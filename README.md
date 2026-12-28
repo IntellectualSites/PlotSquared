@@ -29,7 +29,7 @@ is to provide a lag-free and smooth experience.
 * [Discord](https://discord.gg/intellectualsites)
 * [Wiki](https://intellectualsites.gitbook.io/plotsquared/)
 * [Issues](https://github.com/IntellectualSites/PlotSquared/issues)
-* [Translations](https://intellectualsites.crowdin.com/plotsquared/)
+* [Translations](#translations)
 * [Contributing](https://github.com/IntellectualSites/.github/blob/main/CONTRIBUTING.md)
 
 ### Developer Resources
@@ -37,6 +37,16 @@ is to provide a lag-free and smooth experience.
 * [API Documentation](https://intellectualsites.gitbook.io/plotsquared/api/api-documentation)
 * [Event API](https://intellectualsites.gitbook.io/plotsquared/api/event-api)
 * [Flag API](https://intellectualsites.gitbook.io/plotsquared/api/flag-api)
+
+### Translations
+
+The translations are in [`Core/src/main/resources/lang`](Core/src/main/resources/lang), and changes are welcome as pull requests.
+Each file is named after its language tag, for example `messages_de.json` or `messages_pt-BR.json`.
+
+* `messages_en.json` is the source. Only translate keys that exist there.
+* Leave out strings you can't translate. They fall back to English.
+* Keep placeholders such as `<plot>` or `<player>` exactly as they are in English. The build checks this.
+* When you change the meaning of an English string, remove its translations so they fall back to English.
 
 # Official Addons
 
