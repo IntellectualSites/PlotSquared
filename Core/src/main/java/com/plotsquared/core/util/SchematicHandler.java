@@ -69,6 +69,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
@@ -426,7 +427,7 @@ public abstract class SchematicHandler {
      * @return schematic if found, else null
      * @throws UnsupportedFormatException thrown if schematic format is unsupported
      */
-    public Schematic getSchematic(String name) throws UnsupportedFormatException {
+    public @Nullable Schematic getSchematic(String name) throws UnsupportedFormatException {
         File parent = FileUtils.getFile(PlotSquared.platform().getDirectory(), Settings.Paths.SCHEMATICS);
         if (!parent.exists()) {
             if (!parent.mkdir()) {
@@ -448,7 +449,7 @@ public abstract class SchematicHandler {
      *
      * @return Immutable collection with schematic names
      */
-    public Collection<String> getSchematicNames() {
+    public @Unmodifiable Collection<String> getSchematicNames() {
         final File parent = FileUtils.getFile(PlotSquared.platform().getDirectory(), Settings.Paths.SCHEMATICS);
         final List<String> names = new ArrayList<>();
         if (parent.exists()) {
@@ -470,7 +471,7 @@ public abstract class SchematicHandler {
      * @return schematic if found, else null
      * @throws UnsupportedFormatException thrown if schematic format is unsupported
      */
-    public Schematic getSchematic(File file) throws UnsupportedFormatException {
+    public @Nullable Schematic getSchematic(File file) throws UnsupportedFormatException {
         if (!file.exists()) {
             return null;
         }
@@ -488,7 +489,7 @@ public abstract class SchematicHandler {
         return null;
     }
 
-    public Schematic getSchematic(@NonNull URL url) {
+    public @Nullable Schematic getSchematic(@NonNull URL url) {
         try {
             ReadableByteChannel readableByteChannel = Channels.newChannel(url.openStream());
             InputStream inputStream = Channels.newInputStream(readableByteChannel);
@@ -499,7 +500,7 @@ public abstract class SchematicHandler {
         return null;
     }
 
-    public Schematic getSchematic(@NonNull InputStream is) {
+    public @Nullable Schematic getSchematic(@NonNull InputStream is) {
         try {
             SpongeSchematicReader schematicReader = new SpongeSchematicReader(new NBTInputStream(new GZIPInputStream(is)));
             Clipboard clip = schematicReader.read();

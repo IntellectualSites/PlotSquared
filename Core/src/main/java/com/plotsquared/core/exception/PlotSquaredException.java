@@ -20,12 +20,14 @@ package com.plotsquared.core.exception;
 
 import com.plotsquared.core.configuration.caption.Caption;
 import com.plotsquared.core.configuration.caption.LocaleHolder;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Internal use only. Used to allow adventure captions to be used in an exception
  *
  * @since 7.5.7
  */
+@ApiStatus.Internal
 public final class PlotSquaredException extends RuntimeException {
 
     private final Caption caption;

@@ -1,6 +1,9 @@
+apply(from = rootProject.file("gradle/translations.gradle.kts"))
+
 dependencies {
     // Expected everywhere.
     compileOnlyApi(libs.checkerqual)
+    compileOnlyApi(libs.jetbrainsAnnotations)
 
     // Minecraft expectations
     compileOnlyApi(libs.gson)
@@ -41,7 +44,6 @@ dependencies {
     api(libs.cloudServices)
     api(libs.arkitektonika)
     api(libs.paster)
-    api(libs.informativeAnnotations)
 }
 
 fun gitOutput(vararg args: String): String =
@@ -64,6 +66,10 @@ tasks.processResources {
 }
 
 tasks {
+    test {
+        inputs.dir(rootProject.file("translations")) // checked by TranslationsTest
+    }
+
     javadoc {
         val opt = options as StandardJavadocDocletOptions
         opt.links("https://docs.enginehub.org/javadoc/com.sk89q.worldedit/worldedit-core/" + libs.worldeditCore.get().versionConstraint.toString())

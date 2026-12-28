@@ -45,6 +45,7 @@ import com.plotsquared.core.util.task.TaskManager;
 import com.plotsquared.core.util.task.TaskTime;
 import com.sk89q.worldedit.function.pattern.Pattern;
 import com.sk89q.worldedit.math.BlockVector2;
+import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.world.biome.BiomeType;
 import com.sk89q.worldedit.world.block.BlockTypes;
@@ -817,6 +818,8 @@ public final class PlotModificationManager {
         final ArrayDeque<CuboidRegion> regions = new ArrayDeque<>(this.plot.getRegions());
         // move / swap data
         final PlotArea originArea = this.plot.getArea();
+        final String originWorld = this.plot.getWorldName();
+        final List<CuboidRegion> originRegions = List.copyOf(regions);
         // The merges have to be stored now, as they move along with the data
         final boolean merged = this.plot.isMerged();
         final ArrayDeque<PlotId> originIds = new ArrayDeque<>();
@@ -914,17 +917,20 @@ public final class PlotModificationManager {
                                     originArea.getPlotAbs(originId).getPlotModificationManager().clear(false, true, actor, this);
                                 }
                             };
-                            if (!merged || originArea.getTerrain() == PlotAreaTerrainType.ALL) {
-                                clearOrigin.run();
-                                return;
-                            }
-                            final PlotManager originManager = originArea.getPlotManager();
-                            final QueueCoordinator roadQueue = originArea.getQueue();
-                            roadsEast.forEach(id -> originManager.createRoadEast(originArea.getPlotAbs(id), roadQueue));
-                            roadsSouth.forEach(id -> originManager.createRoadSouth(originArea.getPlotAbs(id), roadQueue));
-                            roadsSouthEast.forEach(id -> originManager.createRoadSouthEast(originArea.getPlotAbs(id), roadQueue));
-                            roadQueue.setCompleteTask(clearOrigin);
-                            roadQueue.enqueue();
+                            final Runnable createRoads = () -> {
+                                if (!merged || originArea.getTerrain() == PlotAreaTerrainType.ALL) {
+                                    clearOrigin.run();
+                                    return;
+                                }
+                                final PlotManager originManager = originArea.getPlotManager();
+                                final QueueCoordinator roadQueue = originArea.getQueue();
+                                roadsEast.forEach(id -> originManager.createRoadEast(originArea.getPlotAbs(id), roadQueue));
+                                roadsSouth.forEach(id -> originManager.createRoadSouth(originArea.getPlotAbs(id), roadQueue));
+                                roadsSouthEast.forEach(id -> originManager.createRoadSouthEast(originArea.getPlotAbs(id), roadQueue));
+                                roadQueue.setCompleteTask(clearOrigin);
+                                roadQueue.enqueue();
+                            };
+                            removeEntities(originWorld, originRegions, createRoads);
                             return;
                         }
                         final Runnable task = this;
@@ -942,6 +948,42 @@ public final class PlotModificationManager {
             }
             return true;
         });
+    }
+
+    /**
+     * Removes all entities in the given regions. Unlike {@link com.plotsquared.core.util.RegionManager#clearAllEntities}, this
+     * loads the chunks first, as entities in unloaded chunks would stay behind and be duplicated by a move.
+     *
+     * @param world    name of the world the regions are in
+     * @param regions  regions to remove the entities from
+     * @param whenDone task to run when done
+     * @since TODO
+     */
+    private void removeEntities(final String world, final List<CuboidRegion> regions, final Runnable whenDone) {
+        final QueueCoordinator queue = PlotSquared.platform().globalBlockQueue().getNewQueue(
+                PlotSquared.platform().worldUtil().getWeWorld(world)
+        );
+        regions.forEach(region -> queue.addReadChunks(region.getChunks()));
+        queue.setChunkConsumer(chunk -> {
+            final int minX = chunk.getX() << 4;
+            final int minZ = chunk.getZ() << 4;
+            for (final CuboidRegion region : regions) {
+                final BlockVector3 min = region.getMinimumPoint();
+                final BlockVector3 max = region.getMaximumPoint();
+                final int x1 = Math.max(min.getX(), minX);
+                final int z1 = Math.max(min.getZ(), minZ);
+                final int x2 = Math.min(max.getX(), minX + 15);
+                final int z2 = Math.min(max.getZ(), minZ + 15);
+                if (x1 <= x2 && z1 <= z2) {
+                    PlotSquared.platform().regionManager().clearAllEntities(
+                            Location.at(world, x1, min.getY(), z1),
+                            Location.at(world, x2, max.getY(), z2)
+                    );
+                }
+            }
+        });
+        queue.setCompleteTask(whenDone);
+        queue.enqueue();
     }
 
     /**
@@ -1047,7 +1089,7 @@ public final class PlotModificationManager {
      *                  otherwise writes to the queue but does not enqueue.
      * @return {@code true} if the update was successful, {@code false} if not
      */
-    @Deprecated
+    @Deprecated(since = "6.0.0")
     public boolean setComponent(
             String component,
             String blocks,

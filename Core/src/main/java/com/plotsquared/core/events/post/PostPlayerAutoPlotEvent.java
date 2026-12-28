@@ -32,7 +32,7 @@ import com.plotsquared.core.plot.Plot;
 public class PostPlayerAutoPlotEvent extends PlotPlayerEvent {
 
     /**
-     * Instantiate a new PlayerAutoPlotPostEvent.
+     * Instantiate a new PostPlayerAutoPlotEvent.
      *
      * @param plotPlayer The player who claims a new plot by {@code /plot auto}.
      * @param plot       The plot that is assigned to the player.

@@ -28,6 +28,7 @@ import javax.annotation.Nullable;
 
 public interface HybridPlotWorldFactory {
 
+    // Keep javax.annotation.Nullable here: Guice reads it at runtime and the Checker Framework is not part of the plugin jar
     @NonNull HybridPlotWorld create(
             @NonNull @Assisted("world") String worldName,
             @Nullable @Assisted("id") String id,

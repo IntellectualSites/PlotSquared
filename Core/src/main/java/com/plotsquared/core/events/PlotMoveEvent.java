@@ -41,6 +41,7 @@ import java.util.Objects;
  *
  * @see com.plotsquared.core.command.Move
  * @see com.plotsquared.core.command.Condense
+ * @see com.plotsquared.core.events.post.PostPlotMoveEvent
  * @since 7.7.0
  */
 public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEvent {
@@ -67,9 +68,8 @@ public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEve
     /**
      * Set the new destination based off their X and Y coordinates. Calls {@link #setDestination(Plot)} while using the
      * {@link com.plotsquared.core.plot.PlotArea} provided by the current {@link #destination()}.
-     * <p>
-     * <b>Note:</b> the coordinates are not minecraft world coordinates, but the underlying {@link PlotId}s coordinates.
      *
+     * @apiNote The coordinates are not minecraft world coordinates, but the underlying {@link PlotId}s coordinates.
      * @param x The X coordinate of the {@link PlotId}
      * @param y The Y coordinate of the {@link PlotId}
      * @throws IllegalArgumentException if there is no plot with the given coordinates in the area, e.g. because it is out of bounds

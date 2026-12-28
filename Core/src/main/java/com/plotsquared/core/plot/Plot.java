@@ -80,6 +80,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.lang.ref.Cleaner;
 import java.text.DecimalFormat;
@@ -102,13 +103,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
-
-import static com.plotsquared.core.util.entity.EntityCategories.CAP_ANIMAL;
-import static com.plotsquared.core.util.entity.EntityCategories.CAP_ENTITY;
-import static com.plotsquared.core.util.entity.EntityCategories.CAP_MISC;
-import static com.plotsquared.core.util.entity.EntityCategories.CAP_MOB;
-import static com.plotsquared.core.util.entity.EntityCategories.CAP_MONSTER;
-import static com.plotsquared.core.util.entity.EntityCategories.CAP_VEHICLE;
 
 /**
  * The plot class<br>
@@ -148,7 +142,7 @@ public class Plot {
      *
      * @deprecated magical
      */
-    @Deprecated
+    @Deprecated(since = "3.1.0")
     public int temp;
     /**
      * List of trusted (with plot permissions).
@@ -184,9 +178,7 @@ public class Plot {
     /**
      * plot owner
      * (Merged plots can have multiple owners)
-     * Direct access is Deprecated: use getOwners()
-     *
-     * @deprecated
+     * Use {@link #getOwners()} instead of accessing this field directly.
      */
     private UUID owner;
     /**
@@ -613,7 +605,7 @@ public class Plot {
     /**
      * Efficiently get the players currently inside this plot<br>
      * - Will return an empty list if no players are in the plot<br>
-     * - Remember, you can cast a PlotPlayer to its respective implementation (BukkitPlayer, SpongePlayer) to obtain the player object
+     * - Remember, you can cast a PlotPlayer to its respective implementation (e.g. BukkitPlayer) to obtain the player object
      *
      * @return list of PlotPlayer(s) or an empty list
      */
@@ -725,7 +717,7 @@ public class Plot {
      *
      * @return Immutable set of plot owners
      */
-    public @NonNull Set<UUID> getOwners() {
+    public @NonNull @Unmodifiable Set<UUID> getOwners() {
         ImmutableSet.Builder<UUID> owners = ImmutableSet.builder();
         for (Plot plot : getConnectedPlots()) {
             UUID owner = plot.getOwner();
@@ -984,10 +976,10 @@ public class Plot {
      * Sets the denied users for this plot.
      *
      * @param uuids uuids to deny
-     * @deprecated Use {@link Plot#addDenied(UUID)} (UUID)} calling
+     * @deprecated Use {@link Plot#addDenied(UUID)} calling
      *         {@link EventDispatcher#callPlayerDeny(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
-    @Deprecated
+    @Deprecated(since = "7.6.0")
     public void setDenied(final @NonNull Set<UUID> uuids) {
         boolean larger = uuids.size() > getDenied().size();
         HashSet<UUID> intersection;
@@ -1031,7 +1023,7 @@ public class Plot {
      * @deprecated Use {@link Plot#addTrusted(UUID)} calling
      *         {@link EventDispatcher#callPlayerTrust(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
-    @Deprecated
+    @Deprecated(since = "7.6.0")
     public void setTrusted(final @NonNull Set<UUID> uuids) {
         boolean larger = uuids.size() > getTrusted().size();
         HashSet<UUID> intersection = new HashSet<>(larger ? getTrusted() : uuids);
@@ -1063,10 +1055,10 @@ public class Plot {
      * Sets the members for this plot.
      *
      * @param uuids uuids to set member status for
-     * @deprecated Use {@link Plot#addMember(UUID)} (UUID)} (UUID)} calling
+     * @deprecated Use {@link Plot#addMember(UUID)} calling
      *         {@link EventDispatcher#callPlayerAdd(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
-    @Deprecated
+    @Deprecated(since = "7.6.0")
     public void setMembers(final @NonNull Set<UUID> uuids) {
         boolean larger = uuids.size() > getMembers().size();
         HashSet<UUID> intersection = new HashSet<>(larger ? getMembers() : uuids);
@@ -1169,7 +1161,7 @@ public class Plot {
      *
      * @return Immutable set containing the flags associated with the plot
      */
-    public Set<PlotFlag<?, ?>> getFlags() {
+    public @Unmodifiable Set<PlotFlag<?, ?>> getFlags() {
         return ImmutableSet.copyOf(flagContainer.getFlagMap().values());
     }
 
@@ -1284,23 +1276,13 @@ public class Plot {
     }
 
     /**
-     * Count the entities in a plot
+     * Count the entities in a plot and all plots merged with it
      *
      * @return array of entity counts
      * @see RegionManager#countEntities(Plot)
      */
     public int[] countEntities() {
-        int[] count = new int[6];
-        for (Plot current : this.getConnectedPlots()) {
-            int[] result = this.regionManager.countEntities(current);
-            count[CAP_ENTITY] += result[CAP_ENTITY];
-            count[CAP_ANIMAL] += result[CAP_ANIMAL];
-            count[CAP_MONSTER] += result[CAP_MONSTER];
-            count[CAP_MOB] += result[CAP_MOB];
-            count[CAP_VEHICLE] += result[CAP_VEHICLE];
-            count[CAP_MISC] += result[CAP_MISC];
-        }
-        return count;
+        return this.regionManager.countEntities(this);
     }
 
     void addRoadRemoval() {
@@ -1412,9 +1394,9 @@ public class Plot {
 
     /**
      * @return Location of center
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getCenter(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getCenterSynchronous() {
         Location[] corners = getCorners();
         Location top = corners[0];
@@ -1442,9 +1424,9 @@ public class Plot {
 
     /**
      * @return side where players should teleport to
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getSide(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getSideSynchronous() {
         CuboidRegion largest = getLargestRegion();
         int x = (largest.getMaximumPoint().getX() >> 1) - (largest.getMinimumPoint().getX() >> 1) + largest
@@ -1485,12 +1467,12 @@ public class Plot {
 
     /**
      * @return the plot home location
-     * @deprecated May cause synchronous chunk loading
+     * @deprecated May cause synchronous chunk loading, use {@link #getHome(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getHomeSynchronous() {
         BlockLoc home = this.getPosition();
-        if (home == null || home.getX() == 0 && home.getZ() == 0) {
+        if (home == null || home.getY() == Integer.MIN_VALUE) {
             return this.getDefaultHomeSynchronous(true);
         } else {
             Location bottom = this.getBottomAbs();
@@ -1525,8 +1507,8 @@ public class Plot {
      */
     public void getHome(final Consumer<Location> result) {
         BlockLoc home = this.getPosition();
-        if (home == null || home.getX() == 0 && home.getZ() == 0) {
-            this.getDefaultHome(result);
+        if (home == null || home.getY() == Integer.MIN_VALUE) {
+            this.getDefaultHome(true, result);
         } else {
             if (!isLoaded()) {
                 result.accept(Location.at(
@@ -1599,9 +1581,9 @@ public class Plot {
     /**
      * @param member if to get the home for plot members
      * @return location of home for members or visitors
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getDefaultHome(boolean, Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public Location getDefaultHomeSynchronous(final boolean member) {
         Plot plot = this.getBasePlot(false);
         BlockLoc loc = member ? area.defaultHome() : area.nonmemberHome();
@@ -1887,9 +1869,9 @@ public class Plot {
 
     /**
      * @return biome at center of plot
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getBiome(Consumer)} instead
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public BiomeType getBiomeSynchronous() {
         final Location location = this.getCenterSynchronous();
         return this.worldUtil.getBiomeSynchronous(location.getWorldName(), location.getX(), location.getZ());
@@ -2016,7 +1998,7 @@ public class Plot {
      * @return new Location[] { bottom, top }
      * @deprecated as merged plots no longer need to be rectangular
      */
-    @Deprecated
+    @Deprecated(since = "3.2.0")
     public Location[] getCorners() {
         if (!this.isMerged()) {
             return new Location[]{this.getBottomAbs(), this.getTopAbs()};
@@ -2029,7 +2011,7 @@ public class Plot {
      * @deprecated in favor of getCorners()[0];<br>
      */
     // Won't remove as suggestion also points to deprecated method
-    @Deprecated
+    @Deprecated(since = "3.2.0")
     public Location getBottom() {
         return this.getCorners()[0];
     }
@@ -2039,7 +2021,7 @@ public class Plot {
      * @deprecated in favor of getCorners()[1];
      */
     // Won't remove as suggestion also points to deprecated method
-    @Deprecated
+    @Deprecated(since = "3.2.0")
     public Location getTop() {
         return this.getCorners()[1];
     }
@@ -2425,7 +2407,7 @@ public class Plot {
      *
      * @return a Set of Plots connected to this Plot
      */
-    public Set<Plot> getConnectedPlots() {
+    public @Unmodifiable Set<Plot> getConnectedPlots() {
         if (this.settings == null) {
             return Collections.singleton(this);
         }

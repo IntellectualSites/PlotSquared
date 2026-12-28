@@ -25,6 +25,7 @@ import com.plotsquared.core.plot.Plot;
 /**
  * Called when several plots were unlinked.
  *
+ * @see com.plotsquared.core.events.PlotUnlinkEvent
  * @since 6.2.0
  */
 public class PostPlotUnlinkEvent extends PlotEvent {
@@ -32,7 +33,7 @@ public class PostPlotUnlinkEvent extends PlotEvent {
     private final PlotUnlinkEvent.REASON reason;
 
     /**
-     * Instantiate a new PlotUnlinkedEvent.
+     * Instantiate a new PostPlotUnlinkEvent.
      *
      * @param plot   The unlinked plot.
      * @param reason The reason for the unlink.

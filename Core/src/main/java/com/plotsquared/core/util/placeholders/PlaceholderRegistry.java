@@ -44,6 +44,7 @@ import com.plotsquared.core.util.query.SortingStrategy;
 import net.kyori.adventure.text.Component;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -452,7 +453,7 @@ public final class PlaceholderRegistry {
      *
      * @return Unmodifiable collection of placeholders
      */
-    public @NonNull Collection<Placeholder> getPlaceholders() {
+    public @NonNull @UnmodifiableView Collection<Placeholder> getPlaceholders() {
         return Collections.unmodifiableCollection(this.placeholders.values());
     }
 

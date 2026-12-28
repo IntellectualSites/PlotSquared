@@ -142,6 +142,7 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTakeLecternBookEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.vehicle.VehicleDestroyEvent;
+import org.bukkit.event.vehicle.VehicleEnterEvent;
 import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
 import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.event.world.PortalCreateEvent;
@@ -475,8 +476,8 @@ public class PlayerEventListener implements Listener {
         PlotSquared.platform().playerManager().removePlayer(player.getUniqueId());
         final PlotPlayer<Player> pp = BukkitUtil.adapt(player);
 
-        // we're stripping the country code as we don't want to differ between countries
-        pp.setLocale(Locale.forLanguageTag(player.getLocale().substring(0, 2)));
+        // Minecraft uses underscores, for example pt_br
+        pp.setLocale(Locale.forLanguageTag(player.getLocale().replace('_', '-')));
 
         Location location = pp.getLocation();
         PlotArea area = location.getPlotArea();
@@ -673,6 +674,22 @@ public class PlayerEventListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void vehicleEnter(VehicleEnterEvent event) {
+        if (!(event.getEntered() instanceof Player player)) {
+            return;
+        }
+        // Entering a vehicle moves the player onto it without a move event, so handle the plot entry here
+        Plot plot = BukkitUtil.adapt(event.getVehicle().getLocation()).getPlot();
+        // This is also called when a player rejoins on a vehicle, cancelling it would remove the vehicle
+        if (plot == null || plot.equals(BukkitUtil.adapt(player.getLocation()).getPlot())) {
+            return;
+        }
+        if (!plotListener.plotEntry(BukkitUtil.adapt(player), plot)) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void playerMove(PlayerMoveEvent event) {
         org.bukkit.Location from = event.getFrom();
         org.bukkit.Location to = event.getTo();
@@ -705,10 +722,9 @@ public class PlayerEventListener implements Listener {
                 lastPlot = lastPlotAccess.get().orElse(null);
             }
             if (now == null) {
-                try (final MetaDataAccess<Boolean> kickAccess =
-                             pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
-                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, now, area) && this.tmpTeleport && !kickAccess.get().orElse(
-                            false)) {
+                if (lastPlot != null) {
+                    // Check this before exiting the plot, as the player doesn't leave it if the exit is denied
+                    if (this.tmpTeleport && plotListener.isExitDenied(pp, lastPlot)) {
                         pp.sendMessage(
                                 TranslatableCaption.of("permission.no_permission_event"),
                                 TagResolver.resolver(
@@ -726,6 +742,7 @@ public class PlayerEventListener implements Listener {
                         event.setCancelled(true);
                         return;
                     }
+                    plotListener.plotExit(pp, lastPlot, null, area);
                 }
             } else if (now.equals(lastPlot)) {
                 ForceFieldListener.handleForcefield(player, pp, now);
@@ -799,10 +816,9 @@ public class PlayerEventListener implements Listener {
                 lastPlot = lastPlotAccess.get().orElse(null);
             }
             if (plot == null) {
-                try (final MetaDataAccess<Boolean> kickAccess =
-                             pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
-                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, null, area) && this.tmpTeleport && !kickAccess.get().orElse(
-                            false)) {
+                if (lastPlot != null) {
+                    // Check this before exiting the plot, as the player doesn't leave it if the exit is denied
+                    if (this.tmpTeleport && plotListener.isExitDenied(pp, lastPlot)) {
                         pp.sendMessage(
                                 TranslatableCaption.of("permission.no_permission_event"),
                                 TagResolver.resolver(
@@ -820,6 +836,7 @@ public class PlayerEventListener implements Listener {
                         event.setCancelled(true);
                         return;
                     }
+                    plotListener.plotExit(pp, lastPlot, null, area);
                 }
             } else if (plot.equals(lastPlot)) {
                 ForceFieldListener.handleForcefield(player, pp, plot);
@@ -1245,6 +1262,10 @@ public class PlayerEventListener implements Listener {
                         if (type.isBlock()) {
                             return;
                         }
+                        // the clicked block is not the target (e.g. plot wall), the bucket and block place events check the real one
+                        if (type.name().endsWith("BUCKET")) {
+                            return;
+                        }
                     }
                 }
                 if (PaperSupport.isPaper()) {
@@ -1354,6 +1375,10 @@ public class PlayerEventListener implements Listener {
             return;
         }
         BukkitPlayer pp = BukkitUtil.adapt(event.getPlayer());
+        if (area.notifyIfOutsideBuildArea(pp, location.getY())) {
+            event.setCancelled(true);
+            return;
+        }
         Plot plot = area.getPlot(location);
         final List<BlockTypeWrapper> use =
                 Optional.ofNullable(plot).map(p -> p.getFlag(UseFlag.class)).orElse(area.isRoadFlags() ?
@@ -1438,6 +1463,10 @@ public class PlayerEventListener implements Listener {
         }
         Player player = event.getPlayer();
         BukkitPlayer plotPlayer = BukkitUtil.adapt(player);
+        if (area.notifyIfOutsideBuildArea(plotPlayer, location.getY())) {
+            event.setCancelled(true);
+            return;
+        }
         Plot plot = area.getPlot(location);
         final List<BlockTypeWrapper> use =
                 Optional.ofNullable(plot).map(p -> p.getFlag(UseFlag.class)).orElse(area.isRoadFlags() ?
@@ -1926,8 +1955,8 @@ public class PlayerEventListener implements Listener {
             return;
         }
         BukkitPlayer player = BukkitUtil.adapt(event.getPlayer());
-        // we're stripping the country code as we don't want to differ between countries
-        player.setLocale(Locale.forLanguageTag(event.getLocale().substring(0, 2)));
+        // Minecraft uses underscores, for example pt_br
+        player.setLocale(Locale.forLanguageTag(event.getLocale().replace('_', '-')));
     }
 
     @EventHandler

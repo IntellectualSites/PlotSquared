@@ -49,7 +49,7 @@ public enum PlotAreaType {
         return Optional.ofNullable(types.get(typeName.toLowerCase()));
     }
 
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public static Optional<PlotAreaType> fromLegacyInt(int typeId) {
         if (typeId < 0 || typeId >= values().length) {
             return Optional.empty();

@@ -212,12 +212,15 @@ subprojects {
             val opt = options as StandardJavadocDocletOptions
             opt.links("https://jd.advntr.dev/api/" + libs.adventureApi.get().versionConstraint.toString())
             opt.links("https://google.github.io/guice/api-docs/" + libs.guice.get().versionConstraint.toString() + "/javadoc/")
+            opt.links("https://guava.dev/releases/" + libs.guava.get().versionConstraint.toString() + "/api/docs/")
             opt.links("https://checkerframework.org/api/")
             opt.isLinkSource = true
             opt.bottom(rootProject.file("javadocfooter.html").readText())
             opt.isUse = true
             opt.encoding("UTF-8")
             opt.keyWords()
+            // The order defines where the tags are shown, keep the API notes above the parameters
+            opt.tags("apiNote:a:API Note:", "param", "return", "throws", "since", "see")
             opt.addStringOption("-since", if (version.toString().endsWith("-SNAPSHOT")) "TODO" else version.toString())
             opt.noTimestamp()
         }

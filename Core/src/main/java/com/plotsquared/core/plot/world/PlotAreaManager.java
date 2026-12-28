@@ -25,6 +25,7 @@ import com.plotsquared.core.util.StringMan;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -130,7 +131,7 @@ public interface PlotAreaManager {
      * @param region Optional region
      * @return All areas in the world (and region)
      */
-    default @NonNull Set<@NonNull PlotArea> getPlotAreasSet(
+    default @NonNull @Unmodifiable Set<@NonNull PlotArea> getPlotAreasSet(
             final @NonNull String world,
             final @Nullable CuboidRegion region
     ) {
