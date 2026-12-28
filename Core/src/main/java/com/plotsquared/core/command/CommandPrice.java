@@ -69,7 +69,7 @@ final class CommandPrice {
      * @param plots       the amount of plots merged together before adding any
      * @param added       the amount of plots to pay for
      * @return the price, or {@code 0} if the player doesn't have to pay
-     * @since TODO
+     * @since 7.7.0
      */
     static double get(
             final @NonNull EconHandler econHandler,
@@ -94,7 +94,7 @@ final class CommandPrice {
      * @param plots         the amount of plots merged together before adding any
      * @param added         the amount of plots to pay for
      * @return the total price
-     * @since TODO
+     * @since 7.7.0
      */
     static double sum(final @NonNull IntToDoubleFunction priceFunction, final int plots, final int added) {
         double total = 0d;

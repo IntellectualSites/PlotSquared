@@ -30,6 +30,7 @@ import java.util.concurrent.CompletableFuture;
  * @see Command#Command(Command, boolean)
  * @deprecated In favor of normal Command class
  */
+@Deprecated(since = "3.3.2")
 public abstract class SubCommand extends Command {
 
     public SubCommand() {

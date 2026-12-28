@@ -1,6 +1,9 @@
+apply(from = rootProject.file("gradle/translations.gradle.kts"))
+
 dependencies {
     // Expected everywhere.
     compileOnlyApi(libs.checkerqual)
+    compileOnlyApi(libs.jetbrainsAnnotations)
 
     // Minecraft expectations
     compileOnlyApi(libs.gson)
@@ -41,7 +44,6 @@ dependencies {
     api(libs.cloudServices)
     api(libs.arkitektonika)
     api(libs.paster)
-    api(libs.informativeAnnotations)
 }
 
 fun gitOutput(vararg args: String): String =
@@ -64,20 +66,13 @@ tasks.processResources {
 }
 
 tasks {
-    withType<Javadoc> {
-        val isRelease = if (rootProject.version.toString().endsWith("-SNAPSHOT")) "TODO" else rootProject.version.toString()
+    test {
+        inputs.dir(rootProject.file("translations")) // checked by TranslationsTest
+    }
+
+    javadoc {
         val opt = options as StandardJavadocDocletOptions
         opt.links("https://docs.enginehub.org/javadoc/com.sk89q.worldedit/worldedit-core/" + libs.worldeditCore.get().versionConstraint.toString())
-        opt.links("https://jd.advntr.dev/api/" + libs.adventureApi.get().versionConstraint.toString())
         opt.links("https://jd.advntr.dev/text-minimessage/" + libs.adventureApi.get().versionConstraint.toString())
-        opt.links("https://google.github.io/guice/api-docs/" + libs.guice.get().versionConstraint.toString() + "/javadoc/")
-        opt.links("https://checkerframework.org/api/")
-        opt.isLinkSource = true
-        opt.bottom(File("$rootDir/javadocfooter.html").readText())
-        opt.isUse = true
-        opt.encoding("UTF-8")
-        opt.keyWords()
-        opt.addStringOption("-since", isRelease)
-        opt.noTimestamp()
     }
 }

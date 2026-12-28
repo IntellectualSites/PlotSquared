@@ -18,7 +18,6 @@
  */
 package com.plotsquared.core.queue;
 
-import com.intellectualsites.annotations.NotPublic;
 import com.plotsquared.core.location.Location;
 import com.sk89q.jnbt.CompoundTag;
 import com.sk89q.worldedit.function.pattern.Pattern;
@@ -28,6 +27,7 @@ import com.sk89q.worldedit.world.block.BaseBlock;
 import com.sk89q.worldedit.world.block.BlockState;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * {@link QueueCoordinator} that caches all blocks set to it in a given array of form BlockState[][][]. An offset can be
@@ -39,7 +39,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * <p>
  * Internal use only. Subject to change at any time and created for specific use cases.
  */
-@NotPublic
+@ApiStatus.Internal
 public class BlockArrayCacheScopedQueueCoordinator extends ZeroedDelegateScopedQueueCoordinator {
 
     private final BlockState[][][] blockStates;

@@ -25,6 +25,11 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.UUID;
 
+/**
+ * Called before the owner of a plot is changed.
+ *
+ * @see com.plotsquared.core.events.post.PostPlotChangeOwnerEvent
+ */
 public class PlotChangeOwnerEvent extends PlotEvent implements CancellablePlotEvent {
 
     private final PlotPlayer<?> initiator;

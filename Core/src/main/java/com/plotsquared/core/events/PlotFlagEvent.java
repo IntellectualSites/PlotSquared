@@ -21,10 +21,22 @@ package com.plotsquared.core.events;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.flag.PlotFlag;
 
+/**
+ * Base class of the events that involve a {@link PlotFlag} of a plot.
+ *
+ * @see PlotFlagAddEvent
+ * @see PlotFlagRemoveEvent
+ */
 public abstract class PlotFlagEvent extends PlotEvent {
 
     private final PlotFlag<?, ?> flag;
 
+    /**
+     * PlotFlagEvent: Called when a flag of a plot is changed
+     *
+     * @param plot The plot the flag belongs to
+     * @param flag The flag involved
+     */
     protected PlotFlagEvent(Plot plot, PlotFlag<?, ?> flag) {
         super(plot);
         this.flag = flag;

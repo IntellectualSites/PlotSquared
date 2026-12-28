@@ -25,7 +25,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 /**
  * Controls whether Copper Golems can turn into statues and whether statues can be reanimated.
  *
- * @since TODO
+ * @since 7.7.0
  */
 public class CopperGolemTransformFlag extends BooleanFlag<CopperGolemTransformFlag> {
 

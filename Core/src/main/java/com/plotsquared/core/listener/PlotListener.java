@@ -68,6 +68,7 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -365,6 +366,26 @@ public class PlotListener {
         return true;
     }
 
+    /**
+     * Check if the {@link DenyExitFlag} prevents a player from leaving a plot. Players being kicked from the plot or having the
+     * permission to bypass the flag can always leave.
+     *
+     * @param player the player attempting to leave the plot
+     * @param plot   the plot the player is in
+     * @return {@code true} if the player isn't allowed to leave the plot
+     * @since TODO
+     */
+    @ApiStatus.Internal
+    public boolean isExitDenied(final @NonNull PlotPlayer<?> player, final @NonNull Plot plot) {
+        if (!plot.hasOwner() || !plot.getFlag(DenyExitFlag.class)) {
+            return false;
+        }
+        try (final MetaDataAccess<Boolean> kickAccess =
+                     player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
+            return !player.hasPermission(Permission.PERMISSION_ADMIN_EXIT_DENIED) && !kickAccess.get().orElse(false);
+        }
+    }
+
     public boolean plotExit(
             final PlotPlayer<?> player,
             @NonNull Plot plot,
@@ -391,15 +412,11 @@ public class PlotListener {
                         return true;
                     }
                 }
-                try (final MetaDataAccess<Boolean> kickAccess =
-                             player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
-                    if (plot.getFlag(DenyExitFlag.class) && !player.hasPermission(Permission.PERMISSION_ADMIN_EXIT_DENIED) &&
-                            !kickAccess.get().orElse(false)) {
-                        if (previous != null) {
-                            lastPlot.set(previous);
-                        }
-                        return false;
+                if (isExitDenied(player, plot)) {
+                    if (previous != null) {
+                        lastPlot.set(previous);
                     }
+                    return false;
                 }
                 if (!plot.getFlag(GamemodeFlag.class).equals(GamemodeFlag.DEFAULT) || !plot
                         .getFlag(GuestGamemodeFlag.class).equals(GamemodeFlag.DEFAULT)) {
@@ -502,7 +519,7 @@ public class PlotListener {
      * unclaimed) and in plot chat
      *
      * @param player Player to update the boss bar for
-     * @since TODO
+     * @since 7.7.0
      */
     public void updatePlotChatBossBar(final @NonNull PlotPlayer<?> player) {
         updatePlotChatBossBar(player, player.getCurrentPlot());

@@ -62,18 +62,19 @@ import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.regions.RegionIntersection;
 import com.sk89q.worldedit.world.World;
 import com.sk89q.worldedit.world.biome.BiomeType;
+import com.sk89q.worldedit.world.biome.BiomeTypes;
 import com.sk89q.worldedit.world.block.BaseBlock;
 import com.sk89q.worldedit.world.block.BlockTypes;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -113,7 +114,7 @@ public abstract class SchematicHandler {
     public static SchematicHandler manager;
     private final WorldUtil worldUtil;
     private final ProgressSubscriberFactory subscriberFactory;
-    private boolean exportAll = false;
+    private volatile boolean exportAll = false;
 
     @Inject
     public SchematicHandler(final @NonNull WorldUtil worldUtil, @NonNull ProgressSubscriberFactory subscriberFactory) {
@@ -223,6 +224,15 @@ public abstract class SchematicHandler {
                     TaskManager.runTask(ifSuccess);
                     return;
                 }
+                try {
+                    exportNext();
+                } catch (final RuntimeException e) {
+                    LOGGER.error("Failed to export a plot", e);
+                    TaskManager.runTask(this);
+                }
+            }
+
+            private void exportNext() {
                 Iterator<Plot> i = plots.iterator();
                 final Plot plot = i.next();
                 i.remove();
@@ -254,12 +264,19 @@ public abstract class SchematicHandler {
                         .whenComplete((compoundTag, throwable) -> {
                             if (compoundTag != null) {
                                 TaskManager.runTaskAsync(() -> {
-                                    boolean result = save(compoundTag, directory + File.separator + name + ".schem");
-                                    if (!result) {
-                                        LOGGER.error("Failed to save {}", plot.getId());
+                                    boolean result = false;
+                                    try {
+                                        result = save(compoundTag, directory + File.separator + name + ".schem");
+                                    } finally {
+                                        if (!result) {
+                                            LOGGER.error("Failed to save {}", plot.getId());
+                                        }
+                                        TaskManager.runTask(THIS);
                                     }
-                                    TaskManager.runTask(THIS);
                                 });
+                            } else {
+                                LOGGER.error("Failed to export {}", plot.getId());
+                                TaskManager.runTask(THIS);
                             }
                         });
             }
@@ -410,7 +427,7 @@ public abstract class SchematicHandler {
      * @return schematic if found, else null
      * @throws UnsupportedFormatException thrown if schematic format is unsupported
      */
-    public Schematic getSchematic(String name) throws UnsupportedFormatException {
+    public @Nullable Schematic getSchematic(String name) throws UnsupportedFormatException {
         File parent = FileUtils.getFile(PlotSquared.platform().getDirectory(), Settings.Paths.SCHEMATICS);
         if (!parent.exists()) {
             if (!parent.mkdir()) {
@@ -432,7 +449,7 @@ public abstract class SchematicHandler {
      *
      * @return Immutable collection with schematic names
      */
-    public Collection<String> getSchematicNames() {
+    public @Unmodifiable Collection<String> getSchematicNames() {
         final File parent = FileUtils.getFile(PlotSquared.platform().getDirectory(), Settings.Paths.SCHEMATICS);
         final List<String> names = new ArrayList<>();
         if (parent.exists()) {
@@ -454,7 +471,7 @@ public abstract class SchematicHandler {
      * @return schematic if found, else null
      * @throws UnsupportedFormatException thrown if schematic format is unsupported
      */
-    public Schematic getSchematic(File file) throws UnsupportedFormatException {
+    public @Nullable Schematic getSchematic(File file) throws UnsupportedFormatException {
         if (!file.exists()) {
             return null;
         }
@@ -472,7 +489,7 @@ public abstract class SchematicHandler {
         return null;
     }
 
-    public Schematic getSchematic(@NonNull URL url) {
+    public @Nullable Schematic getSchematic(@NonNull URL url) {
         try {
             ReadableByteChannel readableByteChannel = Channels.newChannel(url.openStream());
             InputStream inputStream = Channels.newInputStream(readableByteChannel);
@@ -483,7 +500,7 @@ public abstract class SchematicHandler {
         return null;
     }
 
-    public Schematic getSchematic(@NonNull InputStream is) {
+    public @Nullable Schematic getSchematic(@NonNull InputStream is) {
         try {
             SpongeSchematicReader schematicReader = new SpongeSchematicReader(new NBTInputStream(new GZIPInputStream(is)));
             Clipboard clip = schematicReader.read();
@@ -563,8 +580,6 @@ public abstract class SchematicHandler {
             try (NBTOutputStream nbtStream = new NBTOutputStream(new GZIPOutputStream(new FileOutputStream(tmp)))) {
                 nbtStream.writeNamedTag("Schematic", tag);
             }
-        } catch (FileNotFoundException e) {
-            LOGGER.error("Error saving schematic at {}", path, e);
         } catch (IOException e) {
             LOGGER.error("Error saving schematic at {}", path, e);
             return false;
@@ -654,7 +669,7 @@ public abstract class SchematicHandler {
             final @NonNull Set<CuboidRegion> regions
     ) {
         CompletableFuture<CompoundTag> completableFuture = new CompletableFuture<>();
-        TaskManager.runTaskAsync(() -> {
+        TaskManager.runTaskAsync(completeOnError(completableFuture, () -> {
             World world = this.worldUtil.getWeWorld(worldName);
             // All positions
             CuboidRegion aabb = RegionUtil.getAxisAlignedBoundingBox(regions);
@@ -676,7 +691,7 @@ public abstract class SchematicHandler {
             ByteArrayOutputStream buffer = new ByteArrayOutputStream(width * height * length);
             ByteArrayOutputStream biomeBuffer = new ByteArrayOutputStream(width * length);
             // Queue
-            TaskManager.runTaskAsync(() -> {
+            TaskManager.runTaskAsync(completeOnError(completableFuture, () -> {
                 final BlockVector3 minimum = aabb.getMinimumPoint();
                 final BlockVector3 maximum = aabb.getMaximumPoint();
 
@@ -692,9 +707,14 @@ public abstract class SchematicHandler {
                     int currentY = minY;
                     int currentX = minX;
                     int currentZ = minZ;
+                    BiomeType fallbackBiome = null;
 
                     @Override
                     public void run() {
+                        completeOnError(completableFuture, this::writeBlocks).run();
+                    }
+
+                    private void writeBlocks() {
                         long start = System.currentTimeMillis();
                         int lastBiome = 0;
                         for (; currentY <= maxY; currentY++) {
@@ -778,6 +798,17 @@ public abstract class SchematicHandler {
                                     }
                                     BlockVector2 pt = BlockVector2.at(currentX, currentZ);
                                     BiomeType biome = aabb.getWorld().getBiome(pt);
+                                    if (biome == null) {
+                                        // Custom biomes may not be known to WorldEdit
+                                        if (fallbackBiome == null) {
+                                            fallbackBiome = getFallbackBiome(Location.at(worldName, minimum));
+                                            LOGGER.warn(
+                                                    "Unknown biome at {},{} in world {}, saving it as {} in the schematic",
+                                                    currentX, currentZ, worldName, fallbackBiome.getId()
+                                            );
+                                        }
+                                        biome = fallbackBiome;
+                                    }
                                     String biomeStr = biome.getId();
                                     int biomeId;
                                     if (biomePalette.containsKey(biomeStr)) {
@@ -796,16 +827,43 @@ public abstract class SchematicHandler {
                             }
                             currentZ = minZ; // reset manually as not using local variable
                         }
-                        TaskManager.runTaskAsync(() -> {
+                        TaskManager.runTaskAsync(completeOnError(completableFuture, () -> {
                             writeSchematicData(schematic, palette, biomePalette, tileEntities, buffer, biomeBuffer);
                             completableFuture.complete(new CompoundTag(schematic));
-                        });
+                        }));
                     }
                 };
                 yTask.run();
-            });
-        });
+            }));
+        }));
         return completableFuture;
+    }
+
+    /**
+     * Get the biome to save if the actual biome is unknown, i.e. the plot biome of the area at the location, if there is any.
+     */
+    private static @NonNull BiomeType getFallbackBiome(final @NonNull Location location) {
+        final PlotArea area = location.getPlotArea();
+        final BiomeType plotBiome = area == null ? null : area.getPlotBiome();
+        return plotBiome == null ? BiomeTypes.PLAINS : plotBiome;
+    }
+
+    /**
+     * Wrap a task, so that the future is completed exceptionally if the task throws. Otherwise, everything waiting for
+     * the future would wait forever.
+     */
+    private static @NonNull Runnable completeOnError(
+            final @NonNull CompletableFuture<?> future,
+            final @NonNull Runnable task
+    ) {
+        return () -> {
+            try {
+                task.run();
+            } catch (final Throwable t) {
+                LOGGER.error("Error reading the contents of a schematic", t);
+                future.completeExceptionally(t);
+            }
+        };
     }
 
 

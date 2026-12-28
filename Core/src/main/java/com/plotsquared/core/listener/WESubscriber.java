@@ -22,6 +22,7 @@ import com.google.inject.Inject;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.world.PlotAreaManager;
@@ -88,7 +89,7 @@ public class WESubscriber {
                     return;
                 }
                 mask = plot.getRegions();
-            } else if (plotPlayer.getAttribute("worldedit")) {
+            } else if (plotPlayer.getAttribute("worldedit") && plotPlayer.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
                 return;
             } else {
                 mask = WEManager.getMask(plotPlayer);

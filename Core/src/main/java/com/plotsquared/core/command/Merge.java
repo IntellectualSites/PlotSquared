@@ -242,6 +242,12 @@ public class Merge extends SubCommand {
                 }
                 isOnline = true;
                 final Direction dir = direction;
+                // Don't bother the other player if the merge can't succeed, e.g. because the merge limit is too low
+                if (plot.getPlotModificationManager().countAutoMerge(dir, maxAdded, owner) == 0) {
+                    player.sendMessage(TranslatableCaption.of("merge.no_available_automerge"));
+                    return false;
+                }
+                final UUID plotOwner = plot.getOwnerAbs();
                 Supplier<Boolean> run = () -> {
                     // The player may have left or spent their money since sending the request
                     if (PlotSquared.platform().playerManager().getPlayerIfExists(player.getUUID()) == null
@@ -249,27 +255,34 @@ public class Merge extends SubCommand {
                         accepter.sendMessage(TranslatableCaption.of("merge.merge_not_valid"));
                         return false;
                     }
-                    accepter.sendMessage(TranslatableCaption.of("merge.merge_accepted"));
-                    if (plot.getPlotModificationManager().autoMerge(dir, maxAdded, owner, player, terrain)) {
+                    final Plot currentPlot = plot.getArea().getOwnedPlotAbs(plot.getId());
+                    if (currentPlot == null || !currentPlot.getOwnerAbs().equals(plotOwner)) {
+                        accepter.sendMessage(TranslatableCaption.of("merge.merge_not_valid"));
+                        player.sendMessage(TranslatableCaption.of("merge.merge_not_valid"));
+                        return false;
+                    }
+                    final int currentMaxAdded = maxSize - plot.getConnectedPlots().size();
+                    if (plot.getPlotModificationManager().autoMerge(dir, currentMaxAdded, owner, player, terrain)) {
+                        accepter.sendMessage(TranslatableCaption.of("merge.merge_accepted"));
                         completeMerge(player, plot, price);
                         return true;
                     }
+                    accepter.sendMessage(TranslatableCaption.of("merge.merge_not_valid"));
                     player.sendMessage(TranslatableCaption.of("merge.no_available_automerge"));
                     return false;
                 };
                 if (hasConfirmation(player)) {
                     CmdConfirm.addPending(
-                            accepter, MINI_MESSAGE.serialize(MINI_MESSAGE
-                                    .deserialize(
-                                            TranslatableCaption.of("merge.merge_request_confirm").getComponent(player),
-                                            TagResolver.builder()
-                                                    .tag("player", Tag.inserting(Component.text(player.getName())))
-                                                    .tag(
-                                                            "location",
-                                                            Tag.inserting(Component.text(plot.getWorldName() + " " + plot.getId()))
-                                                    )
-                                                    .build()
-                                    )),
+                            accepter, MINI_MESSAGE.deserialize(
+                                    TranslatableCaption.of("merge.merge_request_confirm").getComponent(accepter),
+                                    TagResolver.builder()
+                                            .tag("player", Tag.inserting(Component.text(player.getName())))
+                                            .tag(
+                                                    "location",
+                                                    Tag.inserting(Component.text(plot.getWorldName() + " " + plot.getId()))
+                                            )
+                                            .build()
+                            ),
                             run::get
                     );
                 } else {
@@ -305,7 +318,7 @@ public class Merge extends SubCommand {
      * @param player the player merging the plots
      * @param price  the price of the merge, {@code 0} if the player doesn't have to pay
      * @return {@code true} if the player can afford the price
-     * @since TODO
+     * @since 7.7.0
      */
     private boolean canAfford(final @NonNull PlotPlayer<?> player, final double price) {
         if (price <= 0d || this.econHandler.getMoney(player) >= price) {
@@ -324,7 +337,7 @@ public class Merge extends SubCommand {
      * @param player the player who merged the plots
      * @param plot   the plot the merge was started from
      * @param price  the price of the merge, {@code 0} if the player doesn't have to pay
-     * @since TODO
+     * @since 7.7.0
      */
     private void completeMerge(final @NonNull PlotPlayer<?> player, final @NonNull Plot plot, final double price) {
         CommandPrice.withdraw(this.econHandler, player, price);

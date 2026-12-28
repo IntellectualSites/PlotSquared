@@ -44,6 +44,7 @@ import com.plotsquared.core.util.query.SortingStrategy;
 import net.kyori.adventure.text.Component;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -318,7 +319,7 @@ public final class PlaceholderRegistry {
      * @param player Player to format the list for
      * @param query  Query to get the plots from. Will be modified to only include base plots
      * @return Formatted list, or the "none" caption if no plots match the query
-     * @since TODO
+     * @since 7.7.0
      */
     public @NonNull String formatPlotList(final @NonNull PlotPlayer<?> player, final @NonNull PlotQuery query) {
         final PlotArea area = player.getContextualPlotArea();
@@ -452,7 +453,7 @@ public final class PlaceholderRegistry {
      *
      * @return Unmodifiable collection of placeholders
      */
-    public @NonNull Collection<Placeholder> getPlaceholders() {
+    public @NonNull @UnmodifiableView Collection<Placeholder> getPlaceholders() {
         return Collections.unmodifiableCollection(this.placeholders.values());
     }
 

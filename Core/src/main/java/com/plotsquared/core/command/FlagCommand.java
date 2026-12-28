@@ -135,11 +135,12 @@ public final class FlagCommand extends Command {
             try {
                 PlotFlag<? extends List<?>, ?> parsedFlag = listFlag.parse(value);
                 for (final Object entry : parsedFlag.getValue()) {
-                    final String permission = Permission.PERMISSION_SET_FLAG_KEY_VALUE.format(
-                            key.toLowerCase(),
-                            entry.toString().toLowerCase()
+                    final String entryKey = entry.toString().toLowerCase();
+                    final String permission = Permission.PERMISSION_SET_FLAG_KEY_VALUE.format(key, entryKey);
+                    final boolean result = player.hasKeyedPermission(
+                            Permission.PERMISSION_SET_FLAG_KEY.format(key),
+                            entryKey
                     );
-                    final boolean result = player.hasPermission(permission);
                     if (!result) {
                         player.sendMessage(
                                 TranslatableCaption.of("permission.no_permission"),
@@ -504,15 +505,17 @@ public final class FlagCommand extends Command {
         }
         boolean force = event.getEventResult() == Result.FORCE;
         flag = event.getFlag();
-        if (!force && !player.hasPermission(Permission.PERMISSION_SET_FLAG_KEY.format(args[0].toLowerCase()))) {
-            if (args.length != 2) {
+        final String permission = Permission.PERMISSION_SET_FLAG_KEY.format(args[0].toLowerCase());
+        if (!force && !player.hasPermission(permission)
+                && !(flag.isValuedPermission() && player.hasPermission(permission + ".*"))) {
+            if (args.length != 2 || !(flag instanceof ListFlag)) {
                 player.sendMessage(
                         TranslatableCaption.of("permission.no_permission"),
-                        TagResolver.resolver(
-                                "node",
-                                Tag.inserting(Component.text(Permission.PERMISSION_SET_FLAG_KEY.format(args[0].toLowerCase())))
-                        )
+                        TagResolver.resolver("node", Tag.inserting(Component.text(permission)))
                 );
+                return;
+            }
+            if (!checkPermValue(player, flag, args[0], args[1])) {
                 return;
             }
         }

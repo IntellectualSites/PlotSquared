@@ -29,16 +29,22 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.ParsingException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
 import static com.plotsquared.core.configuration.caption.ComponentTransform.nested;
-import static com.plotsquared.core.configuration.caption.ComponentTransform.stripClicks;
 
 public class CaptionUtility {
+
+    private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + CaptionUtility.class.getSimpleName());
 
     private static final Pattern LEGACY_FORMATTING = Pattern.compile("§[a-gklmnor0-9]");
 
@@ -51,13 +57,27 @@ public class CaptionUtility {
     );
 
     private static final ComponentTransform CLICK_STRIP_TRANSFORM = nested(
-            stripClicks(
-                    Settings.Chat.CLICK_EVENT_ACTIONS_TO_REMOVE.stream()
-                            .map(ClickEvent.Action::valueOf)
-                            .toArray(ClickEvent.Action[]::new)
-            )
+            new ClickStripTransform(parseClickActions(Settings.Chat.CLICK_EVENT_ACTIONS_TO_REMOVE))
     );
 
+    /**
+     * Parse the names of click event actions, ignoring their case. Unknown names are skipped, as an invalid setting must
+     * not prevent all messages from being sent.
+     *
+     * @param names the names of the actions
+     * @return the actions
+     */
+    static Set<ClickEvent.Action> parseClickActions(final @NonNull Collection<String> names) {
+        final Set<ClickEvent.Action> actions = EnumSet.noneOf(ClickEvent.Action.class);
+        for (final String name : names) {
+            try {
+                actions.add(ClickEvent.Action.valueOf(String.valueOf(name).toUpperCase(Locale.ROOT)));
+            } catch (final IllegalArgumentException e) {
+                LOGGER.warn("Ignoring unknown action '{}' in 'click-event-actions-to-remove' in the settings.yml", name);
+            }
+        }
+        return actions;
+    }
 
     /**
      * Format a chat message but keep the formatting keys

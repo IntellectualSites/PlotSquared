@@ -33,7 +33,7 @@ public interface BackupManager {
      * Command flag that skips the automatic backup. Requires
      * {@link com.plotsquared.core.permissions.Permission#PERMISSION_BACKUP_BYPASS}
      *
-     * @since TODO
+     * @since 7.7.0
      */
     String SKIP_BACKUP_FLAG = "-b";
 
@@ -59,7 +59,7 @@ public interface BackupManager {
      * @param skipBackup {@code true} if no backup should be created
      * @param whenDone   Action that runs when the automatic backup has been completed or skipped
      * @see #backup(PlotPlayer, Plot, Runnable)
-     * @since TODO
+     * @since 7.7.0
      */
     static void backup(
             @Nullable PlotPlayer<?> player, final @NonNull Plot plot, final boolean skipBackup,

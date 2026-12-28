@@ -25,6 +25,7 @@ import com.plotsquared.core.plot.Plot;
 /**
  * Called after a {@link Plot} was cleared.
  *
+ * @see com.plotsquared.core.events.PlotClearEvent
  * @since 7.3.2
  */
 public class PostPlotClearEvent extends PlotPlayerEvent {

@@ -214,6 +214,9 @@ public class SQLManager implements AbstractDB {
         } catch (SQLException e) {
             e.printStackTrace();
         }
+        if (this.mySQL) {
+            widenFlagValueColumn();
+        }
         TaskManager.runTaskAsync(() -> {
             long last = System.currentTimeMillis();
             while (!SQLManager.this.closed) {
@@ -1285,7 +1288,7 @@ public class SQLManager implements AbstractDB {
                 stmt.addBatch("CREATE TABLE IF NOT EXISTS `" + this.prefix + "plot_flags`("
                         + "`id` INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,"
                         + "`plot_id` INT(11) NOT NULL," + " `flag` VARCHAR(64),"
-                        + " `value` VARCHAR(512)," + "FOREIGN KEY (plot_id) REFERENCES `" + this.prefix
+                        + " `value` TEXT," + "FOREIGN KEY (plot_id) REFERENCES `" + this.prefix
                         + "plot` (id) ON DELETE CASCADE, " + "UNIQUE (plot_id, flag)"
                         + ") ENGINE=InnoDB DEFAULT CHARSET=utf8");
             } else {
@@ -1685,6 +1688,46 @@ public class SQLManager implements AbstractDB {
 
     }
 
+    /**
+     * Flag values can be longer than the 512 characters the column was limited to before, so it is changed to TEXT if required.
+     */
+    private void widenFlagValueColumn() {
+        final String table = this.prefix + "plot_flags";
+        try (PreparedStatement select = this.connection.prepareStatement(
+                "SELECT `CHARACTER_SET_NAME`, `COLLATION_NAME` FROM `information_schema`.`COLUMNS` "
+                        + "WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = ? AND `COLUMN_NAME` = 'value' "
+                        + "AND `DATA_TYPE` = 'varchar'")) {
+            select.setString(1, table);
+            final String charset;
+            final String collation;
+            try (ResultSet resultSet = select.executeQuery()) {
+                if (!resultSet.next()) {
+                    return;
+                }
+                charset = resultSet.getString(1);
+                collation = resultSet.getString(2);
+            }
+            try (Statement alter = this.connection.createStatement()) {
+                // Do not block the startup if another connection locks the table, MySQL would wait up to a year by default
+                alter.execute("SET SESSION lock_wait_timeout = 10");
+                try {
+                    // Keep the character set, as it would be reset to the default of the table otherwise
+                    alter.executeUpdate("ALTER TABLE `" + table + "` MODIFY `value` TEXT CHARACTER SET " + charset
+                            + " COLLATE " + collation);
+                } finally {
+                    alter.execute("SET SESSION lock_wait_timeout = DEFAULT");
+                }
+            }
+            LOGGER.info("Changed the column 'value' of the table '{}' to TEXT to support longer flag values", table);
+        } catch (SQLException e) {
+            LOGGER.warn(
+                    "Could not change the column 'value' of the table '{}' to TEXT. Flag values are still limited in length",
+                    table,
+                    e
+            );
+        }
+    }
+
     public void deleteRows(ArrayList<Integer> rowIds, final String table, final String column) {
         setBulk(rowIds, new StmtMod<>() {
 
@@ -1834,7 +1877,7 @@ public class SQLManager implements AbstractDB {
                                 worldSection.getConfigurationSection(worldKey + ".areas");
                         if (areaSection != null) {
                             for (String areaKey : areaSection.getKeys(false)) {
-                                String[] split = areaKey.split("(?<![;])-");
+                                String[] split = areaKey.split("(?<=[^;-])-");
                                 if (split.length == 3) {
                                     areas.add(worldKey + ';' + split[0]);
                                 }
@@ -2875,7 +2918,7 @@ public class SQLManager implements AbstractDB {
                                 worldSection.getConfigurationSection(worldKey + ".areas");
                         if (areaSection != null) {
                             for (String areaKey : areaSection.getKeys(false)) {
-                                String[] split = areaKey.split("(?<![;])-");
+                                String[] split = areaKey.split("(?<=[^;-])-");
                                 if (split.length == 3) {
                                     areas.add(worldKey + ';' + split[0]);
                                 }

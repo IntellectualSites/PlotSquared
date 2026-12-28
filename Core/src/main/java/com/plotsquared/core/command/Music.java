@@ -64,6 +64,7 @@ public class Music extends SubCommand {
     private final EventDispatcher eventDispatcher;
     private final MusicManager musicManager;
 
+    // Keep javax.annotation.Nullable here: Guice reads it at runtime and the Checker Framework is not part of the plugin jar
     @Inject
     public Music(
             final @Nullable InventoryUtil inventoryUtil,

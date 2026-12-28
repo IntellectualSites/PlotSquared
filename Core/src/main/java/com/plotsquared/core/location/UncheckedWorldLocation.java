@@ -18,9 +18,9 @@
  */
 package com.plotsquared.core.location;
 
-import com.intellectualsites.annotations.DoNotUse;
 import com.sk89q.worldedit.math.BlockVector3;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
  * Used internally for generation to reference locations in worlds that "don't exist yet". There is no guarantee that the world
@@ -28,7 +28,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
  *
  * @since 6.9.0
  */
-@DoNotUse
+@ApiStatus.Internal
 public final class UncheckedWorldLocation extends Location {
 
     private final String worldName;
@@ -53,7 +53,7 @@ public final class UncheckedWorldLocation extends Location {
      * @return New location
      * @since 6.9.0
      */
-    @DoNotUse
+    @ApiStatus.Internal
     public static @NonNull UncheckedWorldLocation at(
             final @NonNull String world, final int x, final int y, final int z
     ) {
@@ -68,13 +68,13 @@ public final class UncheckedWorldLocation extends Location {
      * @return New location
      * @since 7.0.0
      */
-    @DoNotUse
+    @ApiStatus.Internal
     public static @NonNull UncheckedWorldLocation at(final @NonNull String world, BlockVector3 loc) {
         return new UncheckedWorldLocation(world, loc.getX(), loc.getY(), loc.getZ());
     }
 
     @Override
-    @DoNotUse
+    @ApiStatus.Internal
     public @NonNull String getWorldName() {
         return this.worldName;
     }

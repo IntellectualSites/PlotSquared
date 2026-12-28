@@ -24,14 +24,13 @@ import com.plotsquared.core.plot.Plot;
 
 /**
  * Called after a plot swap was performed and succeeded.
- * <p>
- * <b>Note:</b> {@link Plot#getId()} of the {@link #target() target Plot} will be the {@link com.plotsquared.core.plot.PlotId}
+ *
+ * @apiNote {@link Plot#getId()} of the {@link #target() target Plot} will be the {@link com.plotsquared.core.plot.PlotId}
  * of the {@link #getPlot() issuing plot} at this event stage (as the swap already happened). If you need the PlotId of the
  * origin plot (where the player was standing on when issuing the command, e.g.) before the swap, use the {@link #target()}
  * Plot, as the IDs in the plot objects were mutated. (The target plot is now the present origin plot)
- *
  * @see com.plotsquared.core.events.PlotSwapEvent
- * @since TODO
+ * @since 7.7.0
  */
 public class PostPlotSwapEvent extends PlotPlayerEvent {
 
@@ -56,7 +55,7 @@ public class PostPlotSwapEvent extends PlotPlayerEvent {
      * The plot that was swapped with {@link #getPlot()}. (The command argument)
      *
      * @return The plot.
-     * @since TODO
+     * @since 7.7.0
      */
     public Plot target() {
         return target;

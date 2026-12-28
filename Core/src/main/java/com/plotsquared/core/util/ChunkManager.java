@@ -101,7 +101,7 @@ public abstract class ChunkManager {
         return false;
     }
 
-    @Deprecated
+    @Deprecated(since = "6.0.0")
     public abstract CompletableFuture<?> loadChunk(String world, BlockVector2 loc, boolean force);
 
 }

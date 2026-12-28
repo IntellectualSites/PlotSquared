@@ -24,10 +24,11 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotId;
 
 /**
- * Called after a plot move was performed and succeeded.
+ * Called after a plot move was performed and succeeded. If {@code /plot condense} moves a merged plot, this is only called
+ * once, for the base plot. Use {@link com.plotsquared.core.plot.Plot#getConnectedPlots()} to get the other plots.
  *
  * @see com.plotsquared.core.events.PlotMoveEvent
- * @since TODO
+ * @since 7.7.0
  */
 public class PostPlotMoveEvent extends PlotPlayerEvent {
 
@@ -40,7 +41,7 @@ public class PostPlotMoveEvent extends PlotPlayerEvent {
 
     /**
      * @return The id of the old plot location.
-     * @since TODO
+     * @since 7.7.0
      */
     public PlotId oldPlot() {
         return oldPlot;

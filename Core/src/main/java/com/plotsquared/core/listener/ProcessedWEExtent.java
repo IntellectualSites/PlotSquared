@@ -107,7 +107,7 @@ public class ProcessedWEExtent extends AbstractDelegateExtent {
                             BlockVector2.at(location.getBlockX() >> 4, location.getBlockZ() >> 4)
                     )}
             );
-            if (tileEntityCount[0] >= Settings.Chunk_Processor.MAX_TILES) {
+            if (Settings.Chunk_Processor.MAX_TILES >= 0 && tileEntityCount[0] >= Settings.Chunk_Processor.MAX_TILES) {
                 return false;
             } else {
                 tileEntityCount[0]++;
@@ -140,7 +140,7 @@ public class ProcessedWEExtent extends AbstractDelegateExtent {
             return null;
         }
         this.Ecount++;
-        if (this.Ecount > Settings.Chunk_Processor.MAX_ENTITIES) {
+        if (Settings.Chunk_Processor.MAX_ENTITIES >= 0 && this.Ecount > Settings.Chunk_Processor.MAX_ENTITIES) {
             this.Eblocked = true;
         }
         if (WEManager.maskContains(this.mask, location.getBlockX(), location.getBlockY(),

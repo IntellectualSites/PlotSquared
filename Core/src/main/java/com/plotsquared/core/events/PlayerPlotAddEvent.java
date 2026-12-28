@@ -26,6 +26,7 @@ import java.util.UUID;
 /**
  * Called when a player is going to be added to a plot
  *
+ * @see com.plotsquared.core.events.post.PostPlayerPlotAddedEvent
  * @since 7.6.0
  */
 public class PlayerPlotAddEvent extends PlayerPlotAddRemoveCancellableEvent {

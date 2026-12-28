@@ -44,8 +44,7 @@ import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -179,11 +178,11 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
 
     @Override
     public void generateNoise(
-            @NotNull final WorldInfo worldInfo,
-            @NotNull final Random random,
+            @NonNull final WorldInfo worldInfo,
+            @NonNull final Random random,
             final int chunkX,
             final int chunkZ,
-            @NotNull final ChunkData chunkData
+            @NonNull final ChunkData chunkData
     ) {
         if (this.platformGenerator != this) {
             this.platformGenerator.generateNoise(worldInfo, random, chunkX, chunkZ, chunkData);
@@ -193,11 +192,11 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
 
     @Override
     public void generateSurface(
-            @NotNull final WorldInfo worldInfo,
-            @NotNull final Random random,
+            @NonNull final WorldInfo worldInfo,
+            @NonNull final Random random,
             final int chunkX,
             final int chunkZ,
-            @NotNull final ChunkData chunkData
+            @NonNull final ChunkData chunkData
     ) {
         if (platformGenerator != this) {
             platformGenerator.generateSurface(worldInfo, random, chunkX, chunkZ, chunkData);
@@ -222,11 +221,11 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
 
     @Override
     public void generateBedrock(
-            @NotNull final WorldInfo worldInfo,
-            @NotNull final Random random,
+            @NonNull final WorldInfo worldInfo,
+            @NonNull final Random random,
             final int chunkX,
             final int chunkZ,
-            @NotNull final ChunkData chunkData
+            @NonNull final ChunkData chunkData
     ) {
         if (platformGenerator != this) {
             platformGenerator.generateBedrock(worldInfo, random, chunkX, chunkZ, chunkData);
@@ -235,11 +234,11 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
 
     @Override
     public void generateCaves(
-            @NotNull final WorldInfo worldInfo,
-            @NotNull final Random random,
+            @NonNull final WorldInfo worldInfo,
+            @NonNull final Random random,
             final int chunkX,
             final int chunkZ,
-            @NotNull final ChunkData chunkData
+            @NonNull final ChunkData chunkData
     ) {
         if (platformGenerator != this) {
             platformGenerator.generateCaves(worldInfo, random, chunkX, chunkZ, chunkData);
@@ -247,7 +246,7 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
     }
 
     @Override
-    public @Nullable BiomeProvider getDefaultBiomeProvider(@NotNull final WorldInfo worldInfo) {
+    public @Nullable BiomeProvider getDefaultBiomeProvider(@NonNull final WorldInfo worldInfo) {
         if (platformGenerator != this) {
             return platformGenerator.getDefaultBiomeProvider(worldInfo);
         }
@@ -256,11 +255,11 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
 
     @Override
     public int getBaseHeight(
-            @NotNull final WorldInfo worldInfo,
-            @NotNull final Random random,
+            @NonNull final WorldInfo worldInfo,
+            @NonNull final Random random,
             final int x,
             final int z,
-            @NotNull final HeightMap heightMap
+            @NonNull final HeightMap heightMap
     ) {
         PlotArea area = getPlotArea(worldInfo.getName(), x, z);
         if (area instanceof ClassicPlotWorld cpw) {
@@ -393,13 +392,13 @@ public class BukkitPlotGenerator extends ChunkGenerator implements GeneratorWrap
                 .toList();
 
         @Override
-        public @NotNull Biome getBiome(@NotNull final WorldInfo worldInfo, final int x, final int y, final int z) {
+        public @NonNull Biome getBiome(@NonNull final WorldInfo worldInfo, final int x, final int y, final int z) {
             PlotArea area = getPlotArea(worldInfo.getName(), x >> 4, z >> 4);
             return BukkitAdapter.adapt(plotGenerator.getBiome(area, x, y, z));
         }
 
         @Override
-        public @NotNull List<Biome> getBiomes(@NotNull final WorldInfo worldInfo) {
+        public @NonNull List<Biome> getBiomes(@NonNull final WorldInfo worldInfo) {
             return BIOMES; // Allow all biomes
         }
 

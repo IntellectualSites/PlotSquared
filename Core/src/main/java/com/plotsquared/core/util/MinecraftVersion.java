@@ -20,7 +20,7 @@ package com.plotsquared.core.util;
 
 import com.google.common.base.Preconditions;
 import com.plotsquared.core.PlotSquared;
-import org.jetbrains.annotations.NotNull;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -103,7 +103,7 @@ public record MinecraftVersion(int major, int minor, int patch) implements Compa
     }
 
     @Override
-    public int compareTo(@NotNull final MinecraftVersion o) {
+    public int compareTo(@NonNull final MinecraftVersion o) {
         return COMPARATOR.compare(this, o);
     }
 

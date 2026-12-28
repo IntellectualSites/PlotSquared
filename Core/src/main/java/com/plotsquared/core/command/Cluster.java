@@ -891,7 +891,7 @@ public class Cluster extends SubCommand {
      * Displays the available sub commands, putting them into the chat box when clicked.
      *
      * @return the clickable sub commands
-     * @since TODO
+     * @since 7.7.0
      */
     private static ComponentLike availableArguments() {
         return ComponentHelper.join(AVAILABLE_ARGS.stream().map(argument -> ComponentHelper.suggestCommand(
@@ -906,7 +906,7 @@ public class Cluster extends SubCommand {
      * @param text    the text to display
      * @param cluster the cluster to show the information of
      * @return the clickable text
-     * @since TODO
+     * @since 7.7.0
      */
     private static Component clusterName(final String text, final PlotCluster cluster) {
         return ComponentHelper.runCommand(Component.text(text), "/plot cluster info " + cluster.getName());

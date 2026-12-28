@@ -74,11 +74,26 @@ public class ComponentHelper {
     }
 
     /**
+     * Joins multiple {@link Component}s with line breaks. Empty components are left out, so messages set to an empty string
+     * don't leave an empty line.
+     *
+     * @param lines The components to join
+     * @return The joined components
+     * @since TODO
+     */
+    public static Component joinLines(Collection<? extends Component> lines) {
+        return join(
+                lines.stream().filter(line -> !line.equals(Component.empty())).toArray(ComponentLike[]::new),
+                Component.newline()
+        );
+    }
+
+    /**
      * Displays a command that is executed when clicked.
      *
      * @param command The command, including the leading slash
      * @return The clickable command
-     * @since TODO
+     * @since 7.7.0
      */
     public static Component runCommand(String command) {
         return runCommand(Component.text(command), command);
@@ -90,7 +105,7 @@ public class ComponentHelper {
      * @param component The component to make clickable
      * @param command   The command, including the leading slash
      * @return The clickable component
-     * @since TODO
+     * @since 7.7.0
      */
     public static Component runCommand(Component component, String command) {
         String visibleCommand = visibleCommand(command);
@@ -105,7 +120,7 @@ public class ComponentHelper {
      * @param usage The usage of the command, including the leading slash
      * @return The clickable usage
      * @see #suggestCommand(Component, String)
-     * @since TODO
+     * @since 7.7.0
      */
     public static Component suggestCommand(String usage) {
         return suggestCommand(Component.text(usage), usage);
@@ -118,7 +133,7 @@ public class ComponentHelper {
      * @param component The component to make clickable
      * @param usage     The usage of the command, including the leading slash
      * @return The clickable component
-     * @since TODO
+     * @since 7.7.0
      */
     public static Component suggestCommand(Component component, String usage) {
         String command = visibleCommand(stripPlaceholders(usage));
@@ -133,7 +148,7 @@ public class ComponentHelper {
      *
      * @param command The command, including the leading slash
      * @return The command using a visible alias, or the unchanged command if there is none
-     * @since TODO
+     * @since 7.7.0
      */
     public static String visibleCommand(String command) {
         if (!command.equals("/plot") && !command.startsWith("/plot ")) {
@@ -155,7 +170,7 @@ public class ComponentHelper {
      * @param page        The current page, starting at 1
      * @param maxPage     The last page
      * @return The clickable arrows
-     * @since TODO
+     * @since 7.7.0
      */
     public static Component pageTurn(PlotPlayer<?> player, String baseCommand, int page, int maxPage) {
         return TranslatableCaption.of("list.page_turn").toComponent(
@@ -172,7 +187,7 @@ public class ComponentHelper {
      *
      * @param usage The usage of the command
      * @return The part of the usage that can be typed as is
-     * @since TODO
+     * @since 7.7.0
      */
     static String stripPlaceholders(String usage) {
         for (int i = 0; i < usage.length(); i++) {

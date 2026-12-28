@@ -92,7 +92,9 @@ public class BukkitPermissionHandler implements PermissionHandler {
                 final @NonNull String key
         ) {
             final Player player = this.playerReference.get();
-            return player != null && (player.hasPermission(stub + "." + key) || player.hasPermission(stub + ".*"));
+            final String permission = stub + "." + key;
+            return player != null && (player.hasPermission(permission)
+                    || !player.isPermissionSet(permission) && player.hasPermission(stub + ".*"));
         }
 
     }

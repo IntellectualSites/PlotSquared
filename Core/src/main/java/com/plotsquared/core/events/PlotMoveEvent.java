@@ -34,9 +34,15 @@ import java.util.Objects;
  * <li>{@link #getPlot()} is the plot to be moved</li>
  * <li>{@link #destination()} is the plot, where the plot will be moved to.</li>
  * </ul>
+ * <p>
+ * {@code /plot condense} calls this event for every plot it moves. Merged plots only call it once, for their base plot. The
+ * plot is skipped if the event is cancelled, or if it doesn't fit into the new destination or the radius of the task.
+ * </p>
  *
  * @see com.plotsquared.core.command.Move
- * @since TODO
+ * @see com.plotsquared.core.command.Condense
+ * @see com.plotsquared.core.events.post.PostPlotMoveEvent
+ * @since 7.7.0
  */
 public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEvent {
 
@@ -53,7 +59,7 @@ public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEve
      * Set the new {@link Plot} to where the plot should be moved to.
      *
      * @param destination The plot representing the new location.
-     * @since TODO
+     * @since 7.7.0
      */
     public void setDestination(@NonNull final Plot destination) {
         this.destination = Objects.requireNonNull(destination);
@@ -62,13 +68,12 @@ public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEve
     /**
      * Set the new destination based off their X and Y coordinates. Calls {@link #setDestination(Plot)} while using the
      * {@link com.plotsquared.core.plot.PlotArea} provided by the current {@link #destination()}.
-     * <p>
-     * <b>Note:</b> the coordinates are not minecraft world coordinates, but the underlying {@link PlotId}s coordinates.
      *
+     * @apiNote The coordinates are not minecraft world coordinates, but the underlying {@link PlotId}s coordinates.
      * @param x The X coordinate of the {@link PlotId}
      * @param y The Y coordinate of the {@link PlotId}
      * @throws IllegalArgumentException if there is no plot with the given coordinates in the area, e.g. because it is out of bounds
-     * @since TODO
+     * @since 7.7.0
      */
     public void setDestination(final int x, final int y) {
         final PlotId id = PlotId.of(x, y);
@@ -84,7 +89,7 @@ public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEve
      * false}, make sure to send a message to the player yourself to avoid confusion.
      *
      * @param sendErrorMessage {@code true} if PlotSquared should send a generic error message to the player.
-     * @since TODO
+     * @since 7.7.0
      */
     public void setSendErrorMessage(final boolean sendErrorMessage) {
         this.sendErrorMessage = sendErrorMessage;
@@ -92,7 +97,7 @@ public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEve
 
     /**
      * @return The destination for the plot to be moved to.
-     * @since TODO
+     * @since 7.7.0
      */
     public Plot destination() {
         return destination;
@@ -100,7 +105,7 @@ public class PlotMoveEvent extends PlotPlayerEvent implements CancellablePlotEve
 
     /**
      * @return {@code true} if PlotSquared should send a generic error message to the player.
-     * @since TODO
+     * @since 7.7.0
      */
     public boolean sendErrorMessage() {
         return sendErrorMessage;

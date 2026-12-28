@@ -266,16 +266,17 @@ public class Inbox extends SubCommand {
                 case "clear" -> {
                     if (!inbox.canModify(plot, player)) {
                         player.sendMessage(TranslatableCaption.of("comment.no_perm_inbox_modify"));
+                        return false;
                     }
                     inbox.clearInbox(plot);
                     List<PlotComment> comments = plot.getPlotCommentContainer().getComments(inbox.toString());
                     if (!comments.isEmpty()) {
-                        player.sendMessage(
-                                TranslatableCaption.of("comment.comment_removed_success"),
-                                TagResolver.resolver("value", Tag.inserting(Component.text("*")))
-                        );
                         plot.getPlotCommentContainer().removeComments(comments);
                     }
+                    player.sendMessage(
+                            TranslatableCaption.of("comment.comment_removed_success"),
+                            TagResolver.resolver("value", Tag.inserting(Component.text("*")))
+                    );
                     return true;
                 }
                 default -> {

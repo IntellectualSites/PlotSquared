@@ -106,7 +106,7 @@ public class Deny extends SubCommand {
                 );
             } else {
                 for (UUID uuid : uuids) {
-                    if (uuid == DBFunc.EVERYONE && !(
+                    if (DBFunc.EVERYONE.equals(uuid) && !(
                             player.hasPermission(Permission.PERMISSION_DENY_EVERYONE) || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_DENY))) {
                         player.sendMessage(
                                 TranslatableCaption.of("errors.invalid_player"),
@@ -135,7 +135,7 @@ public class Deny extends SubCommand {
                             );
                             continue;
                         }
-                        if (uuid != DBFunc.EVERYONE) {
+                        if (!DBFunc.EVERYONE.equals(uuid)) {
                             plot.removeMember(uuid);
                             plot.removeTrusted(uuid);
                         }
