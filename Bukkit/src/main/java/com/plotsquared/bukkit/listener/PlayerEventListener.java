@@ -705,10 +705,9 @@ public class PlayerEventListener implements Listener {
                 lastPlot = lastPlotAccess.get().orElse(null);
             }
             if (now == null) {
-                try (final MetaDataAccess<Boolean> kickAccess =
-                             pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
-                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, now, area) && this.tmpTeleport && !kickAccess.get().orElse(
-                            false)) {
+                if (lastPlot != null) {
+                    // Check this before exiting the plot, as the player doesn't leave it if the exit is denied
+                    if (this.tmpTeleport && plotListener.isExitDenied(pp, lastPlot)) {
                         pp.sendMessage(
                                 TranslatableCaption.of("permission.no_permission_event"),
                                 TagResolver.resolver(
@@ -726,6 +725,7 @@ public class PlayerEventListener implements Listener {
                         event.setCancelled(true);
                         return;
                     }
+                    plotListener.plotExit(pp, lastPlot, null, area);
                 }
             } else if (now.equals(lastPlot)) {
                 ForceFieldListener.handleForcefield(player, pp, now);
@@ -799,10 +799,9 @@ public class PlayerEventListener implements Listener {
                 lastPlot = lastPlotAccess.get().orElse(null);
             }
             if (plot == null) {
-                try (final MetaDataAccess<Boolean> kickAccess =
-                             pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
-                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, null, area) && this.tmpTeleport && !kickAccess.get().orElse(
-                            false)) {
+                if (lastPlot != null) {
+                    // Check this before exiting the plot, as the player doesn't leave it if the exit is denied
+                    if (this.tmpTeleport && plotListener.isExitDenied(pp, lastPlot)) {
                         pp.sendMessage(
                                 TranslatableCaption.of("permission.no_permission_event"),
                                 TagResolver.resolver(
@@ -820,6 +819,7 @@ public class PlayerEventListener implements Listener {
                         event.setCancelled(true);
                         return;
                     }
+                    plotListener.plotExit(pp, lastPlot, null, area);
                 }
             } else if (plot.equals(lastPlot)) {
                 ForceFieldListener.handleForcefield(player, pp, plot);
