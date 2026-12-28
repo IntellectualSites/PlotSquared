@@ -23,16 +23,26 @@ import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+/**
+ * Called when a player attempts to claim the plot they are standing on using the {@link Claim} command.
+ * <p>
+ * The event is fired before the plot and the player are checked, so the plot may already be owned or the player may have
+ * reached their plot limit. {@link Result#DENY} prevents the plot from being claimed. {@link Result#FORCE} bypasses the plot
+ * limit, the schematic permission, the costs and the world border, but {@link Plot#canClaim(PlotPlayer)} still has to allow it.
+ * </p>
+ *
+ * @see PlayerAutoPlotEvent
+ */
 public class PlayerClaimPlotEvent extends PlotPlayerEvent implements CancellablePlotEvent {
 
     private Result eventResult;
     private String schematic;
 
     /**
-     * PlayerClaimPlotEvent: Called when a plot is claimed.
+     * PlayerClaimPlotEvent: Called when a player attempts to claim a plot.
      *
-     * @param player    Player that claimed the plot
-     * @param plot      Plot that was claimed
+     * @param player    Player attempting to claim the plot
+     * @param plot      Plot to be claimed
      * @param schematic The schematic defined or null
      */
     public PlayerClaimPlotEvent(PlotPlayer<?> player, Plot plot, @Nullable String schematic) {
@@ -50,7 +60,7 @@ public class PlayerClaimPlotEvent extends PlotPlayerEvent implements Cancellable
     }
 
     /**
-     * Set the schematic string used in the claim.
+     * Set the schematic string used in the claim. It is only used if the plot area allows specifying a schematic when claiming.
      *
      * @param schematic the schematic name
      */

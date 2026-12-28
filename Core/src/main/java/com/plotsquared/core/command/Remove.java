@@ -111,7 +111,7 @@ public class Remove extends SubCommand {
                             this.eventDispatcher.callPostDenied(player, plot, uuid, false, PlayerPlotAddRemoveEvent.Reason.COMMAND);
                             count++;
                         }
-                    } else if (uuid == DBFunc.EVERYONE) {
+                    } else if (DBFunc.EVERYONE.equals(uuid)) {
                         count += plot.getTrusted().size();
                         if (plot.removeTrusted(uuid)) {
                             this.eventDispatcher.callTrusted(player, plot, uuid, false);

@@ -19,7 +19,6 @@
 package com.plotsquared.core.util;
 
 import com.google.common.eventbus.EventBus;
-import com.intellectualsites.annotations.DoNotUse;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
@@ -100,12 +99,13 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@DoNotUse
+@ApiStatus.Internal
 public class EventDispatcher {
 
     private final EventBus eventBus = new EventBus("PlotSquaredEvents");
@@ -435,7 +435,7 @@ public class EventDispatcher {
             PlotSquared.platform().expireManager().handleJoin(player);
         }
         if (this.worldEdit != null) {
-            if (player.getAttribute("worldedit")) {
+            if (player.getAttribute("worldedit") && player.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
                 player.sendMessage(TranslatableCaption.of("worldedit.worldedit_bypassed"));
             }
         }

@@ -93,21 +93,24 @@ public class Grant extends Command {
                         final UUID uuid = uuids.iterator().next();
                         PlotPlayer<?> pp = PlotSquared.platform().playerManager().getPlayerIfExists(uuid);
                         if (pp != null) {
-                            try (final MetaDataAccess<Integer> access = pp.accessPersistentMetaData(
-                                    PlayerMetaDataKeys.PERSISTENT_GRANTED_PLOTS)) {
-                                if (args[0].equalsIgnoreCase("check")) {
-                                    player.sendMessage(
-                                            TranslatableCaption.of("grants.granted_plots"),
-                                            TagResolver.resolver("amount", Tag.inserting(Component.text(access.get().orElse(0))))
-                                    );
-                                } else {
-                                    access.set(access.get().orElse(0) + 1);
-                                    player.sendMessage(
-                                            TranslatableCaption.of("grants.added"),
-                                            TagResolver.resolver("grants", Tag.inserting(Component.text(access.get().orElse(0))))
-                                    );
+                            // The grants are loaded after the player joined, don't count from 0 until then
+                            pp.persistentMetaLoaded().thenRun(() -> {
+                                try (final MetaDataAccess<Integer> access = pp.accessPersistentMetaData(
+                                        PlayerMetaDataKeys.PERSISTENT_GRANTED_PLOTS)) {
+                                    if (args[0].equalsIgnoreCase("check")) {
+                                        player.sendMessage(
+                                                TranslatableCaption.of("grants.granted_plots"),
+                                                TagResolver.resolver("amount", Tag.inserting(Component.text(access.get().orElse(0))))
+                                        );
+                                    } else {
+                                        access.set(access.get().orElse(0) + 1);
+                                        player.sendMessage(
+                                                TranslatableCaption.of("grants.added"),
+                                                TagResolver.resolver("grants", Tag.inserting(Component.text(access.get().orElse(0))))
+                                        );
+                                    }
                                 }
-                            }
+                            });
                         } else {
                             DBFunc.getPersistentMeta(uuid, new RunnableVal<>() {
                                 @Override

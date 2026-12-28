@@ -106,7 +106,7 @@ public class Trust extends Command {
                 int size = currentPlot.getTrusted().size() + currentPlot.getMembers().size();
                 while (iterator.hasNext()) {
                     UUID uuid = iterator.next();
-                    if (uuid == DBFunc.EVERYONE && !(
+                    if (DBFunc.EVERYONE.equals(uuid) && !(
                             player.hasPermission(Permission.PERMISSION_TRUST_EVERYONE) || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_TRUST))) {
                         player.sendMessage(
                                 TranslatableCaption.of("errors.invalid_player"),
@@ -173,7 +173,7 @@ public class Trust extends Command {
                                     return;
                                 }
 
-                                if (uuid != DBFunc.EVERYONE) {
+                                if (!DBFunc.EVERYONE.equals(uuid)) {
                                     if (!currentPlot.removeMember(uuid)) {
                                         if (currentPlot.getDenied().contains(uuid)) {
                                             currentPlot.removeDenied(uuid);

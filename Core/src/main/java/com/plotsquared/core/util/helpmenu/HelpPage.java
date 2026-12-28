@@ -57,20 +57,17 @@ public class HelpPage {
         if (this.helpObjects.size() < 1) {
             player.sendMessage(TranslatableCaption.of("help.no_permission"));
         } else {
-            TagResolver contentResolver = TagResolver.builder()
-                    .tag("header", Tag.inserting(TranslatableCaption.of("help.help_header").toComponent(player)))
-                    .tag("page_header", Tag.inserting(MINI_MESSAGE.deserialize(
+            Component content = ComponentHelper.joinLines(List.of(
+                    TranslatableCaption.of("help.help_header").toComponent(player),
+                    MINI_MESSAGE.deserialize(
                             TranslatableCaption.of("help.help_page_header").getComponent(player),
                             pageHeaderResolver
-                    )))
-                    .tag("help_objects", Tag.inserting(ComponentHelper.join(this.helpObjects, Component.text("\n"))))
-                    .tag("footer", Tag.inserting(TranslatableCaption.of("help.help_footer").toComponent(player)))
-                    .tag("navigation", Tag.inserting(buildNavigation(player)))
-                    .build();
-            player.sendMessage(
-                    StaticCaption.of("<header>\n<page_header>\n<help_objects>\n<navigation><footer>"),
-                    contentResolver
-            );
+                    ),
+                    ComponentHelper.join(this.helpObjects, Component.newline()).asComponent(),
+                    buildNavigation(player),
+                    TranslatableCaption.of("help.help_footer").toComponent(player)
+            ));
+            player.sendMessage(StaticCaption.of("<content>"), TagResolver.resolver("content", Tag.inserting(content)));
         }
     }
 
@@ -78,17 +75,14 @@ public class HelpPage {
      * Builds the line with the clickable links to the previous and next page.
      *
      * @param player the player to build the navigation for
-     * @return the navigation including a trailing line break, or an empty component if there is only one page
+     * @return the navigation, or an empty component if there is only one page
      * @since 7.7.0
      */
     private Component buildNavigation(PlotPlayer<?> player) {
         if (this.maxPages == 0) {
             return Component.empty();
         }
-        return Component.text()
-                .append(ComponentHelper.pageTurn(player, this.baseCommand, this.currentPage + 1, this.maxPages + 1))
-                .append(Component.newline())
-                .build();
+        return ComponentHelper.pageTurn(player, this.baseCommand, this.currentPage + 1, this.maxPages + 1);
     }
 
     public void addHelpItem(HelpObject object) {

@@ -22,6 +22,7 @@ import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
 import java.util.List;
@@ -63,7 +64,7 @@ public class PlayerAutoPlotsChosenEvent extends PlotPlayerEvent {
      * @return immutable list.
      * @since 6.1.0
      */
-    public @NonNull List<Plot> getPlots() {
+    public @NonNull @UnmodifiableView List<Plot> getPlots() {
         return plots;
     }
 

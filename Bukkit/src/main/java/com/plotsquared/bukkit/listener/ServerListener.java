@@ -34,6 +34,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jetbrains.annotations.ApiStatus;
 
 public class ServerListener implements Listener {
 
@@ -73,6 +74,7 @@ public class ServerListener implements Listener {
      *
      * @since 7.2.0
      */
+    @ApiStatus.Internal
     public interface MutableEconHandler {
         void setImplementation(EconHandler econHandler);
     }

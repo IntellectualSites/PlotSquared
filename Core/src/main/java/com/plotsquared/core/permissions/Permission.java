@@ -21,7 +21,6 @@ package com.plotsquared.core.permissions;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Permission class.
@@ -226,7 +225,7 @@ public enum Permission implements ComponentLike {
     }
 
     @Override
-    public @NotNull Component asComponent() {
+    public @NonNull Component asComponent() {
         return Component.text(text);
     }
 

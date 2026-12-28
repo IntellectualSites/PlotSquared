@@ -87,7 +87,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * The abstract class supporting {@code BukkitPlayer} and {@code SpongePlayer}.
+ * The abstract class extended by the player implementation of the platform, e.g. {@code BukkitPlayer}.
  */
 public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer, LocaleHolder {
 
@@ -105,7 +105,8 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
     private final PlotAreaManager plotAreaManager;
     private final EventDispatcher eventDispatcher;
     private final PermissionHandler permissionHandler;
-    private Map<String, byte[]> metaMap = new HashMap<>();
+    private final Map<String, byte[]> metaMap = new ConcurrentHashMap<>();
+    private volatile CompletableFuture<Void> persistentMetaFuture = CompletableFuture.completedFuture(null);
     /**
      * The metadata map.
      */
@@ -729,18 +730,23 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
     }
 
     public void populatePersistentMetaMap() {
-        if (Settings.Enabled_Components.PERSISTENT_META) {
+        if (Settings.Enabled_Components.PERSISTENT_META && DBFunc.dbManager != null) {
+            final CompletableFuture<Void> future = new CompletableFuture<>();
+            this.persistentMetaFuture = future;
             DBFunc.getPersistentMeta(
                     getUUID(), new RunnableVal<>() {
                         @Override
                         public void run(Map<String, byte[]> value) {
                             try {
-                                PlotPlayer.this.metaMap = value;
+                                value.forEach(PlotPlayer.this.metaMap::putIfAbsent);
+                                future.complete(null);
                                 if (value.isEmpty()) {
                                     return;
                                 }
 
-                                if (PlotPlayer.this.getAttribute("debug")) {
+                                // The player may have left before the data was loaded
+                                if (PlotPlayer.this.getAttribute("debug") && PlotSquared.platform().playerManager()
+                                        .getPlayerIfExists(getUUID()) == PlotPlayer.this) {
                                     debugModeEnabled.add(PlotPlayer.this);
                                 }
 
@@ -816,6 +822,17 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
         }
     }
 
+    /**
+     * Get a future that completes once the persistent meta data of this player is loaded from the database. Wait for it before
+     * changing a value based on the stored one, as the data is loaded asynchronously after the player joined.
+     *
+     * @return future that completes when the persistent meta data is loaded, already completed if there is nothing to load
+     * @since TODO
+     */
+    public @NonNull CompletableFuture<Void> persistentMetaLoaded() {
+        return this.persistentMetaFuture.copy();
+    }
+
     byte[] getPersistentMeta(String key) {
         return this.metaMap.get(key);
     }
@@ -833,8 +850,8 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      * access instance, that MUST be closed. It is meant to be used with try-with-resources,
      * like such:
      * <pre>{@code
-     * try (final MetaDataAccess<Integer> access = player.accessPersistentMetaData(PlayerMetaKeys.GRANTS)) {
-     *     int grants = access.get();
+     * try (final MetaDataAccess<Integer> access = player.accessPersistentMetaData(PlayerMetaDataKeys.PERSISTENT_GRANTED_PLOTS)) {
+     *     int grants = access.get().orElse(0);
      *     access.set(grants + 1);
      * }
      * }</pre>
@@ -852,9 +869,9 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      * access instance, that MUST be closed. It is meant to be used with try-with-resources,
      * like such:
      * <pre>{@code
-     * try (final MetaDataAccess<Integer> access = player.accessTemporaryMetaData(PlayerMetaKeys.GRANTS)) {
-     *     int grants = access.get();
-     *     access.set(grants + 1);
+     * try (final MetaDataAccess<Boolean> access = player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
+     *     boolean kicked = access.get().orElse(false);
+     *     access.set(true);
      * }
      * }</pre>
      *
@@ -1104,11 +1121,21 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
 
     @Override
     public void setLocale(final @NonNull Locale locale) {
-        if (!PlotSquared.get().getCaptionMap(TranslatableCaption.DEFAULT_NAMESPACE).supportsLocale(locale)) {
-            this.locale = Locale.forLanguageTag(Settings.Enabled_Components.DEFAULT_LOCALE);
-        } else {
-            this.locale = locale;
+        this.locale = findSupportedLocale(PlotSquared.get().getCaptionMap(TranslatableCaption.DEFAULT_NAMESPACE), locale);
+    }
+
+    /**
+     * Finds the best supported locale: the exact locale, its language without the region, or the default locale.
+     */
+    static @NonNull Locale findSupportedLocale(final @NonNull CaptionMap captionMap, final @NonNull Locale locale) {
+        if (captionMap.supportsLocale(locale)) {
+            return locale;
         }
+        final Locale language = Locale.forLanguageTag(locale.getLanguage());
+        if (captionMap.supportsLocale(language)) {
+            return language;
+        }
+        return Locale.forLanguageTag(Settings.Enabled_Components.DEFAULT_LOCALE);
     }
 
     @Override

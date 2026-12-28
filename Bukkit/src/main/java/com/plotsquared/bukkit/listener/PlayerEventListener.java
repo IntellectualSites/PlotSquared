@@ -101,6 +101,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Tameable;
@@ -333,6 +334,12 @@ public class PlayerEventListener implements Listener {
                     e.setCancelled(true);
                 }
             }
+        } else if (e.getVehicle() instanceof Minecart && e.getEntity() instanceof Player player) {
+            Plot plot = BukkitUtil.adapt(e.getVehicle().getLocation()).getOwnedPlot();
+            if (plot != null && !plot.isAdded(player.getUniqueId()) && !plot.getFlag(VehicleUseFlag.class)
+                    && !player.hasPermission(Permission.PERMISSION_ADMIN_INTERACT_OTHER.toString())) {
+                e.setCancelled(true);
+            }
         }
     }
 
@@ -385,7 +392,8 @@ public class PlayerEventListener implements Listener {
         }
         msg = replaceAliases(msg, part);
         for (String blocked : blockedCommands) {
-            if (blocked.equalsIgnoreCase(msg)) {
+            String command = blocked.trim().toLowerCase(Locale.ROOT);
+            if (msg.equals(command) || msg.startsWith(command + " ")) {
                 String perm;
                 if (plot != null && plot.isAdded(plotPlayer.getUUID())) {
                     perm = "plots.admin.command.blocked-cmds.shared";
@@ -467,8 +475,8 @@ public class PlayerEventListener implements Listener {
         PlotSquared.platform().playerManager().removePlayer(player.getUniqueId());
         final PlotPlayer<Player> pp = BukkitUtil.adapt(player);
 
-        // we're stripping the country code as we don't want to differ between countries
-        pp.setLocale(Locale.forLanguageTag(player.getLocale().substring(0, 2)));
+        // Minecraft uses underscores, for example pt_br
+        pp.setLocale(Locale.forLanguageTag(player.getLocale().replace('_', '-')));
 
         Location location = pp.getLocation();
         PlotArea area = location.getPlotArea();
@@ -697,10 +705,9 @@ public class PlayerEventListener implements Listener {
                 lastPlot = lastPlotAccess.get().orElse(null);
             }
             if (now == null) {
-                try (final MetaDataAccess<Boolean> kickAccess =
-                             pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
-                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, now, area) && this.tmpTeleport && !kickAccess.get().orElse(
-                            false)) {
+                if (lastPlot != null) {
+                    // Check this before exiting the plot, as the player doesn't leave it if the exit is denied
+                    if (this.tmpTeleport && plotListener.isExitDenied(pp, lastPlot)) {
                         pp.sendMessage(
                                 TranslatableCaption.of("permission.no_permission_event"),
                                 TagResolver.resolver(
@@ -718,6 +725,7 @@ public class PlayerEventListener implements Listener {
                         event.setCancelled(true);
                         return;
                     }
+                    plotListener.plotExit(pp, lastPlot, null, area);
                 }
             } else if (now.equals(lastPlot)) {
                 ForceFieldListener.handleForcefield(player, pp, now);
@@ -791,10 +799,9 @@ public class PlayerEventListener implements Listener {
                 lastPlot = lastPlotAccess.get().orElse(null);
             }
             if (plot == null) {
-                try (final MetaDataAccess<Boolean> kickAccess =
-                             pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_KICK)) {
-                    if (lastPlot != null && !plotListener.plotExit(pp, lastPlot, null, area) && this.tmpTeleport && !kickAccess.get().orElse(
-                            false)) {
+                if (lastPlot != null) {
+                    // Check this before exiting the plot, as the player doesn't leave it if the exit is denied
+                    if (this.tmpTeleport && plotListener.isExitDenied(pp, lastPlot)) {
                         pp.sendMessage(
                                 TranslatableCaption.of("permission.no_permission_event"),
                                 TagResolver.resolver(
@@ -812,6 +819,7 @@ public class PlayerEventListener implements Listener {
                         event.setCancelled(true);
                         return;
                     }
+                    plotListener.plotExit(pp, lastPlot, null, area);
                 }
             } else if (plot.equals(lastPlot)) {
                 ForceFieldListener.handleForcefield(player, pp, plot);
@@ -881,19 +889,19 @@ public class PlayerEventListener implements Listener {
         }
         event.setCancelled(true);
         Set<Player> recipients = event.getRecipients();
-        recipients.clear();
         Set<PlotPlayer<?>> spies = new HashSet<>();
         Set<PlotPlayer<?>> plotRecipients = new HashSet<>();
         for (final PlotPlayer<?> pp : PlotSquared.platform().playerManager().getPlayers()) {
-            if (pp.getAttribute("chatspy")) {
+            if (pp.getAttribute("chatspy") && pp.hasPermission(Permission.PERMISSION_ADMIN_COMMANDS_CHATSPY)) {
                 spies.add(pp);
-            } else {
+            } else if (recipients.contains(pp.getPlatformPlayer())) { // Other plugins remove players who ignore the sender
                 Plot current = pp.getCurrentPlot();
                 if (current != null && current.getBasePlot(false).equals(plot)) {
                     plotRecipients.add(pp);
                 }
             }
         }
+        recipients.clear();
         String message = event.getMessage();
         String sender = event.getPlayer().getDisplayName();
         PlotId id = plot.getId();
@@ -902,7 +910,7 @@ public class PlayerEventListener implements Listener {
         TagResolver.Builder builder = TagResolver.builder();
         builder.tag("world", Tag.inserting(Component.text(worldName)));
         builder.tag("plot_id", Tag.inserting(Component.text(id.toString())));
-        builder.tag("sender", Tag.inserting(Component.text(sender)));
+        builder.tag("sender", Tag.inserting(BukkitUtil.LEGACY_COMPONENT_SERIALIZER.deserialize(sender)));
         if (plotPlayer.hasPermission("plots.chat.color")) {
             builder.tag(
                     "msg", Tag.inserting(MiniMessage.miniMessage().deserialize(
@@ -1298,7 +1306,7 @@ public class PlayerEventListener implements Listener {
                 return;
             }
         }
-        if (this.worldEdit != null && pp.getAttribute("worldedit")) {
+        if (this.worldEdit != null && pp.getAttribute("worldedit") && pp.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
             if (event.getMaterial() == Material.getMaterial(this.worldEdit.getConfiguration().wandItem)) {
                 return;
             }
@@ -1918,8 +1926,8 @@ public class PlayerEventListener implements Listener {
             return;
         }
         BukkitPlayer player = BukkitUtil.adapt(event.getPlayer());
-        // we're stripping the country code as we don't want to differ between countries
-        player.setLocale(Locale.forLanguageTag(event.getLocale().substring(0, 2)));
+        // Minecraft uses underscores, for example pt_br
+        player.setLocale(Locale.forLanguageTag(event.getLocale().replace('_', '-')));
     }
 
     @EventHandler

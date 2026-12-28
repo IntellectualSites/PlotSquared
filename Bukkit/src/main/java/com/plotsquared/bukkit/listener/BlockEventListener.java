@@ -228,7 +228,8 @@ public class BlockEventListener implements Listener {
             return;
         }
         Plot plot = area.getPlot(location);
-        if (plot != null) {
+        // Roads between merged plots stay protected until they are removed, otherwise their blocks could be farmed
+        if (plot != null && !area.isRoadBeingRemoved(location)) {
             BukkitPlayer plotPlayer = BukkitUtil.adapt(player);
             // == rather than <= as we only care about the "ground level" not being destroyed
             if (event.getBlock().getY() == area.getMinGenHeight()) {
@@ -288,7 +289,7 @@ public class BlockEventListener implements Listener {
         if (pp.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_ROAD)) {
             return;
         }
-        if (this.worldEdit != null && pp.getAttribute("worldedit")) {
+        if (this.worldEdit != null && pp.getAttribute("worldedit") && pp.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
             if (player.getInventory().getItemInMainHand().getType() == Material
                     .getMaterial(this.worldEdit.getConfiguration().wandItem)) {
                 return;
@@ -387,7 +388,8 @@ public class BlockEventListener implements Listener {
                         if (plotPlayer.hasPermission(Permission.PERMISSION_ADMIN_INTERACT_ROAD)) {
                             return;
                         }
-                        if (this.worldEdit != null && plotPlayer.getAttribute("worldedit")) {
+                        if (this.worldEdit != null && plotPlayer.getAttribute("worldedit")
+                                && plotPlayer.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
                             if (player.getInventory().getItemInMainHand().getType() == Material
                                     .getMaterial(this.worldEdit.getConfiguration().wandItem)) {
                                 return;
@@ -888,6 +890,16 @@ public class BlockEventListener implements Listener {
             return;
         }
         Material type = event.getItem().getType();
+        if (org.bukkit.Tag.ITEMS_BOATS.isTagged(type) || type.name().endsWith("MINECART")) {
+            // Players need a permission to place vehicles on roads, dispensers must not bypass it
+            if (event.getBlock().getType() == Material.DISPENSER) {
+                BlockFace targetFace = ((Dispenser) event.getBlock().getBlockData()).getFacing();
+                if (BukkitUtil.adapt(event.getBlock().getRelative(targetFace).getLocation()).isPlotRoad()) {
+                    event.setCancelled(true);
+                }
+            }
+            return;
+        }
         switch (type.toString()) {
             case "SHULKER_BOX", "WHITE_SHULKER_BOX", "ORANGE_SHULKER_BOX", "MAGENTA_SHULKER_BOX", "LIGHT_BLUE_SHULKER_BOX",
                     "YELLOW_SHULKER_BOX", "LIME_SHULKER_BOX", "PINK_SHULKER_BOX", "GRAY_SHULKER_BOX", "LIGHT_GRAY_SHULKER_BOX",

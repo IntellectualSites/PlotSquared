@@ -45,10 +45,12 @@ import com.plotsquared.core.util.PlotFlagUtil;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.world.block.BlockType;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Ageable;
+import org.bukkit.entity.Bee;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -67,12 +69,14 @@ import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityCombustByEntityEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityEnterBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityKnockbackByEntityEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.vehicle.VehicleCreateEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.metadata.MetadataValue;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.projectiles.BlockProjectileSource;
 import org.bukkit.projectiles.ProjectileSource;
@@ -87,6 +91,7 @@ public class EntityEventListener implements Listener {
     private final BukkitPlatform platform;
     private final PlotAreaManager plotAreaManager;
     private final EventDispatcher eventDispatcher;
+    private final NamespacedKey enteredHiveKey;
     private float lastRadius;
 
     @Inject
@@ -98,6 +103,7 @@ public class EntityEventListener implements Listener {
         this.platform = platform;
         this.plotAreaManager = plotAreaManager;
         this.eventDispatcher = eventDispatcher;
+        this.enteredHiveKey = new NamespacedKey(platform, "entered_hive");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -133,6 +139,16 @@ public class EntityEventListener implements Listener {
         }
     }
 
+    /**
+     * Marks bees entering a hive. Leaving it counts as a spawn, the mark is stored with the bee and allows it to leave again.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBeeEnterHive(EntityEnterBlockEvent event) {
+        if (event.getEntity() instanceof Bee bee && BukkitUtil.adapt(event.getBlock().getLocation()).isPlotArea()) {
+            bee.getPersistentDataContainer().set(this.enteredHiveKey, PersistentDataType.BYTE, (byte) 1);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void creatureSpawnEvent(CreatureSpawnEvent event) {
         Entity entity = event.getEntity();
@@ -154,9 +170,16 @@ public class EntityEventListener implements Listener {
                 }
             }
             case "REINFORCEMENTS", "NATURAL", "MOUNT", "PATROL", "RAID", "SILVERFISH_BLOCK", "ENDER_PEARL",
-                 "TRAP", "VILLAGE_DEFENSE", "VILLAGE_INVASION", "BEEHIVE", "CHUNK_GEN", "NETHER_PORTAL",
+                 "TRAP", "VILLAGE_DEFENSE", "VILLAGE_INVASION", "CHUNK_GEN", "NETHER_PORTAL",
                  "FROZEN", "SPELL", "DEFAULT" -> {
                 if (!area.isMobSpawning()) {
+                    event.setCancelled(true);
+                    return;
+                }
+            }
+            case "BEEHIVE" -> {
+                // Bees that entered the hive before aren't new, unlike those the hive came with
+                if (!area.isMobSpawning() && !entity.getPersistentDataContainer().has(this.enteredHiveKey, PersistentDataType.BYTE)) {
                     event.setCancelled(true);
                     return;
                 }
@@ -390,13 +413,16 @@ public class EntityEventListener implements Listener {
             if (shooter instanceof Player) {
                 PlotPlayer<?> pp = BukkitUtil.adapt((Player) shooter);
                 if (plot == null) {
-                    if (area.isRoadFlags() && !area.getRoadFlag(ProjectileChangeBlockFlag.class) && !pp.hasPermission(Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED)) {
+                    if (area.isRoadFlags() && !area.getRoadFlag(ProjectileChangeBlockFlag.class) && !pp.hasPermission(Permission.PERMISSION_ADMIN_PROJECTILE_ROAD)) {
                         entity.remove();
                         event.setCancelled(true);
                     }
                     return;
                 }
-                if (plot.isAdded(pp.getUUID()) || plot.getFlag(ProjectileChangeBlockFlag.class) || pp.hasPermission(Permission.PERMISSION_ADMIN_PROJECTILE_OTHER)) {
+                Permission permission = plot.hasOwner()
+                        ? Permission.PERMISSION_ADMIN_PROJECTILE_OTHER
+                        : Permission.PERMISSION_ADMIN_PROJECTILE_UNOWNED;
+                if (plot.isAdded(pp.getUUID()) || plot.getFlag(ProjectileChangeBlockFlag.class) || pp.hasPermission(permission)) {
                     return;
                 }
                 entity.remove();
@@ -458,7 +484,13 @@ public class EntityEventListener implements Listener {
             return;
         }
         Plot plot = area.getOwnedPlotAbs(location);
-        if (plot == null || BukkitEntityUtil.checkEntity(entity, plot)) {
+        if (plot == null) {
+            if (!area.isMiscSpawnUnowned()) {
+                entity.remove();
+            }
+            return;
+        }
+        if (BukkitEntityUtil.checkEntity(entity, plot)) {
             entity.remove();
             return;
         }
