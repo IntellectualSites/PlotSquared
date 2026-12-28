@@ -177,7 +177,7 @@ public abstract class WorldUtil {
     public abstract void getBiome(@NonNull String world, int x, int z, @NonNull Consumer<BiomeType> result);
 
     /**
-     * Get the biome in a given chunk, asynchronously
+     * Get the biome in a given chunk, synchronously
      *
      * @param world World
      * @param x     Chunk X coordinate

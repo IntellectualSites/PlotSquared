@@ -405,7 +405,7 @@ public final class PlotQuery implements Iterable<Plot> {
     /**
      * Get all plots that match the given criteria
      *
-     * @return Matching plots as an immutable collection
+     * @return Matching plots as a mutable collection
      */
     public @NonNull Collection<Plot> asCollection() {
         return this.asList();

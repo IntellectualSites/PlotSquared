@@ -30,6 +30,7 @@ import java.util.Objects;
  * Called when a player swaps {@link #getPlot() their Plot} with {@link #target() another Plot}.
  *
  * @see com.plotsquared.core.command.Swap
+ * @see com.plotsquared.core.events.post.PostPlotSwapEvent
  * @since 7.7.0
  */
 public class PlotSwapEvent extends PlotPlayerEvent implements CancellablePlotEvent {

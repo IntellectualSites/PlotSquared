@@ -33,7 +33,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  *         in favor of the build in setup wizard.
  *         However, this class will be kept around for a while, given it's not a maintenance burden.
  */
-@Deprecated
+@Deprecated(forRemoval = true, since = "6.0.0")
 @Singleton
 public class MultiverseWorldManager extends BukkitWorldManager {
 

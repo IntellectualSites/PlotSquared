@@ -80,6 +80,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.lang.ref.Cleaner;
 import java.text.DecimalFormat;
@@ -184,9 +185,7 @@ public class Plot {
     /**
      * plot owner
      * (Merged plots can have multiple owners)
-     * Direct access is Deprecated: use getOwners()
-     *
-     * @deprecated
+     * Use {@link #getOwners()} instead of accessing this field directly.
      */
     private UUID owner;
     /**
@@ -725,7 +724,7 @@ public class Plot {
      *
      * @return Immutable set of plot owners
      */
-    public @NonNull Set<UUID> getOwners() {
+    public @NonNull @Unmodifiable Set<UUID> getOwners() {
         ImmutableSet.Builder<UUID> owners = ImmutableSet.builder();
         for (Plot plot : getConnectedPlots()) {
             UUID owner = plot.getOwner();
@@ -984,7 +983,7 @@ public class Plot {
      * Sets the denied users for this plot.
      *
      * @param uuids uuids to deny
-     * @deprecated Use {@link Plot#addDenied(UUID)} (UUID)} calling
+     * @deprecated Use {@link Plot#addDenied(UUID)} calling
      *         {@link EventDispatcher#callPlayerDeny(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
     @Deprecated
@@ -1063,7 +1062,7 @@ public class Plot {
      * Sets the members for this plot.
      *
      * @param uuids uuids to set member status for
-     * @deprecated Use {@link Plot#addMember(UUID)} (UUID)} (UUID)} calling
+     * @deprecated Use {@link Plot#addMember(UUID)} calling
      *         {@link EventDispatcher#callPlayerAdd(PlotPlayer, Plot, UUID, PlayerPlotAddRemoveEvent.Reason)} for each.
      */
     @Deprecated
@@ -1169,7 +1168,7 @@ public class Plot {
      *
      * @return Immutable set containing the flags associated with the plot
      */
-    public Set<PlotFlag<?, ?>> getFlags() {
+    public @Unmodifiable Set<PlotFlag<?, ?>> getFlags() {
         return ImmutableSet.copyOf(flagContainer.getFlagMap().values());
     }
 
@@ -1412,7 +1411,7 @@ public class Plot {
 
     /**
      * @return Location of center
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getCenter(Consumer)} instead
      */
     @Deprecated
     public Location getCenterSynchronous() {
@@ -1442,7 +1441,7 @@ public class Plot {
 
     /**
      * @return side where players should teleport to
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getSide(Consumer)} instead
      */
     @Deprecated
     public Location getSideSynchronous() {
@@ -1485,7 +1484,7 @@ public class Plot {
 
     /**
      * @return the plot home location
-     * @deprecated May cause synchronous chunk loading
+     * @deprecated May cause synchronous chunk loading, use {@link #getHome(Consumer)} instead
      */
     @Deprecated
     public Location getHomeSynchronous() {
@@ -1599,7 +1598,7 @@ public class Plot {
     /**
      * @param member if to get the home for plot members
      * @return location of home for members or visitors
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getDefaultHome(boolean, Consumer)} instead
      */
     @Deprecated
     public Location getDefaultHomeSynchronous(final boolean member) {
@@ -1887,7 +1886,7 @@ public class Plot {
 
     /**
      * @return biome at center of plot
-     * @deprecated May cause synchronous chunk loads
+     * @deprecated May cause synchronous chunk loads, use {@link #getBiome(Consumer)} instead
      */
     @Deprecated
     public BiomeType getBiomeSynchronous() {
@@ -2425,7 +2424,7 @@ public class Plot {
      *
      * @return a Set of Plots connected to this Plot
      */
-    public Set<Plot> getConnectedPlots() {
+    public @Unmodifiable Set<Plot> getConnectedPlots() {
         if (this.settings == null) {
             return Collections.singleton(this);
         }

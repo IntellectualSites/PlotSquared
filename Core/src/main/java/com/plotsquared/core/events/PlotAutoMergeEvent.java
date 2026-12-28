@@ -21,6 +21,7 @@ package com.plotsquared.core.events;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotId;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
 import java.util.List;
@@ -55,7 +56,7 @@ public final class PlotAutoMergeEvent extends PlotEvent implements CancellablePl
      *
      * @return Unmodifiable list containing the merging plots
      */
-    public List<PlotId> getPlots() {
+    public @UnmodifiableView List<PlotId> getPlots() {
         return Collections.unmodifiableList(this.plots);
     }
 
