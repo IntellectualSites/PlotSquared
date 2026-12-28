@@ -1472,7 +1472,7 @@ public class Plot {
     @Deprecated(since = "5.10.0")
     public Location getHomeSynchronous() {
         BlockLoc home = this.getPosition();
-        if (home == null || home.getX() == 0 && home.getZ() == 0) {
+        if (home == null || home.getY() == Integer.MIN_VALUE) {
             return this.getDefaultHomeSynchronous(true);
         } else {
             Location bottom = this.getBottomAbs();
@@ -1507,8 +1507,8 @@ public class Plot {
      */
     public void getHome(final Consumer<Location> result) {
         BlockLoc home = this.getPosition();
-        if (home == null || home.getX() == 0 && home.getZ() == 0) {
-            this.getDefaultHome(result);
+        if (home == null || home.getY() == Integer.MIN_VALUE) {
+            this.getDefaultHome(true, result);
         } else {
             if (!isLoaded()) {
                 result.accept(Location.at(
