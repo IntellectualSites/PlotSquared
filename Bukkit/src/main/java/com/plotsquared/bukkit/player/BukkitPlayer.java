@@ -65,6 +65,7 @@ public class BukkitPlayer extends PlotPlayer<Player> {
     public final Player player;
     private String name;
     private volatile @Nullable String currentMusic;
+    private volatile float currentMusicVolume;
 
     /**
      * @param plotAreaManager   PlotAreaManager instance
@@ -313,6 +314,7 @@ public class BukkitPlayer extends PlotPlayer<Player> {
     public void playMusic(final @NonNull Location location, final @NonNull String sound, final float volume) {
         stopMusic();
         this.currentMusic = sound;
+        this.currentMusicVolume = volume;
         if (volume >= 1f) {
             this.player.playSound(BukkitUtil.adapt(location), sound, SoundCategory.MUSIC, Float.MAX_VALUE, 1f);
         } else {
@@ -325,6 +327,20 @@ public class BukkitPlayer extends PlotPlayer<Player> {
         if (this.currentMusic != null) {
             this.player.stopSound(this.currentMusic, SoundCategory.MUSIC);
             this.currentMusic = null;
+        }
+    }
+
+    /**
+     * Restart music with a reduced volume after a respawn. It is bound to the player entity, which the client replaces on
+     * respawn. Music with full volume is bound to a location and keeps playing.
+     *
+     * @since TODO
+     */
+    public void restartMusicAfterRespawn() {
+        final String music = this.currentMusic;
+        final float volume = this.currentMusicVolume;
+        if (music != null && volume < 1f) {
+            playMusic(getLocationFull(), music, volume);
         }
     }
 

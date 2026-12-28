@@ -20,12 +20,17 @@ package com.plotsquared.core.music;
 
 import com.plotsquared.core.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MusicManagerTest {
@@ -61,6 +66,17 @@ public class MusicManagerTest {
         assertEquals(Optional.of("minecraft:music_disc_ward"), state.findKnownId("minecraft:music_disc_ward"));
         assertEquals(Optional.of("minecraft:music_disc.13"), state.getSound("minecraft:music_disc_13"));
         assertEquals(Optional.of("mypack:replaced_cat"), state.getSound("minecraft:music_disc_cat"));
+    }
+
+    @Test
+    void keepsUnreadableFile(@TempDir final Path directory) throws Exception {
+        final Path file = directory.resolve("music.yml");
+        assertNotNull(MusicManager.loadConfig(file.toFile()));
+
+        final String content = "tracks:\n- id: my_song\n  name: <gold>Artist: Title</gold>\n";
+        Files.writeString(file, content);
+        assertNull(MusicManager.loadConfig(file.toFile()));
+        assertEquals(content, Files.readString(file));
     }
 
     @Test

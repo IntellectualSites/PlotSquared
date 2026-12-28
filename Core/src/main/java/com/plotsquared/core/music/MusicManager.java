@@ -21,12 +21,14 @@ package com.plotsquared.core.music;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.plotsquared.core.PlotSquared;
+import com.plotsquared.core.configuration.InvalidConfigurationException;
 import com.plotsquared.core.configuration.file.YamlConfiguration;
 import com.plotsquared.core.util.ItemUtil;
 import com.sk89q.worldedit.world.item.ItemType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -113,8 +115,18 @@ public class MusicManager {
             LOGGER.error("Failed to create the {} folder. Please create it manually", folder);
         }
         final File file = new File(folder, "music.yml");
-        final YamlConfiguration config = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
-        if (applyDefaults(config)) {
+        YamlConfiguration config = loadConfig(file);
+        final boolean readable = config != null;
+        if (!readable) {
+            if (this.state != null) {
+                LOGGER.error("Keeping the previously loaded music until the music.yml is fixed");
+                return;
+            }
+            LOGGER.error("Using the default music until the music.yml is fixed");
+            config = new YamlConfiguration();
+        }
+        // Never write to a file that could not be read, as this would discard the tracks configured in it
+        if (applyDefaults(config) && readable) {
             try {
                 config.save(file);
             } catch (final IOException e) {
@@ -122,6 +134,26 @@ public class MusicManager {
             }
         }
         this.state = createState(config, PlotSquared.platform().jukeboxSongs());
+    }
+
+    /**
+     * Load the given file without modifying it
+     *
+     * @param file File to load
+     * @return the configuration, empty if the file does not exist, or {@code null} if the file can't be read
+     * @since TODO
+     */
+    static @Nullable YamlConfiguration loadConfig(final @NonNull File file) {
+        final YamlConfiguration config = new YamlConfiguration();
+        if (file.exists()) {
+            try {
+                config.load(file);
+            } catch (final IOException | InvalidConfigurationException e) {
+                LOGGER.error("Failed to read {}", file, e);
+                return null;
+            }
+        }
+        return config;
     }
 
     static boolean applyDefaults(final @NonNull YamlConfiguration config) {
