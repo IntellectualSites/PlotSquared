@@ -86,6 +86,8 @@ public abstract class RegionManager {
     }
 
     /**
+     * Count the entities in a plot and all plots merged with it
+     * <br>
      * 0 = Entity
      * 1 = Animal
      * 2 = Monster
