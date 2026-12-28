@@ -45,7 +45,9 @@ Each file is named after its language tag, for example `messages_de.json` or `me
 
 * `messages_en.json` is the source. Only translate keys that exist there.
 * Leave out strings you can't translate. They fall back to English.
-* Keep placeholders such as `<plot>` or `<player>` exactly as they are in English. The build checks this.
+* Keep placeholders such as `<plot>` or `<player>`, click actions and closing tags exactly as they are in English. The build checks this.
+* When you rename a placeholder or remove a key in English, update all translations too. If you don't speak the language, remove
+  the affected translation instead.
 * When you change the meaning of an English string, remove its translations so they fall back to English.
 
 # Official Addons

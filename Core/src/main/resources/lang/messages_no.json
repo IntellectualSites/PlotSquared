@@ -403,7 +403,7 @@
   "flag.flag_info_name": "<gray>Navn: <gold><flag></gold></gray>",
   "flag.flag_info_category": "<gray>Kategori: </gray><gold><value></gold>",
   "flag.flag_info_description": "<gray>Beskrivelse: </gray>",
-  "flag.flag_info_example": "<gray>Eksempler: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></click></gold></gray>",
+  "flag.flag_info_example": "<gray>Eksempler: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></gold></click></gray>",
   "flag.flag_info_default_value": "<gray>Standardverdi: <value></gray>",
   "flags.flag_category_string": "<gray>Strengflagg</gray>",
   "flags.flag_category_integers": "<gray>Heltallsflagg</gray>",

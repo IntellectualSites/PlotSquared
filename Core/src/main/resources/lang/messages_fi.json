@@ -426,7 +426,7 @@
   "flag.flag_info_name": "<gray>Flag-asetus: <gold><flag></gold></gray>",
   "flag.flag_info_category": "<gray>Tyyppi: </gray><gold><value></gold>",
   "flag.flag_info_description": "<gray>Kuvaus: </gray>",
-  "flag.flag_info_example": "<gray>Esimerkki: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></click></gold></gray>",
+  "flag.flag_info_example": "<gray>Esimerkki: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></gold></click></gray>",
   "flag.flag_info_default_value": "<gray>Mahdollinen oletusarvo: <value></gray>",
   "flags.flag_category_string": "<gray>Merkkijono</gray>",
   "flags.flag_category_integers": "<gray>Kokonaisluku</gray>",

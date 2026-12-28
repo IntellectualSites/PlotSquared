@@ -20,6 +20,11 @@ package com.plotsquared.core.configuration.caption.load;
 
 import com.plotsquared.core.configuration.caption.CaptionMap;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.Tag;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,6 +55,7 @@ class BundledTranslationsTest {
 
     private static final Pattern FILE_NAME = Pattern.compile("messages_(.*)\\.json");
     private static final Pattern TAG = Pattern.compile("<([A-Za-z0-9_.]+)(?=[:>])");
+    private static final Pattern UNPARSED_TAG = Pattern.compile("</?[A-Za-z0-9_.]+[:>]");
     /**
      * Tags that only affect the style. Translations may use them differently.
      */
@@ -105,7 +111,60 @@ class BundledTranslationsTest {
             if (!english.containsKey(key)) {
                 problems.add(key + ": does not exist in messages_en.json");
             } else if (!requiredTags(english.get(key)).equals(requiredTags(message))) {
-                problems.add(key + ": expected the tags " + requiredTags(english.get(key)) + " but found " + requiredTags(message));
+                problems.add(key + ": expected the tags " + requiredTags(english.get(key))
+                        + " but found " + requiredTags(message));
+            }
+        });
+
+        assertTrue(problems.isEmpty(), () -> fileName + " has problems:\n" + String.join("\n", problems));
+    }
+
+    /**
+     * Parses the message with its placeholders replaced by their names.
+     */
+    private static Component parse(final String message) {
+        final TagResolver.Builder placeholders = TagResolver.builder();
+        for (final String tag : requiredTags(message)) {
+            if (!MiniMessage.miniMessage().tags().has(tag)) {
+                placeholders.tag(tag, Tag.preProcessParsed(tag));
+            }
+        }
+        return MiniMessage.miniMessage().deserialize(message, placeholders.build());
+    }
+
+    private static boolean hasUnparsedTag(final Component component) {
+        return component instanceof TextComponent text && UNPARSED_TAG.matcher(text.content()).find()
+                || component.hoverEvent() != null && component.hoverEvent().value() instanceof Component hover
+                && hasUnparsedTag(hover)
+                || component.children().stream().anyMatch(BundledTranslationsTest::hasUnparsedTag);
+    }
+
+    private static Set<String> clickEvents(final Component component) {
+        final Set<String> events = new TreeSet<>();
+        if (component.clickEvent() != null) {
+            events.add(component.clickEvent().toString());
+        }
+        component.children().forEach(child -> events.addAll(clickEvents(child)));
+        return events;
+    }
+
+    @ParameterizedTest
+    @MethodSource("translations")
+    void isParsedLikeEnglishSource(final String fileName) throws IOException, URISyntaxException {
+        final Map<String, String> english = load(langDirectory().resolve("messages_en.json"));
+        final List<String> problems = new ArrayList<>();
+
+        load(langDirectory().resolve(fileName)).forEach((key, message) -> {
+            if (!english.containsKey(key)) {
+                return; // reported by matchesEnglishSource
+            }
+            final Component expected = parse(english.get(key));
+            final Component actual = parse(message);
+            if (hasUnparsedTag(actual) && !hasUnparsedTag(expected)) {
+                problems.add(key + ": contains a tag that is shown as text, check the closing tags: " + message);
+            }
+            if (!clickEvents(expected).equals(clickEvents(actual))) {
+                problems.add(key + ": expected the click events " + clickEvents(expected) + " but found " + clickEvents(actual));
             }
         });
 

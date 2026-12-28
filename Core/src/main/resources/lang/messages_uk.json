@@ -429,7 +429,7 @@
   "flag.flag_info_name": "<gray>Назва: <gold><flag></gold></gray>",
   "flag.flag_info_category": "<gray>Категорія: </gray><gold><value></gold>",
   "flag.flag_info_description": "<gray>Опис: </gray>",
-  "flag.flag_info_example": "<gray>Приклад: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></click></gold></gray>",
+  "flag.flag_info_example": "<gray>Приклад: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></gold></click></gray>",
   "flag.flag_info_default_value": "<gray>Стандартне значення: <value></gray>",
   "flags.flag_category_string": "<gray>Строкові Прапорці</gray>",
   "flags.flag_category_integers": "<gray>Цілочисельні Прапорці</gray>",

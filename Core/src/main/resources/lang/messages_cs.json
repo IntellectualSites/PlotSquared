@@ -386,7 +386,7 @@
   "flag.flag_info_name": "<gray>Název: <gold><flag></gold></gray>",
   "flag.flag_info_category": "<gray>Kategorie: </gray><gold><value></gold>",
   "flag.flag_info_description": "<gray>Popis: </gray>",
-  "flag.flag_info_example": "<gray>Příklad: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></click></gold></gray>",
+  "flag.flag_info_example": "<gray>Příklad: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></gold></click></gray>",
   "flag.flag_info_default_value": "<gray>Výchozí hodnota: <value></gray>",
   "flags.flag_category_string": "<gray>String vlajky</gray>",
   "flags.flag_category_integers": "<gray>Integer vlajky</gray>",
@@ -572,7 +572,7 @@
   "commands.description.trust": "<gray>Povolit uživateli stavět na ploše a používat WorldEdit idyž je majitel plochy offline.</gray>",
   "commands.description.unlink": "<gray>Rozdělit mega-plochu.</gray>",
   "commands.description.visit": "<gray>Navštivte cizí plochy.</gray>",
-  "plotjukebox.jukebox_header": "</gray>Jukebox Plochy</gray>",
+  "plotjukebox.jukebox_header": "Jukebox Plochy",
   "plotjukebox.click_to_play": "<green>Klikněte pro hraní!</green>",
   "plotjukebox.cancel_music": "<gold>Zrušit hudbu</gold>",
   "plotjukebox.reset_music": "<red>Klikněte pro odstranění hudby!</red>"

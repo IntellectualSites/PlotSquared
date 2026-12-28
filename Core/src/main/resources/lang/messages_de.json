@@ -419,7 +419,7 @@
   "flag.flag_list_flag": "<click:run_command:'<command>'><hover:show_text:'<gray>Klicke hier, um Informationen über die Flag anzuzeigen.</gray>'><gray><flag></gray></hover></click><gray><suffix></gray>",
   "flag.flag_info_category": "<gray>Kategorie: </gray><gold><value></gold>",
   "flag.flag_info_description": "<gray>Beschreibung: </gray>",
-  "flag.flag_info_example": "<gray>Beispiel: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></click></gold></gray>",
+  "flag.flag_info_example": "<gray>Beispiel: <click:run_command:'<command> <flag> <value>'><gold><command> <flag> <value></gold></click></gray>",
   "flag.flag_info_default_value": "<gray>Standardwert: <value></gray>",
   "flags.flag_category_string": "<gray>Flags mit Text</gray>",
   "flags.flag_category_integers": "<gray>Flags mit Ganzzahlen</gray>",
