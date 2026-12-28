@@ -26,9 +26,13 @@ import com.sk89q.worldedit.world.item.ItemType;
 import com.sk89q.worldedit.world.item.ItemTypes;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+import java.util.Collection;
+import java.util.stream.Collectors;
+
 public class MusicFlag extends PlotFlag<ItemType, MusicFlag> {
 
     public static final MusicFlag MUSIC_FLAG_NONE = new MusicFlag(ItemTypes.AIR);
+    private static final String MUSIC_DISC_PREFIX = "minecraft:music_disc_";
 
     /**
      * Construct a new flag instance.
@@ -77,6 +81,14 @@ public class MusicFlag extends PlotFlag<ItemType, MusicFlag> {
     @Override
     protected MusicFlag flagOf(@NonNull ItemType value) {
         return new MusicFlag(value);
+    }
+
+    @Override
+    public Collection<String> getTabCompletions() {
+        return ItemType.REGISTRY.keySet().stream()
+                .filter(id -> id.startsWith(MUSIC_DISC_PREFIX))
+                .map(id -> id.substring(MUSIC_DISC_PREFIX.length()))
+                .collect(Collectors.toList());
     }
 
 }
