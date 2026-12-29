@@ -183,6 +183,22 @@ public final class FlagCommand extends Command {
         return result;
     }
 
+    /**
+     * Gets the permission required to modify the flag, without a value
+     *
+     * @return the permission node for the flag
+     * @since TODO
+     */
+    private static String getFlagPermission(final @NonNull PlotFlag<?, ?> flag) {
+        return Permission.PERMISSION_SET_FLAG_KEY.format(flag.getName());
+    }
+
+    /**
+     * Checks if the flag should be suggested to the player for the given subcommand
+     *
+     * @return {@code true} if the flag should be suggested
+     * @since TODO
+     */
     private static boolean canSuggestFlag(
             final @NonNull PlotPlayer<?> player,
             final @NonNull PlotFlag<?, ?> flag,
@@ -191,7 +207,6 @@ public final class FlagCommand extends Command {
         if (INFO_SUBCOMMANDS.contains(subcommand)) {
             return true;
         }
-        final String permission = Permission.PERMISSION_SET_FLAG_KEY.format(flag.getName());
         if (REMOVE_SUBCOMMANDS.contains(subcommand)) {
             if (canRemoveFlag(player, flag)) {
                 return true;
@@ -202,14 +217,13 @@ public final class FlagCommand extends Command {
             }
         }
         if (!flag.isValuedPermission()) {
-            return player.hasPermission(permission);
+            return player.hasPermission(getFlagPermission(flag));
         }
         if (flag instanceof IntegerFlag) {
-            return player.hasPermissionRange(permission, Settings.Limit.MAX_PLOTS) > 0;
+            return player.hasPermissionRange(getFlagPermission(flag), Settings.Limit.MAX_PLOTS) > 0;
         }
         final Collection<String> values = flag.getTabCompletions();
-        return values.isEmpty() || values.stream()
-                .anyMatch(value -> player.hasKeyedPermission(permission, value.toLowerCase(Locale.ENGLISH)));
+        return values.isEmpty() || values.stream().anyMatch(value -> canSuggestValue(player, flag, value));
     }
 
     /**
@@ -219,20 +233,23 @@ public final class FlagCommand extends Command {
      * @since TODO
      */
     private static boolean canRemoveFlag(final @NonNull PlotPlayer<?> player, final @NonNull PlotFlag<?, ?> flag) {
-        final String permission = Permission.PERMISSION_SET_FLAG_KEY.format(flag.getName());
+        final String permission = getFlagPermission(flag);
         return player.hasPermission(permission)
                 || flag.isValuedPermission() && player.hasPermission(permission + ".*");
     }
 
+    /**
+     * Checks if the player has the permission for the value of a flag with a permission per value
+     *
+     * @return {@code true} if the value should be suggested
+     * @since TODO
+     */
     private static boolean canSuggestValue(
             final @NonNull PlotPlayer<?> player,
             final @NonNull PlotFlag<?, ?> flag,
             final @NonNull String value
     ) {
-        final String permission = Permission.PERMISSION_SET_FLAG_KEY.format(flag.getName());
-        return flag.isValuedPermission()
-                ? player.hasKeyedPermission(permission, value.toLowerCase(Locale.ENGLISH))
-                : player.hasPermission(permission);
+        return player.hasKeyedPermission(getFlagPermission(flag), value.toLowerCase(Locale.ENGLISH));
     }
 
     /**
@@ -348,9 +365,11 @@ public final class FlagCommand extends Command {
                 final PlotFlag<?, ?> flag =
                         GlobalFlagContainer.getInstance().getFlagFromString(args[1]);
                 if (flag != null && canSuggestFlag(player, flag, subcommand)) {
-                    final boolean removable = REMOVE_SUBCOMMANDS.contains(subcommand) && canRemoveFlag(player, flag);
+                    // Without a permission per value, #canSuggestFlag already covers all values
+                    final boolean allValues = !flag.isValuedPermission()
+                            || REMOVE_SUBCOMMANDS.contains(subcommand) && canRemoveFlag(player, flag);
                     Stream<String> stream = flag.getTabCompletions().stream()
-                            .filter(value -> removable || canSuggestValue(player, flag, value));
+                            .filter(value -> allValues || canSuggestValue(player, flag, value));
                     if (flag instanceof ListFlag && args[2].contains(",")) {
                         final String[] split = args[2].split(",");
                         // Prefix earlier values onto all suggestions
