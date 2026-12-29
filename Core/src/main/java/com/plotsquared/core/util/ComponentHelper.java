@@ -19,6 +19,7 @@
 package com.plotsquared.core.util;
 
 import com.plotsquared.core.configuration.Settings;
+import com.plotsquared.core.configuration.caption.LocaleHolder;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.player.PlotPlayer;
 import net.kyori.adventure.text.Component;
@@ -27,8 +28,10 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Collection;
 import java.util.List;
@@ -100,7 +103,8 @@ public class ComponentHelper {
     }
 
     /**
-     * Executes a command when the given component is clicked. The command is shown when hovering over the component.
+     * Executes a command when the given component is clicked. The hover text is defined by the
+     * lang key {@code core.command_hover}.
      *
      * @param component The component to make clickable
      * @param command   The command, including the leading slash
@@ -108,10 +112,14 @@ public class ComponentHelper {
      * @since 7.7.0
      */
     public static Component runCommand(Component component, String command) {
+        return runCommand(component, command, commandHoverMessage());
+    }
+
+    static Component runCommand(Component component, String command, String hoverMessage) {
         String visibleCommand = visibleCommand(command);
         return component
                 .clickEvent(ClickEvent.runCommand(visibleCommand))
-                .hoverEvent(HoverEvent.showText(Component.text(visibleCommand, NamedTextColor.GOLD)));
+                .hoverEvent(commandHover(visibleCommand, hoverMessage));
     }
 
     /**
@@ -136,10 +144,40 @@ public class ComponentHelper {
      * @since 7.7.0
      */
     public static Component suggestCommand(Component component, String usage) {
+        return suggestCommand(component, usage, commandHoverMessage());
+    }
+
+    static Component suggestCommand(Component component, String usage, String hoverMessage) {
         String command = visibleCommand(stripPlaceholders(usage));
         return component
                 .clickEvent(ClickEvent.suggestCommand(command))
-                .hoverEvent(HoverEvent.showText(Component.text(command, NamedTextColor.GOLD)));
+                .hoverEvent(commandHover(command, hoverMessage));
+    }
+
+    /**
+     * Builds the text shown when hovering over a clickable command. It can be changed with the lang key
+     * {@code core.command_hover} of the default locale.
+     *
+     * @param command The command to show, including the leading slash
+     * @return The hover event, or {@code null} if the message is empty
+     * @since TODO
+     */
+    public static @Nullable HoverEvent<Component> commandHover(String command) {
+        return commandHover(command, commandHoverMessage());
+    }
+
+    private static @Nullable HoverEvent<Component> commandHover(String command, String hoverMessage) {
+        if (hoverMessage.isBlank()) {
+            return null;
+        }
+        return HoverEvent.showText(MiniMessage.miniMessage().deserialize(
+                hoverMessage,
+                TagResolver.resolver("command", Tag.inserting(Component.text(command)))
+        ));
+    }
+
+    private static String commandHoverMessage() {
+        return TranslatableCaption.of("core.command_hover").getComponent(LocaleHolder.console());
     }
 
     /**

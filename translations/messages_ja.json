@@ -180,6 +180,7 @@
   "schematics.plot_to_schem": "<dark_aqua>土地</dark_aqua><dark_gray>-\n></dark_gray><dark_aqua>す</dark_aqua><dark_gray>: </dark_gray><gray>見つかった\n</gray><gold><amount></gold><gray>\n土地…</gray>",
   "error.task_in_process": "<prefix><gold>タスクは既に実行されています。</gold>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
+  "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>MVdWPlaceholderAPI に PlotSquared を接続しました</gold>",
   "placeholder.nan": "数字ではありません",
   "reload.reloaded_configs": "<prefix><gold>翻訳と設定が正常に再読み込みされました。</gold>",

@@ -180,6 +180,7 @@
   "schematics.plot_to_schem": "<dark_aqua>地皮</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Schematic圖表</dark_aqua><dark_gray>: </dark_gray><gray>已找到 </gray><gold><amount></gold><gray> 個地皮...</gray>",
   "error.task_in_process": "<prefix><gold>任務已經在運行中了</gold>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
+  "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>PlotSquared 成功掛鉤至 MVdWPlaceholderAPI</gold>",
   "placeholder.nan": "不是數字",
   "reload.reloaded_configs": "<prefix><gold>翻譯和世界設置已成功重新加載</gold>",

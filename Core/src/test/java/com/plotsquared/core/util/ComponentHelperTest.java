@@ -21,6 +21,8 @@ package com.plotsquared.core.util;
 import com.plotsquared.core.configuration.Settings;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -30,6 +32,8 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 class ComponentHelperTest {
+
+    private static final String HOVER = "<gold><command></gold>";
 
     @Test
     void placeholdersAreNotPutIntoTheChatBox() {
@@ -54,14 +58,14 @@ class ComponentHelperTest {
 
     @Test
     void suggestedUsageDoesNotRunTheCommand() {
-        Component component = ComponentHelper.suggestCommand("/plot delete");
+        Component component = ComponentHelper.suggestCommand(Component.text("/plot delete"), "/plot delete", HOVER);
         Assertions.assertEquals(ClickEvent.suggestCommand("/plot delete"), component.clickEvent());
     }
 
     @Test
     void clickSurvivesSerialization() {
         // help categories and comments are serialized before they are sent
-        String serialized = MiniMessage.miniMessage().serialize(ComponentHelper.runCommand("/plot help all"));
+        String serialized = MiniMessage.miniMessage().serialize(ComponentHelper.runCommand(Component.text("/plot help all"), "/plot help all", HOVER));
         Component component = MiniMessage.miniMessage().deserialize(serialized);
         Assertions.assertEquals(ClickEvent.runCommand("/plot help all"), component.clickEvent());
     }
@@ -87,12 +91,31 @@ class ComponentHelperTest {
     void textAfterClickablePlaceholderIsNotClickable() {
         Component component = MiniMessage.miniMessage().deserialize(
                 "Use <command>. Note",
-                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.runCommand("/plot load")))
+                TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.runCommand(Component.text("/plot load"), "/plot load", HOVER)))
         );
         Component command = component.children().get(0);
         Assertions.assertEquals(ClickEvent.runCommand("/plot load"), command.clickEvent());
         Assertions.assertTrue(command.children().isEmpty());
         Assertions.assertNull(component.children().get(1).clickEvent());
+    }
+
+    @Test
+    void hoverUsesTheMessage() {
+        Component component = ComponentHelper.runCommand(Component.text("flag"), "/plot flag info <red>", HOVER);
+        Assertions.assertEquals(
+                HoverEvent.showText(Component.text("/plot flag info <red>", NamedTextColor.GOLD)),
+                component.hoverEvent()
+        );
+    }
+
+    @Test
+    void emptyMessageDisablesTheHover() {
+        Component run = ComponentHelper.runCommand(Component.text("flag"), "/plot flag info use", "");
+        Assertions.assertNull(run.hoverEvent());
+        Assertions.assertEquals(ClickEvent.runCommand("/plot flag info use"), run.clickEvent());
+        Component suggest = ComponentHelper.suggestCommand(Component.text("alias"), "/plot alias set <alias>", "");
+        Assertions.assertNull(suggest.hoverEvent());
+        Assertions.assertEquals(ClickEvent.suggestCommand("/plot alias set "), suggest.clickEvent());
     }
 
 }

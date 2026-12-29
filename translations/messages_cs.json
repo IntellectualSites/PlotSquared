@@ -180,6 +180,7 @@
   "schematics.plot_to_schem": "<dark_aqua>Plochy</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Schéma</dark_aqua><dark_gray>: </dark_gray><gray>Nalezeno </gray><gold><amount></gold><gray> plochy...</gray>",
   "error.task_in_process": "<prefix><gold>Úkol je již spuštěn.</gold>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
+  "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>PlotSquared propojeno do MVdWPlaceholderAPI</gold>",
   "placeholder.nan": "Toto není číslo",
   "reload.reloaded_configs": "<prefix><gold>Překlady a nastavení světa byly úspěšně znovu načteny.</gold>",

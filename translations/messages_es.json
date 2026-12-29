@@ -180,6 +180,7 @@
   "schematics.plot_to_schem": "<dark_aqua>Parcela</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Esquemática</dark_aqua><dark_gray>: </dark_gray><gray>Encontradas </gray><gold><amount></gold><gray> parcelas...</gray>",
   "error.task_in_process": "<prefix><gold>La tarea ya está corriendo.</gold>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
+  "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>PlotSquared se enganchó con MVdWPlaceholderAPI</gold>",
   "placeholder.nan": "No es un número",
   "reload.reloaded_configs": "<prefix><gold>La traducción y la configuracion de mundo han sido recargados exitósamente.</gold>",

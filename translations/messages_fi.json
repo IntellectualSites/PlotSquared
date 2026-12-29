@@ -180,6 +180,7 @@
   "schematics.plot_to_schem": "<dark_aqua>Plotti</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Schematic</dark_aqua><dark_gray>: </dark_gray><gray>Löydettiin </gray><gold><amount></gold><gray> plottia...</gray>",
   "error.task_in_process": "<prefix><gold>Tehtävä on jo käynnissä.</gold>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
+  "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>PlotSquared liitettiin kohteeseen MVdWPlaceholderAPI</gold>",
   "placeholder.nan": "Ei ole numero",
   "reload.reloaded_configs": "<prefix><gold>Käännökset ja konfiguraatiot uudelleenladattu.</gold>",
