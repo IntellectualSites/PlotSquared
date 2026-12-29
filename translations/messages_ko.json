@@ -180,6 +180,7 @@
   "schematics.plot_to_schem": "<dark_aqua>플롯</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Schematic</dark_aqua><dark_gray>: </dark_gray><gray>Found </gray><gold><amount></gold><gray> 플롯...</gray>",
   "error.task_in_process": "<prefix><gold>작업이 이미 실행 중입니다.</gold>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
+  "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>MVdWPlaceholderAPI에 연결된 PlotSquared</gold>",
   "placeholder.nan": "숫자가 아닙니다.",
   "reload.reloaded_configs": "<prefix><gold>변환 및 월드 설정이 다시 로드되었습니다.</gold>",

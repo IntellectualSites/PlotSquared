@@ -180,6 +180,7 @@
   "schematics.plot_to_schem": "<dark_aqua>Plot</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Schematic</dark_aqua><dark_gray>: </dark_gray><gray>Encontrado </gray><gold><amount></gold><gray> plots...</gray>",
   "error.task_in_process": "<prefix><gold>Tarefa já em execução.</gold>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
+  "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>PlotSquared conectado à MVdWPlaceholderAPI</gold>",
   "placeholder.nan": "Não é um número",
   "reload.reloaded_configs": "<prefix><gold>As traduções e configurações do mundo foram recarregadas com sucesso.</gold>",

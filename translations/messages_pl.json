@@ -180,6 +180,7 @@
   "schematics.plot_to_schem": "<dark_aqua>Działka</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Schemat</dark_aqua><dark_gray>: </dark_gray><gray>Znaleziono </gray><gold><amount></gold><gray> działki...</gray>",
   "error.task_in_process": "<prefix><gold>Zadanie jest już uruchomione.</gold>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
+  "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>PlotSquared podpięto do MVdWPlaceholderAPI</gold>",
   "placeholder.nan": "To nie liczba",
   "reload.reloaded_configs": "<prefix><gold>Tłumaczenia i ustawienia świata zostały pomyślnie przeładowane.</gold>",

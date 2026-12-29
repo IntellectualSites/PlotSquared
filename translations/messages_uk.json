@@ -180,6 +180,7 @@
   "schematics.plot_to_schem": "<dark_aqua>Ділянка</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Схематика</dark_aqua><dark_gray>: </dark_gray><gray>Знайдено </gray><gold><amount></gold><gray> ділянок...</gray>",
   "error.task_in_process": "<prefix><gold>Задача вже запущена.</gold>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
+  "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>PlotSquared під'єднано до MVdWPlaceholderAPI</gold>",
   "placeholder.nan": "Не є числом",
   "reload.reloaded_configs": "<prefix><gold>Переклади й налаштування світу успішно перезавантажено</gold>",

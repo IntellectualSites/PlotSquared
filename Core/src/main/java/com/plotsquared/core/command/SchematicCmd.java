@@ -36,8 +36,6 @@ import com.plotsquared.core.util.task.RunnableVal;
 import com.plotsquared.core.util.task.TaskManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -107,7 +105,7 @@ public class SchematicCmd extends SubCommand {
         String command = ComponentHelper.visibleCommand("/plot schematic paste " + name);
         return Component.text(name)
                 .clickEvent(ClickEvent.suggestCommand(command))
-                .hoverEvent(HoverEvent.showText(Component.text(command, NamedTextColor.GOLD)));
+                .hoverEvent(ComponentHelper.commandHover(command));
     }
 
     @Override
