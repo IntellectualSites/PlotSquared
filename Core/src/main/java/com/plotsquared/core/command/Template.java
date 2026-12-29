@@ -102,6 +102,9 @@ public class Template extends SubCommand {
                 output.mkdirs();
             }
             File input = new File(folder + File.separator + template + ".template");
+            if (!input.isFile()) {
+                return false;
+            }
             try (ZipInputStream zis = new ZipInputStream(new FileInputStream(input))) {
                 ZipEntry ze = zis.getNextEntry();
                 byte[] buffer = new byte[2048];
