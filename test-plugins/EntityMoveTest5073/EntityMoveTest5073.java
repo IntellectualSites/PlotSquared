@@ -40,41 +40,51 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public class EntityMoveTest5073 extends JavaPlugin {
 
     private final Map<Integer, List<String>> before = new HashMap<>();
     private PlotArea area;
     private World world;
+    private int checked;
+    private int failed;
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        area = PlotSquared.get().getPlotAreaManager().getPlotAreaByString(args[1]);
+        area = PlotSquared.get().getPlotAreaManager().getPlotAreaByString(args[0]);
         world = Bukkit.getWorld(area.getWorldName());
-        switch (args[0]) {
-            case "build" -> {
-                for (int x = 10; x <= 16; x += 2) {
-                    plot(x).getPlotModificationManager().create(new UUID(0, x), false);
-                    build(x);
-                    before.put(x, entities(x));
-                }
-                getLogger().info("Build done, " + before.get(10).size() + " entities per plot");
-            }
-            case "run" -> {
-                plot(16).getPlotModificationManager().copy(plot(18), null);
-                plot(10).getPlotModificationManager().move(plot(1), null, () -> getLogger().info("Move done"), false);
-                plot(12).getPlotModificationManager().move(plot(14), null, () -> getLogger().info("Swap done"), true);
-            }
-            case "check" -> {
-                check("Moved plot", before.get(10), 1);
-                check("Old location", List.of(), 10);
-                check("First swapped plot", before.get(12), 14);
-                check("Second swapped plot", before.get(14), 12);
-                check("Copied plot", before.get(16), 16);
-                check("Copy", before.get(16), 18);
-            }
+        checked = 0;
+        failed = 0;
+        for (int x = 10; x <= 16; x += 2) {
+            plot(x).getPlotModificationManager().create(new UUID(0, x), false);
+            build(x);
+            before.put(x, entities(x));
         }
+        getLogger().info("Build done, " + before.get(10).size() + " entities per plot");
+        Bukkit.getScheduler().runTaskLater(this, this::move, 20);
         return true;
+    }
+
+    private void move() {
+        CompletableFuture<Void> moved = new CompletableFuture<>();
+        CompletableFuture<Void> swapped = new CompletableFuture<>();
+        CompletableFuture<Boolean> copied = plot(16).getPlotModificationManager().copy(plot(18), null);
+        plot(10).getPlotModificationManager().move(plot(1), null, () -> moved.complete(null), false);
+        plot(12).getPlotModificationManager().move(plot(14), null, () -> swapped.complete(null), true);
+        // Entities may be added shortly after the blocks
+        CompletableFuture.allOf(moved, swapped, copied)
+                .thenRun(() -> Bukkit.getScheduler().runTaskLater(this, this::checkAll, 100));
+    }
+
+    private void checkAll() {
+        check("Moved plot", before.get(10), 1);
+        check("Old location", List.of(), 10);
+        check("First swapped plot", before.get(12), 14);
+        check("Second swapped plot", before.get(14), 12);
+        check("Copied plot", before.get(16), 16);
+        check("Copy", before.get(16), 18);
+        getLogger().info("Result: " + checked + " checked, " + failed + " failed");
     }
 
     private Plot plot(int x) {
@@ -108,9 +118,11 @@ public class EntityMoveTest5073 extends JavaPlugin {
 
     private void check(String name, List<String> expected, int plotX) {
         List<String> actual = entities(plotX);
+        checked++;
         if (actual.equals(expected)) {
             getLogger().info(name + ": correct");
         } else {
+            failed++;
             getLogger().warning(name + ": expected " + expected + " but got " + actual);
         }
     }

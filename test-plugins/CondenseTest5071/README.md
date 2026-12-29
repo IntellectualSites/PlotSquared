@@ -7,18 +7,13 @@ Added for [#5071](https://github.com/IntellectualSites/PlotSquared/pull/5071).
 ./gradlew runServer-26.3 -PtestPlugin=CondenseTest5071
 ```
 
-Run the commands from the console and wait for the message in between:
+Run the command from the console:
 
 ```
-pstest claim plotworld 12 12 1
-(wait for "Claimed 27 plots")
-pstest build plotworld
-(wait for "Build done")
-plot condense plotworld start 4
-(wait for "Task complete" and a few more seconds)
-pstest check plotworld 4
+pstest plotworld
 ```
 
-The arguments of `claim` are the amount of bases, the range and the seed. The argument of `check` is the radius used for condense.
+It claims plots at random locations, builds on them, runs `/plot condense` with a radius of 4 and checks the plots afterwards. Add a
+number to the command to use other locations, for example `pstest plotworld 2`. Restart the server before running it again.
 
-Expected result: `check` reports `0 failed`.
+Expected result: `Result: 12 checked, 0 failed`.

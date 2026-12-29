@@ -7,11 +7,11 @@ on:
 permissions:
   contents: read
 jobs:
-  home_test:
+  run_test_plugin:
     if: >-
       github.repository_owner == 'IntellectualSites'
       && (github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-test-plugins')
-    name: HomeTest4348 (${{ matrix.version }})
+    name: ${{ matrix.test.name }} (${{ matrix.version }}, ${{ matrix.test.plugins || 'fawe' }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -19,6 +19,13 @@ jobs:
       matrix:
         # The lowest and highest version in supportedVersions of the root build.gradle.kts
         version: [ '1.21.11', '26.3' ]
+        # The server uses FAWE, unless plugins contains worldedit
+        test:
+          - { name: CondenseTest5071 }
+          - { name: CondenseTest5071, plugins: worldedit }
+          - { name: EntityMoveTest5073, plugins: worldedit }
+          - { name: HomeTest4348 }
+          - { name: MoveEventTest5072 }
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -32,11 +39,15 @@ jobs:
         with:
           cache-provider: basic
       - name: Build
-        run: ./gradlew :plotsquared-bukkit:shadowJar :test-plugins:jar -PtestPlugin=HomeTest4348
-      - name: Run HomeTest4348
+        env:
+          TEST: ${{ matrix.test.name }}
+        run: ./gradlew :plotsquared-bukkit:shadowJar :test-plugins:jar -PtestPlugin="$TEST"
+      - name: Run test plugin
         shell: bash
         env:
+          TEST: ${{ matrix.test.name }}
           VERSION: ${{ matrix.version }}
+          EXTRA_PLUGINS: ${{ matrix.test.plugins }}
         run: |
           touch server.log
           wait_for() {
@@ -46,7 +57,7 @@ jobs:
             # Commands sent before the server is done fail, as the world isn't loaded yet
             wait_for 'Done \('
             echo "pstest plotworld"
-            wait_for 'Checked [0-9]+ homes|Command exception'
+            wait_for "Result: [0-9]+ checked|Command exception|$TEST v.* generated an exception"
             echo "stop"
-          } | ./gradlew "runServer-$VERSION" -PtestPlugin=HomeTest4348 --console=plain 2>&1 | tee server.log
-          grep -qE 'Checked [1-9][0-9]* homes, 0 failed' server.log || { echo "::error::HomeTest4348 failed on $VERSION"; exit 1; }
+          } | ./gradlew "runServer-$VERSION" -PtestPlugin="$TEST" -PextraPlugins="$EXTRA_PLUGINS" --console=plain 2>&1 | tee server.log
+          grep -qE 'Result: [1-9][0-9]* checked, 0 failed' server.log || { echo "::error::$TEST failed on $VERSION"; exit 1; }

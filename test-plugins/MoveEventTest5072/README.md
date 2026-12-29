@@ -7,12 +7,13 @@ Added for [#5072](https://github.com/IntellectualSites/PlotSquared/pull/5072).
 ./gradlew runServer-26.3 -PtestPlugin=MoveEventTest5072
 ```
 
-Run the commands from the console:
+Run the command from the console:
 
 ```
 pstest plotworld
-plot condense plotworld start 4
 ```
+
+It claims plots, runs `/plot condense` with a radius of 4 and checks the following. Restart the server before running it again.
 
 | Plot | What the plugin does | Expected result |
 |---|---|---|
@@ -22,3 +23,5 @@ plot condense plotworld start 4
 | `16;0` | Changes the destination to a plot outside the radius | Skipped |
 | `18;0` | Claims the destination | Skipped |
 | `20;0` | Throws an exception | Moved, exception is logged |
+
+Expected result: `Result: 9 checked, 0 failed`.

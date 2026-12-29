@@ -14,7 +14,7 @@ Run the command from the console:
 pstest plotworld
 ```
 
-Expected result: `Checked 22 homes, 0 failed`.
+Expected result: `Result: 22 checked, 0 failed`.
 
 To test the commands, join the server and stand on the north-west corner block of your plot, which has the lowest x and z:
 

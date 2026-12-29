@@ -60,7 +60,7 @@ for example:
    request it was added for, such as `CondenseTest5071`. If there is no pull request yet, use the number of the issue or add it
    once the pull request is open.
 2. Handle the `pstest` command in `onCommand`. The `plugin.yml` is shared by all test plugins and doesn't have to be changed.
-   If possible, let the plugin check the outcome itself and log a clear result, such as `0 failed`.
+   If possible, let the plugin check the outcome itself and log the result as described in [Running on GitHub](#running-on-github).
 3. Add a `README.md` next to it, with what is tested, the commands to run and the expected results. Add it to the overview above as well.
 4. Run `./gradlew :test-plugins:spotlessApply -PtestPlugin=<Name>` to add the license header.
 
@@ -83,5 +83,10 @@ All test plugins are part of the project in IntelliJ, so completion, imports and
 Pull requests compile all test plugins, but don't run them. Update them if an API change breaks one, or remove those that are no
 longer useful. Run `./gradlew :test-plugins:build -PallTestPlugins` to check them locally.
 
-`HomeTest4348` can also be run on GitHub, on the lowest and highest supported version. Add the `run-test-plugins` label to a pull
-request to test it, or start the `Run test plugins` workflow manually to test a branch. All others have to be run by hand.
+## Running on GitHub
+
+The `Run test plugins` workflow runs the test plugins on the lowest and highest supported version. Add the `run-test-plugins` label
+to a pull request to test it, or start the workflow manually to test a branch. Remove the label and add it again to test new commits.
+
+A test plugin can run there if `pstest plotworld` runs the whole test and logs `Result: <amount> checked, <amount> failed` at the end.
+Add its name to the list in `.github/workflows/run-test-plugins.yml`. Tests that need a player can only be run by hand.

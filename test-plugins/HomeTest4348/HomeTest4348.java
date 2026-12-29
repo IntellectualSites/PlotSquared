@@ -85,7 +85,7 @@ public class HomeTest4348 extends JavaPlugin {
 
         CompletableFuture.allOf(results.toArray(CompletableFuture[]::new)).thenRun(() -> {
             long failed = results.stream().filter(result -> !result.join()).count();
-            getLogger().info("Checked " + results.size() + " homes, " + failed + " failed");
+            getLogger().info("Result: " + results.size() + " checked, " + failed + " failed");
         });
         return true;
     }

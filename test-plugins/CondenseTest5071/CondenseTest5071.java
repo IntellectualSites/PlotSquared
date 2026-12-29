@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import com.plotsquared.core.PlotSquared;
+import com.plotsquared.core.command.Condense;
 import com.plotsquared.core.location.Location;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
@@ -54,6 +55,9 @@ public class CondenseTest5071 extends JavaPlugin {
             {{0, 0}}, {{0, 0}, {1, 0}}, {{0, 0}, {0, 1}}, {{0, 0}, {1, 0}, {0, 1}, {1, 1}}, {{0, 0}, {1, 0}, {0, 1}}
     };
     private static final Material[] MATERIALS = {Material.GOLD_BLOCK, Material.DIAMOND_BLOCK, Material.EMERALD_BLOCK};
+    private static final int AMOUNT = 12;
+    private static final int RANGE = 12;
+    private static final int RADIUS = 4;
     // Has to be an unclaimed part of the world
     private static final int UNTOUCHED = 60;
 
@@ -64,22 +68,18 @@ public class CondenseTest5071 extends JavaPlugin {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        area = PlotSquared.get().getPlotAreaManager().getPlotAreaByString(args[1]);
+        area = PlotSquared.get().getPlotAreaManager().getPlotAreaByString(args[0]);
         world = Bukkit.getWorld(area.getWorldName());
-        switch (args[0]) {
-            case "claim" -> claim(Integer.parseInt(args[2]), Integer.parseInt(args[3]), new Random(Long.parseLong(args[4])));
-            case "build" -> build();
-            case "check" -> check(Integer.parseInt(args[2]));
-        }
+        claim(new Random(args.length > 1 ? Long.parseLong(args[1]) : 1));
         return true;
     }
 
-    private void claim(int amount, int range, Random random) {
+    private void claim(Random random) {
         Set<PlotId> used = new HashSet<>();
         Deque<List<PlotId>> merges = new ArrayDeque<>();
-        while (origins.size() < amount) {
-            int x = random.nextInt(2 * range) - range;
-            int y = random.nextInt(2 * range) - range;
+        while (origins.size() < AMOUNT) {
+            int x = random.nextInt(2 * RANGE) - RANGE;
+            int y = random.nextInt(2 * RANGE) - RANGE;
             List<PlotId> ids = new ArrayList<>();
             for (int[] offset : SHAPES[random.nextInt(SHAPES.length)]) {
                 ids.add(PlotId.of(x + offset[0], y + offset[1]));
@@ -105,6 +105,7 @@ public class CondenseTest5071 extends JavaPlugin {
     private void mergeNext(Deque<List<PlotId>> merges) {
         if (merges.isEmpty()) {
             getLogger().info("Claimed " + area.getPlots().size() + " plots");
+            build();
         } else {
             area.mergePlots(merges.poll(), true, () -> Bukkit.getScheduler().runTask(this, () -> mergeNext(merges)));
         }
@@ -138,11 +139,23 @@ public class CondenseTest5071 extends JavaPlugin {
                 snapshots.put(entry.getKey(), scan(entry.getValue(), 0, 0));
             }
             getLogger().info("Build done");
+            Bukkit.getScheduler().runTask(this, this::condense);
         });
         queue.enqueue();
     }
 
-    private void check(int radius) {
+    private void condense() {
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "plot condense " + area.getWorldName() + " start " + RADIUS);
+        Bukkit.getScheduler().runTaskTimer(this, task -> {
+            if (!Condense.TASK) {
+                task.cancel();
+                // The walls of the last plot are placed after the task is done
+                Bukkit.getScheduler().runTaskLater(this, this::check, 100);
+            }
+        }, 20, 20);
+    }
+
+    private void check() {
         int moved = 0;
         int failed = 0;
         for (Map.Entry<UUID, List<PlotId>> entry : origins.entrySet()) {
@@ -155,7 +168,7 @@ public class CondenseTest5071 extends JavaPlugin {
                 // The first id of every shape is the one with the lowest x and y
                 int offsetX = plots.stream().mapToInt(plot -> plot.getId().getX()).min().orElseThrow() - ids.get(0).getX();
                 int offsetY = plots.stream().mapToInt(plot -> plot.getId().getY()).min().orElseThrow() - ids.get(0).getY();
-                boolean wasOutside = ids.stream().anyMatch(id -> isOutside(id, radius));
+                boolean wasOutside = ids.stream().anyMatch(id -> isOutside(id));
                 boolean hasMoved = offsetX != 0 || offsetY != 0;
                 if (hasMoved) {
                     moved++;
@@ -163,7 +176,7 @@ public class CondenseTest5071 extends JavaPlugin {
                 if (hasMoved && !wasOutside) {
                     errors.add("moved although it was inside the radius");
                 }
-                if (plots.stream().anyMatch(plot -> isOutside(plot.getId(), radius))) {
+                if (plots.stream().anyMatch(plot -> isOutside(plot.getId()))) {
                     errors.add("still outside the radius");
                 }
                 compare("content", snapshots.get(entry.getKey()), scan(ids, offsetX, offsetY), errors);
@@ -183,11 +196,12 @@ public class CondenseTest5071 extends JavaPlugin {
                 getLogger().warning(ids + ": " + String.join(", ", errors));
             }
         }
-        getLogger().info("Result: " + origins.size() + " bases, " + moved + " moved, " + failed + " failed");
+        getLogger().info("Moved " + moved + " bases");
+        getLogger().info("Result: " + origins.size() + " checked, " + failed + " failed");
     }
 
-    private boolean isOutside(PlotId id, int radius) {
-        return Math.abs(id.getX()) > radius || Math.abs(id.getY()) > radius;
+    private boolean isOutside(PlotId id) {
+        return Math.abs(id.getX()) > RADIUS || Math.abs(id.getY()) > RADIUS;
     }
 
     private void compare(String name, List<String> expected, List<String> actual, List<String> errors) {
