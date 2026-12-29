@@ -37,6 +37,8 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -58,6 +60,7 @@ public abstract class BasicQueueCoordinator extends QueueCoordinator {
     private boolean disableBiomes = false;
     private boolean settingTiles = false;
     private boolean regen = false;
+    private final Set<BlockVector2> regenChunks = new LinkedHashSet<>();
     private int[] regenStart;
     private int[] regenEnd;
     private CuboidRegion regenRegion = null;
@@ -201,6 +204,7 @@ public abstract class BasicQueueCoordinator extends QueueCoordinator {
     @Override
     public void regenChunk(int x, int z) {
         regen = true;
+        regenChunks.add(BlockVector2.at(x, z));
         // There will never only be one nullified coordinate pair
         if (regenStart == null) {
             regenStart = new int[]{x, z};
@@ -247,6 +251,17 @@ public abstract class BasicQueueCoordinator extends QueueCoordinator {
      */
     public int[] getRegenEnd() {
         return regenEnd;
+    }
+
+    /**
+     * Gets the chunks added with {@link #regenChunk(int, int)}. Unlike the area between {@link #getRegenStart()} and
+     * {@link #getRegenEnd()}, this does not contain chunks that were not requested to be regenerated.
+     *
+     * @return unmodifiable view of the chunks to regenerate
+     * @since TODO
+     */
+    public @NonNull Set<BlockVector2> getRegenChunks() {
+        return Collections.unmodifiableSet(this.regenChunks);
     }
 
     /**
