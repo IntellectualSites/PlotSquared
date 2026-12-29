@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Pozycja domu została zresetowana do domyślnej lokalizacji.</gold>",
   "permission.no_schematic_permission": "<prefix><red>Nie masz uprawnień wymaganych do używania schematu </red><gold><value></gold><red></red>",
   "permission.no_permission": "<prefix><red>Brakuje Ci uprawnień: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>Brakuje Ci uprawnień: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>Musisz być właścicielem działki, aby wykonać tę czynność.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>Nie możesz przejąć więcej niż <gold><amount> </gold>działek.</red>",

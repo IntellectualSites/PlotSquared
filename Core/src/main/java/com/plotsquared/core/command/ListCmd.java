@@ -80,7 +80,8 @@ public class ListCmd extends SubCommand {
         this.econHandler = econHandler;
     }
 
-    private String[] getArgumentList(PlotPlayer<?> player) {
+    @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
         List<String> args = new ArrayList<>();
         if (this.econHandler != null && player.hasPermission(Permission.PERMISSION_LIST_FOR_SALE)) {
             args.add("forsale");
@@ -93,6 +94,9 @@ public class ListCmd extends SubCommand {
         }
         if (player.hasPermission(Permission.PERMISSION_LIST_WORLD)) {
             args.add("world");
+        }
+        if (player.hasPermission(Permission.PERMISSION_LIST_AREA)) {
+            args.add("area");
         }
         if (player.hasPermission(Permission.PERMISSION_LIST_TOP)) {
             args.add("top");
@@ -118,12 +122,22 @@ public class ListCmd extends SubCommand {
         if (player.hasPermission(Permission.PERMISSION_LIST_FUZZY)) {
             args.add("fuzzy <search...>");
         }
-        return args.toArray(new String[args.size()]);
+        return args;
+    }
+
+    @Override
+    protected String formatArguments(final String arguments) {
+        return "<" + arguments + "> [#]";
     }
 
     public void noArgs(PlotPlayer<?> player) {
+        final List<String> arguments = getAvailableArguments(player);
+        if (arguments.isEmpty()) {
+            sendUsage(player);
+            return;
+        }
         final List<Component> values = new ArrayList<>();
-        for (final String argument : getArgumentList(player)) {
+        for (final String argument : arguments) {
             final String command = "/plot list " + argument;
             values.add(argument.contains("<")
                     ? ComponentHelper.suggestCommand(Component.text(argument), command)
@@ -165,10 +179,13 @@ public class ListCmd extends SubCommand {
 
         final Consumer<PlotQuery> plotConsumer = query -> {
             if (query == null) {
-                final String suggestion = new StringComparison<>(
-                        args[0],
-                        new String[]{"mine", "shared", "world", "all"}
-                ).getBestMatch();
+                final List<String> suggestions = new ArrayList<>(List.of("mine", "shared", "world", "all"));
+                suggestions.retainAll(getAvailableArguments(player));
+                if (suggestions.isEmpty()) {
+                    noArgs(player);
+                    return;
+                }
+                final String suggestion = new StringComparison<>(args[0], suggestions).getBestMatch();
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.did_you_mean"),
                         TagResolver.resolver(
@@ -533,6 +550,9 @@ public class ListCmd extends SubCommand {
 
     @Override
     public Collection<Command> tab(PlotPlayer<?> player, String[] args, boolean space) {
+        if (isPastFirstArgument(args, space)) {
+            return Collections.emptyList();
+        }
         final List<String> completions = new LinkedList<>();
         if (this.econHandler.isSupported() && player.hasPermission(Permission.PERMISSION_LIST_FOR_SALE)) {
             completions.add("forsale");
@@ -544,7 +564,14 @@ public class ListCmd extends SubCommand {
             completions.add("shared");
         }
         if (player.hasPermission(Permission.PERMISSION_LIST_WORLD)) {
-            completions.addAll(PlotSquared.platform().worldManager().getWorlds());
+            for (final String world : PlotSquared.platform().worldManager().getWorlds()) {
+                if (player.hasPermission(Permission.PERMISSION_LIST_WORLD_NAME.format(world))) {
+                    completions.add(world);
+                }
+            }
+        }
+        if (player.hasPermission(Permission.PERMISSION_LIST_AREA)) {
+            completions.add("area");
         }
         if (player.hasPermission(Permission.PERMISSION_LIST_TOP)) {
             completions.add("top");

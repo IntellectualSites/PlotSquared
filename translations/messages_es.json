@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Posición del Home configurado en la locación predefinida.</gold>",
   "permission.no_schematic_permission": "<prefix><red>No tienes el permiso necesario para usar la esquemática </red><gold><value></gold><red>.</red>",
   "permission.no_permission": "<prefix><red>Te falta el nodo de permisos: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>Te falta el nodo de permisos: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>Debes ser el dueño de la parcela para hacer eso.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>No puedes reclamar mas de <gold><amount> </gold>parcelas.</red>",

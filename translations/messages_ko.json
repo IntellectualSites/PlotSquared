@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>땅의 홈 위치를 초기화합니다.</gold>",
   "permission.no_schematic_permission": "<prefix><gold><value></gold><red>양식을 사용할 권한이 없습니다.</red>",
   "permission.no_permission": "<prefix><red>권한 노드가 부족합니다: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>권한 노드가 부족합니다: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>이 작업을 수행하려면 사용자가 플롯 소유자여야 합니다.</red>",
   "permission.cant_claim_more_plots": "<prefix><gold><amount>개</gold><red>이상의 땅을 구매할 수 없습니다.</red>",

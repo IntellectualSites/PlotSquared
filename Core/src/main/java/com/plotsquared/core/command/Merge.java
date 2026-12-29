@@ -32,12 +32,12 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.EventDispatcher;
-import com.plotsquared.core.util.StringMan;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -75,6 +75,18 @@ public class Merge extends SubCommand {
             case -3, 1 -> "WEST";
             default -> "";
         };
+    }
+
+    @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_MERGE_ALL)
+                ? List.of("all", "n", "e", "s", "w")
+                : List.of("n", "e", "s", "w");
+    }
+
+    @Override
+    protected String formatArguments(final String arguments) {
+        return "<" + arguments + "> [removeroads]";
     }
 
     @Override
@@ -117,9 +129,7 @@ public class Merge extends SubCommand {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
                     TagResolver.resolver(
-                            "value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
-                                    "/plot merge <" + StringMan.join(values, " | ") + "> [removeroads]"
-                            ))
+                            "value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player)))
                     )
             );
             player.sendMessage(

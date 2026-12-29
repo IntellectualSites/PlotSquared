@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Домашня позиція скинута до позиції за замовчанням.</gold>",
   "permission.no_schematic_permission": "<prefix><red>Ви не маєте дозволу, потрібного для використання схеми </red><gold><value></gold><red>.</red>",
   "permission.no_permission": "<prefix><red>Вам не вистачає вузла дозволів: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>Вам не вистачає вузла дозволу: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>Ви повинні бути власником ділянки для виконання цієї дії.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>Ви не можете отримати більше ніж <gold><amount> </gold>ділянок.</red>",

@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Domovská pozice obnovena na výchozí místo.</gold>",
   "permission.no_schematic_permission": "<prefix><red>Nemáte oprávnění potřebné k používání schémat </red><gold><value></gold><red>.</red>",
   "permission.no_permission": "<prefix><red>Chybí vám oprávnění Node: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>Chybí vám oprávnění Node: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>Musíte být vlastníkem plochy, abyste mohli tuto akci provést.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>Nemůžete si přivlastnit více než <gold><amount> </gold> ploch.</red>",

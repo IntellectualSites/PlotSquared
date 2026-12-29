@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>ホームポジションがデフォルトの場所にリセットされます。</gold>",
   "permission.no_schematic_permission": "<prefix><red>設計図 </red><gold><value></gold><red>を使用する権限がありません。</red>.",
   "permission.no_permission": "<prefix><red>権限が不足しています: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>権限が不足しています: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>この操作を実行するにはプロットの所有者である必要があります。</red>",
   "permission.cant_claim_more_plots": "<prefix><red> <gold><amount> </gold>プロット以上取得することはできません。</red>",

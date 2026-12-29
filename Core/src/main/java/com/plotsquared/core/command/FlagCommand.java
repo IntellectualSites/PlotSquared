@@ -89,17 +89,6 @@ public final class FlagCommand extends Command {
         this.eventDispatcher = eventDispatcher;
     }
 
-    private static boolean sendMessage(PlotPlayer<?> player) {
-        player.sendMessage(
-                TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver(
-                        "value",
-                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot flag <set | remove | add | list | info> <flag> <value>"))
-                )
-        );
-        return true;
-    }
-
     private static boolean checkPermValue(
             final @NonNull PlotPlayer<?> player,
             final @NonNull PlotFlag<?, ?> flag, @NonNull String key, @NonNull String value
@@ -250,14 +239,28 @@ public final class FlagCommand extends Command {
     }
 
     @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return getAvailableSubCommands(player);
+    }
+
+    @Override
+    protected String formatArguments(final String arguments) {
+        return "<" + arguments + "> <flag> <value>";
+    }
+
+    @Override
     public CompletableFuture<Boolean> execute(
             PlotPlayer<?> player, String[] args,
             RunnableVal3<Command, Runnable, Runnable> confirm,
             RunnableVal2<Command, CommandResult> whenDone
     ) throws CommandException {
         if (args.length == 0 || !SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
+            if (getAvailableArguments(player).isEmpty()) {
+                sendUsage(player);
+                return CompletableFuture.completedFuture(true);
+            }
             new HelpMenu(player).setCategory(CommandCategory.SETTINGS)
-                    .setCommands(this.getCommands()).generateMaxPages()
+                    .setCommands(this.getCommands(player)).generateMaxPages()
                     .generatePage(0, getParent().toString(), player).render();
             return CompletableFuture.completedFuture(true);
         }
@@ -279,6 +282,7 @@ public final class FlagCommand extends Command {
             return Stream
                     .of("set", "add", "remove", "delete", "info", "list")
                     .filter(value -> value.startsWith(args[0].toLowerCase(Locale.ENGLISH)))
+                    .filter(value -> getCommand(value).canExecute(player, false))
                     .map(value -> new Command(null, false, value, "", RequiredType.NONE, null) {
                     }).collect(Collectors.toList());
         } else if (args.length == 2 && FLAG_SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {

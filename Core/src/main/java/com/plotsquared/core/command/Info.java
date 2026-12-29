@@ -145,7 +145,15 @@ public class Info extends SubCommand {
     }
 
     @Override
+    public String getUsage(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_AREA_INFO_FORCE) ? getUsage() : getCommandString() + " <id>";
+    }
+
+    @Override
     public Collection<Command> tab(PlotPlayer<?> player, String[] args, boolean space) {
+        if (isPastFirstArgument(args, space)) {
+            return Collections.emptyList();
+        }
         final List<String> completions = new LinkedList<>();
         if (player.hasPermission(Permission.PERMISSION_AREA_INFO_FORCE)) {
             completions.add("-f");

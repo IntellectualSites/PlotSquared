@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Startpositie hersteld naar de standaardlocatie.</gold>",
   "permission.no_schematic_permission": "<prefix><red>U heeft geen permissie om de schematic te gebruiken </red><gold><value></gold><red>.</red>",
   "permission.no_permission": "<prefix><red>U mist de permissie: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>U mist de permissie: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>U moet de eigenaar van het plot zijn om deze actie uit te kunnen voeren.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>U kan niet meer dan <gold><amount> </gold>plots opeisen.</red>",

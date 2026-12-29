@@ -35,7 +35,7 @@ public class HelpObject implements ComponentLike {
     private final Component rendered;
 
     public HelpObject(final Command command, final String label, final PlotPlayer<?> audience) {
-        final String usage = command.getUsage().replace("{label}", label);
+        final String usage = command.getUsage(audience).replace("{label}", label);
         this.rendered = ComponentHelper.suggestCommand(TranslatableCaption.of("help.help_item").toComponent(audience, TagResolver.builder()
                 .tag("usage", Tag.inserting(Component.text(usage)))
                 .tag("alias", Tag.inserting(Component.text(

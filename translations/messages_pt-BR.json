@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Home redefinida para o local padrão.</gold>",
   "permission.no_schematic_permission": "<prefix><red>Você não tem a permissão necessária para usar Schematic</red><gold><value></gold><red>.</red>",
   "permission.no_permission": "<prefix><red>Você está sem o nó de permissão: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>Você está sem o nó de permissão: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>Você deve ser o dono desse terreno para usar esse comando.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>Você não pode reivindicar mais do que <gold><amount> </gold>plots.</red>",

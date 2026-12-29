@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Home 的传送位置被重置为默认的位置</gold>",
   "permission.no_schematic_permission": "<prefix><red>您没有使用schematic 图表</red><gold><value></gold><red>所需的权限</red>",
   "permission.no_permission": "<prefix><red>您缺少权限节点: <gold><node></gold></red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>您缺少权限节点: <gold><node></gold></red>",
   "permission.no_plot_perms": "<prefix><red>您必须是地皮所有者才能执行此操作</red>",
   "permission.cant_claim_more_plots": "<prefix><red>你不能领取超过 <gold><amount> </gold>份的地皮块</red>",
