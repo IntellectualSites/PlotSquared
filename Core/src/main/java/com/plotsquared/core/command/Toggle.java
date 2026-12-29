@@ -24,6 +24,7 @@ import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.listener.PlotListener;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
 import com.plotsquared.core.util.task.TaskManager;
@@ -112,7 +113,12 @@ public class Toggle extends Command {
                 player.sendMessage(TranslatableCaption.of("chat.plot_chat_disabled"));
             }
         } else {
-            player.sendMessage(TranslatableCaption.of("chat.plot_chat_enabled"));
+            final PlotArea area = player.getPlotAreaAbs();
+            if (area != null && !area.isPlotChat() && !area.isForcingPlotChat()) {
+                player.sendMessage(TranslatableCaption.of("chat.plot_chat_disabled_world"));
+            } else {
+                player.sendMessage(TranslatableCaption.of("chat.plot_chat_enabled"));
+            }
         }
         TaskManager.runTask(() -> {
             if (PlotSquared.platform().playerManager().getPlayerIfExists(player.getUUID()) == player) {

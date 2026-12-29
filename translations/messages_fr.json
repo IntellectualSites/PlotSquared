@@ -399,6 +399,7 @@
   "chat.plot_chat_forced": "<prefix><gray>Ce monde force tous les joueurs à utiliser le chat de parcelle.</gray>",
   "chat.plot_chat_enabled": "<prefix><gray>You are now in </gray><gold>plot chat</gold><gray>. Messages you send on a plot are only sent to players on that plot.</gray>",
   "chat.plot_chat_disabled": "<prefix><gray>You are no longer in </gray><gold>plot chat</gold><gray>.</gray>",
+  "chat.plot_chat_disabled_world": "<prefix><gray>Plot chat is disabled in this world. It is only used in worlds that have it enabled.</gray>",
   "chat.plot_chat_bossbar": "<gold>Plot Chat</gold> <gray>(<world>;<plot_id>)</gray>",
   "deny.denied_added": "<prefix><dark_aqua>You successfully denied </dark_aqua><gold><player></gold><dark_aqua> from this plot.</dark_aqua>",
   "deny.no_enter": "<prefix><red>Vous êtes interdit(e) au sein de la parcelle <red><gold><plot></gold><red>, vous ne pouvez donc pas y entrer.</red>",
