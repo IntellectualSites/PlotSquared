@@ -163,23 +163,50 @@ public class ComponentHelper {
     }
 
     /**
-     * Builds the clickable arrows leading to the previous and next page.
+     * Builds the navigation with the current page and the clickable links to the previous and next page.
      *
-     * @param player      The player to build the arrows for
+     * @param player      The player to build the navigation for
      * @param baseCommand The command the page number is appended to
      * @param page        The current page, starting at 1
      * @param maxPage     The last page
-     * @return The clickable arrows
+     * @return The navigation, or an empty component if there is only one page
      * @since 7.7.0
      */
     public static Component pageTurn(PlotPlayer<?> player, String baseCommand, int page, int maxPage) {
-        return TranslatableCaption.of("list.page_turn").toComponent(
+        if (maxPage <= 1) {
+            return Component.empty();
+        }
+        return TranslatableCaption.of("list.page_navigation").toComponent(
                 player, TagResolver.builder()
-                        .tag("command1", Tag.preProcessParsed(visibleCommand(baseCommand + " " + Math.max(page - 1, 1))))
-                        .tag("command2", Tag.preProcessParsed(visibleCommand(baseCommand + " " + Math.min(page + 1, maxPage))))
-                        .tag("clickable", Tag.inserting(TranslatableCaption.of("list.clickable").toComponent(player)))
+                        .tag("previous", Tag.selfClosingInserting(pageLink(player, "list.page_previous", baseCommand, page - 1, maxPage)))
+                        .tag("next", Tag.selfClosingInserting(pageLink(player, "list.page_next", baseCommand, page + 1, maxPage)))
+                        .tag("cur", Tag.inserting(Component.text(page)))
+                        .tag("max", Tag.inserting(Component.text(maxPage)))
                         .build()
         );
+    }
+
+    /**
+     * Builds the link to a page, which is grayed out if the page doesn't exist.
+     *
+     * @param player      The player to build the link for
+     * @param caption     The key of the text to display
+     * @param baseCommand The command the page number is appended to
+     * @param page        The page to open, starting at 1
+     * @param maxPage     The last page
+     * @return The link
+     * @since TODO
+     */
+    private static Component pageLink(PlotPlayer<?> player, String caption, String baseCommand, int page, int maxPage) {
+        Component text = TranslatableCaption.of(caption).toComponent(player);
+        if (page < 1 || page > maxPage) {
+            return text.color(NamedTextColor.DARK_GRAY);
+        }
+        return text.color(NamedTextColor.GOLD)
+                .clickEvent(ClickEvent.runCommand(visibleCommand(baseCommand + " " + page)))
+                .hoverEvent(HoverEvent.showText(TranslatableCaption.of("list.page_hover").toComponent(
+                        player, TagResolver.resolver("page", Tag.inserting(Component.text(page)))
+                )));
     }
 
     /**

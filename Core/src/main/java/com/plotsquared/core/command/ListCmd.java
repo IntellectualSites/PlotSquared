@@ -435,6 +435,10 @@ public class ListCmd extends SubCommand {
     }
 
     public void displayPlots(final PlotPlayer<?> player, List<Plot> plots, int pageSize, int page, String[] args) {
+        // Keep the search term when turning the page, but not the current page number
+        final String[] searchArgs = args.length > 1 && MathMan.isInteger(args[args.length - 1])
+                ? Arrays.copyOf(args, args.length - 1)
+                : args;
         // Header
         plots.removeIf(plot -> !plot.isBasePlot());
         this.paginate(player, plots, pageSize, page, new RunnableVal3<>() {
@@ -545,7 +549,7 @@ public class ListCmd extends SubCommand {
                 caption.set(TranslatableCaption.of("info.plot_list_item"));
                 caption.setTagResolvers(finalResolver.build());
             }
-        }, "/plot list " + args[0], TranslatableCaption.of("list.plot_list_header_paged"));
+        }, "/plot list " + String.join(" ", searchArgs), TranslatableCaption.of("list.plot_list_header_paged"));
     }
 
     @Override

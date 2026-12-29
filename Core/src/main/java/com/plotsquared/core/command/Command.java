@@ -278,21 +278,14 @@ public abstract class Command {
             player.sendMessage(msg.get(), msg.getTagResolvers());
         }
         // Send the footer
-        player.sendMessage(
-                TranslatableCaption.of("list.page_turn"),
-                TagResolver.builder()
-                        .tag("cur", Tag.inserting(Component.text(page + 1)))
-                        .tag(
-                                "command1",
-                                Tag.preProcessParsed(ComponentHelper.visibleCommand(baseCommand + " " + page))
-                        )
-                        .tag("command2", Tag.preProcessParsed(ComponentHelper.visibleCommand(baseCommand + " " + (page + 2))))
-                        .tag(
-                                "clickable",
-                                Tag.inserting(TranslatableCaption.of("list.clickable").toComponent(player))
-                        )
-                        .build()
-        );
+        if (totalPages > 0) {
+            player.sendMessage(
+                    StaticCaption.of("<navigation>"),
+                    TagResolver.resolver("navigation", Tag.selfClosingInserting(
+                            ComponentHelper.pageTurn(player, baseCommand, page + 1, totalPages + 1)
+                    ))
+            );
+        }
     }
 
     /**
