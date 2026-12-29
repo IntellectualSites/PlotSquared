@@ -208,6 +208,18 @@ public class Like extends SubCommand {
     }
 
     @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_PURGE_RATINGS)
+                ? List.of("next", "purge")
+                : List.of("next");
+    }
+
+    @Override
+    protected String formatArguments(final String arguments) {
+        return "[" + arguments + "]";
+    }
+
+    @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
         if (args.length == 1) {
             final List<String> completions = new LinkedList<>();

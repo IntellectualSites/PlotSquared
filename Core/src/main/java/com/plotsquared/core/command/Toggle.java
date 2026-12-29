@@ -24,6 +24,7 @@ import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.listener.PlotListener;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
 import com.plotsquared.core.util.task.TaskManager;
@@ -32,10 +33,12 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+import java.util.List;
+
 @CommandDeclaration(command = "toggle",
         aliases = {"attribute"},
         permission = "plots.toggle",
-        usage = "/plot toggle <chat | chatspy | clear-confirmation | time | titles | worldedit>",
+        usage = "/plot toggle <chat | chatspy | clear-confirmation | debug | time | titles | worldedit>",
         requiredType = RequiredType.NONE,
         category = CommandCategory.SETTINGS)
 public class Toggle extends Command {
@@ -46,6 +49,11 @@ public class Toggle extends Command {
     public Toggle(final @NonNull PlotListener plotListener) {
         super(MainCommand.getInstance(), true);
         this.plotListener = plotListener;
+    }
+
+    @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return getAvailableSubCommands(player);
     }
 
     @CommandDeclaration(command = "chatspy",
@@ -105,7 +113,12 @@ public class Toggle extends Command {
                 player.sendMessage(TranslatableCaption.of("chat.plot_chat_disabled"));
             }
         } else {
-            player.sendMessage(TranslatableCaption.of("chat.plot_chat_enabled"));
+            final PlotArea area = player.getPlotAreaAbs();
+            if (area != null && !area.isPlotChat() && !area.isForcingPlotChat()) {
+                player.sendMessage(TranslatableCaption.of("chat.plot_chat_disabled_world"));
+            } else {
+                player.sendMessage(TranslatableCaption.of("chat.plot_chat_enabled"));
+            }
         }
         TaskManager.runTask(() -> {
             if (PlotSquared.platform().playerManager().getPlayerIfExists(player.getUUID()) == player) {

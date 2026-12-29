@@ -30,7 +30,6 @@ import com.plotsquared.core.plot.comment.CommentInbox;
 import com.plotsquared.core.plot.comment.CommentManager;
 import com.plotsquared.core.plot.comment.PlotComment;
 import com.plotsquared.core.util.ComponentHelper;
-import com.plotsquared.core.util.StringMan;
 import com.plotsquared.core.util.TabCompletions;
 import com.plotsquared.core.util.task.RunnableVal;
 import net.kyori.adventure.text.Component;
@@ -183,7 +182,9 @@ public class Inbox extends SubCommand {
                     TranslatableCaption.of("comment.invalid_inbox"),
                     TagResolver.resolver(
                             "list",
-                            Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), ", ")))
+                            Tag.inserting(Component.text(CommentManager.inboxes.keySet().stream()
+                                    .filter(name -> player.hasPermission("plots.inbox.read." + name))
+                                    .collect(Collectors.joining(", "))))
                     )
             );
             return false;

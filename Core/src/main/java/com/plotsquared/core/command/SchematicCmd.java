@@ -49,6 +49,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -58,6 +59,12 @@ import java.util.stream.Collectors;
         category = CommandCategory.SCHEMATIC,
         usage = "/plot schematic <save | saveall | paste | list>")
 public class SchematicCmd extends SubCommand {
+
+    private static final Map<String, Permission> ARGUMENTS = Map.of(
+            "save", Permission.PERMISSION_SCHEMATIC_SAVE,
+            "paste", Permission.PERMISSION_SCHEMATIC_PASTE,
+            "list", Permission.PERMISSION_SCHEMATIC_LIST
+    );
 
     private final PlotAreaManager plotAreaManager;
     private final SchematicHandler schematicHandler;
@@ -72,15 +79,25 @@ public class SchematicCmd extends SubCommand {
         this.schematicHandler = schematicHandler;
     }
 
-    private static Component possibleValues() {
-        return Component.text()
-                .content("Possible values: ")
-                .append(ComponentHelper.suggestCommand(Component.text("save"), "/plot schematic save"))
-                .append(Component.text(", "))
-                .append(ComponentHelper.suggestCommand(Component.text("paste"), "/plot schematic paste <schematic>"))
-                .append(Component.text(", exportall, "))
-                .append(ComponentHelper.runCommand(Component.text("list"), "/plot schematic list"))
-                .build();
+    private Component possibleValues(final PlotPlayer<?> player) {
+        final List<Component> values = getAvailableArguments(player).stream().map(argument -> switch (argument) {
+            case "list" -> ComponentHelper.runCommand(Component.text(argument), "/plot schematic list");
+            case "paste" -> ComponentHelper.suggestCommand(Component.text(argument), "/plot schematic paste <schematic>");
+            case "saveall" -> ComponentHelper.suggestCommand(Component.text(argument), "/plot schematic saveall <area>");
+            default -> ComponentHelper.suggestCommand(Component.text(argument), "/plot schematic " + argument);
+        }).toList();
+        return Component.text("Possible values: ").append(ComponentHelper.join(values, Component.text(", ")));
+    }
+
+    private void sendPossibleValues(final PlotPlayer<?> player) {
+        if (getAvailableArguments(player).isEmpty()) {
+            sendUsage(player);
+            return;
+        }
+        player.sendMessage(
+                TranslatableCaption.of("commandconfig.command_syntax"),
+                TagResolver.resolver("value", Tag.selfClosingInserting(possibleValues(player)))
+        );
     }
 
     private static Component clickableSchematic(String name) {
@@ -96,10 +113,7 @@ public class SchematicCmd extends SubCommand {
     @Override
     public boolean onCommand(final PlotPlayer<?> player, String[] args) {
         if (args.length < 1) {
-            player.sendMessage(
-                    TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.selfClosingInserting(possibleValues()))
-            );
+            sendPossibleValues(player);
             return true;
         }
         String arg = args[0].toLowerCase();
@@ -120,7 +134,7 @@ public class SchematicCmd extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.selfClosingInserting(possibleValues())
+                                    Tag.selfClosingInserting(possibleValues(player))
                             )
                     );
                     break;
@@ -319,27 +333,24 @@ public class SchematicCmd extends SubCommand {
                         TagResolver.resolver("list", Tag.selfClosingInserting(ComponentHelper.join(schematics, Component.text(", "))))
                 );
             }
-            default -> player.sendMessage(
-                    TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.selfClosingInserting(possibleValues()))
-            );
+            default -> sendPossibleValues(player);
         }
         return true;
     }
 
     @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        final List<String> arguments = filterArguments(player, ARGUMENTS);
+        if (player instanceof ConsolePlayer) {
+            arguments.add("saveall");
+        }
+        return arguments;
+    }
+
+    @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
         if (args.length == 1) {
-            final List<String> completions = new LinkedList<>();
-            if (player.hasPermission(Permission.PERMISSION_SCHEMATIC_SAVE)) {
-                completions.add("save");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SCHEMATIC_LIST)) {
-                completions.add("list");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SCHEMATIC_PASTE)) {
-                completions.add("paste");
-            }
+            final List<String> completions = getAvailableArguments(player);
             final List<Command> commands = completions.stream().filter(completion -> completion
                             .toLowerCase()
                             .startsWith(args[0].toLowerCase()))

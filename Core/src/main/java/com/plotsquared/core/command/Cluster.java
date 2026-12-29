@@ -47,6 +47,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -60,19 +61,33 @@ import java.util.stream.Collectors;
         permission = "plots.cluster")
 public class Cluster extends SubCommand {
 
-    private static final List<String> AVAILABLE_ARGS = List.of(
-            "list", "create", "delete", "resize", "invite", "kick", "leave", "helpers", "tp", "sethome"
+    private static final Map<String, Permission> ARGUMENTS = Map.ofEntries(
+            Map.entry("list", Permission.PERMISSION_CLUSTER_LIST),
+            Map.entry("create", Permission.PERMISSION_CLUSTER_CREATE),
+            Map.entry("delete", Permission.PERMISSION_CLUSTER_DELETE),
+            Map.entry("resize", Permission.PERMISSION_CLUSTER_RESIZE),
+            Map.entry("invite", Permission.PERMISSION_CLUSTER_INVITE),
+            Map.entry("kick", Permission.PERMISSION_CLUSTER_KICK),
+            Map.entry("leave", Permission.PERMISSION_CLUSTER_LEAVE),
+            Map.entry("members", Permission.PERMISSION_CLUSTER_HELPERS),
+            Map.entry("info", Permission.PERMISSION_CLUSTER_INFO),
+            Map.entry("tp", Permission.PERMISSION_CLUSTER_TP),
+            Map.entry("sethome", Permission.PERMISSION_CLUSTER_SETHOME)
     );
+
     private static final Component SEPARATOR = Component.text(", ").style(Style.style(NamedTextColor.GRAY));
 
-    // list, create, delete, resize, invite, kick, leave, helpers, tp, sethome
     @Override
     public boolean onCommand(PlotPlayer<?> player, String[] args) {
         if (args.length == 0) {
+            if (getAvailableArguments(player).isEmpty()) {
+                sendUsage(player);
+                return false;
+            }
             // return arguments
             player.sendMessage(
                     TranslatableCaption.of("cluster.cluster_available_args"),
-                    TagResolver.resolver("list", Tag.selfClosingInserting(availableArguments()))
+                    TagResolver.resolver("list", Tag.selfClosingInserting(availableArguments(player)))
             );
             return false;
         }
@@ -882,19 +897,20 @@ public class Cluster extends SubCommand {
         }
         player.sendMessage(
                 TranslatableCaption.of("cluster.cluster_available_args"),
-                TagResolver.resolver("list", Tag.selfClosingInserting(availableArguments()))
+                TagResolver.resolver("list", Tag.selfClosingInserting(availableArguments(player)))
         );
         return false;
     }
 
     /**
-     * Displays the available sub commands, putting them into the chat box when clicked.
+     * Displays the sub commands the player has the permission for, putting them into the chat box when clicked.
      *
+     * @param player the player to display the sub commands to
      * @return the clickable sub commands
      * @since 7.7.0
      */
-    private static ComponentLike availableArguments() {
-        return ComponentHelper.join(AVAILABLE_ARGS.stream().map(argument -> ComponentHelper.suggestCommand(
+    private ComponentLike availableArguments(final PlotPlayer<?> player) {
+        return ComponentHelper.join(getAvailableArguments(player).stream().map(argument -> ComponentHelper.suggestCommand(
                 Component.text(argument, NamedTextColor.DARK_AQUA),
                 "/plot cluster " + argument + ("list".equals(argument) ? "" : " ")
         )).toList(), SEPARATOR);
@@ -931,42 +947,14 @@ public class Cluster extends SubCommand {
     }
 
     @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return filterArguments(player, ARGUMENTS);
+    }
+
+    @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
         if (args.length == 1) {
-            final List<String> completions = new LinkedList<>();
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_LIST)) {
-                completions.add("list");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_CREATE)) {
-                completions.add("create");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_DELETE)) {
-                completions.add("delete");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_RESIZE)) {
-                completions.add("resize");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_INVITE)) {
-                completions.add("invite");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_KICK)) {
-                completions.add("kick");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_KICK)) {
-                completions.add("leave");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_HELPERS)) {
-                completions.add("members");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_INFO)) {
-                completions.add("info");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_TP)) {
-                completions.add("tp");
-            }
-            if (player.hasPermission(Permission.PERMISSION_CLUSTER_SETHOME)) {
-                completions.add("sethome");
-            }
+            final List<String> completions = getAvailableArguments(player);
             final List<Command> commands = completions.stream().filter(completion -> completion
                             .toLowerCase()
                             .startsWith(args[0].toLowerCase()))
