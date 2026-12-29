@@ -82,3 +82,6 @@ All test plugins are part of the project in IntelliJ, so completion, imports and
 
 Pull requests compile all test plugins, but don't run them. Update them if an API change breaks one, or remove those that are no
 longer useful. Run `./gradlew :test-plugins:build -PallTestPlugins` to check them locally.
+
+`HomeTest4348` can also be run on GitHub, on the lowest and highest supported version. Add the `run-test-plugins` label to a pull
+request to test it, or start the `Run test plugins` workflow manually to test a branch. All others have to be run by hand.

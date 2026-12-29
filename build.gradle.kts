@@ -254,6 +254,7 @@ val extraPluginNames = providers.gradleProperty("extraPlugins").orNull.orEmpty()
 val extraPlugins = extraPluginNames
         .map { requireNotNull(availablePlugins[it]) { "Unknown plugin '$it', available: ${availablePlugins.keys.joinToString()}" } }
 
+// Update the versions in .github/workflows/run-test-plugins.yml as well, if the lowest or highest one changes
 val supportedVersions = listOf("1.21.11", "26.1.2", "26.2", "26.3")
 tasks {
     val latestFaweArtifact by lazy {

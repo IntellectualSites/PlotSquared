@@ -1,0 +1,52 @@
+name: Run test plugins
+on:
+  # Runs when the label is added. Remove and add it again to test new commits
+  pull_request:
+    types: [ labeled ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  home_test:
+    if: >-
+      github.repository_owner == 'IntellectualSites'
+      && (github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-test-plugins')
+    name: HomeTest4348 (${{ matrix.version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest and highest version in supportedVersions of the root build.gradle.kts
+        version: [ '1.21.11', '26.3' ]
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Build
+        run: ./gradlew :plotsquared-bukkit:shadowJar :test-plugins:jar -PtestPlugin=HomeTest4348
+      - name: Run HomeTest4348
+        shell: bash
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          touch server.log
+          wait_for() {
+            timeout 5m bash -c 'until grep -qE "$1" server.log; do sleep 1; done' _ "$1" || true
+          }
+          {
+            # Commands sent before the server is done fail, as the world isn't loaded yet
+            wait_for 'Done \('
+            echo "pstest plotworld"
+            wait_for 'Checked [0-9]+ homes|Command exception'
+            echo "stop"
+          } | ./gradlew "runServer-$VERSION" -PtestPlugin=HomeTest4348 --console=plain 2>&1 | tee server.log
+          grep -qE 'Checked [1-9][0-9]* homes, 0 failed' server.log || { echo "::error::HomeTest4348 failed on $VERSION"; exit 1; }
