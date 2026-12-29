@@ -64,25 +64,11 @@ public class HelpPage {
                             pageHeaderResolver
                     ),
                     ComponentHelper.join(this.helpObjects, Component.newline()).asComponent(),
-                    buildNavigation(player),
+                    ComponentHelper.pageTurn(player, this.baseCommand, this.currentPage + 1, this.maxPages + 1),
                     TranslatableCaption.of("help.help_footer").toComponent(player)
             ));
             player.sendMessage(StaticCaption.of("<content>"), TagResolver.resolver("content", Tag.inserting(content)));
         }
-    }
-
-    /**
-     * Builds the line with the clickable links to the previous and next page.
-     *
-     * @param player the player to build the navigation for
-     * @return the navigation, or an empty component if there is only one page
-     * @since 7.7.0
-     */
-    private Component buildNavigation(PlotPlayer<?> player) {
-        if (this.maxPages == 0) {
-            return Component.empty();
-        }
-        return ComponentHelper.pageTurn(player, this.baseCommand, this.currentPage + 1, this.maxPages + 1);
     }
 
     public void addHelpItem(HelpObject object) {
