@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeoutException;
 
 @CommandDeclaration(command = "alias",
@@ -43,6 +44,11 @@ import java.util.concurrent.TimeoutException;
         category = CommandCategory.SETTINGS,
         requiredType = RequiredType.PLAYER)
 public class Alias extends SubCommand {
+
+    private static final Map<String, Permission> ARGUMENTS = Map.of(
+            "set", Permission.PERMISSION_ALIAS_SET,
+            "remove", Permission.PERMISSION_ALIAS_REMOVE
+    );
 
     private static final Command SET_COMMAND = new Command(null, false, "set", null, RequiredType.NONE, null) {
     };
@@ -127,13 +133,24 @@ public class Alias extends SubCommand {
     }
 
     @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return filterArguments(player, ARGUMENTS);
+    }
+
+    @Override
+    protected String formatArguments(final String arguments) {
+        return "<" + arguments + "> <alias>";
+    }
+
+    @Override
     public Collection<Command> tab(PlotPlayer<?> player, String[] args, boolean space) {
         final List<Command> commands = new ArrayList<>(2);
         if (args.length == 1) {
-            if ("set".startsWith(args[0])) {
+            final List<String> available = getAvailableArguments(player);
+            if (available.contains("set") && "set".startsWith(args[0])) {
                 commands.add(SET_COMMAND);
             }
-            if ("remove".startsWith(args[0])) {
+            if (available.contains("remove") && "remove".startsWith(args[0])) {
                 commands.add(REMOVE_COMMAND);
             }
             return commands;

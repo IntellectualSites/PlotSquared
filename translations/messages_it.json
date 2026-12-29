@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Posizione Home reimpostata alla posizione predefinita.</gold>",
   "permission.no_schematic_permission": "<prefix><red>Non hai il permesso necessario per utilizzare la schematic </red><gold><value></gold><red>.</red>",
   "permission.no_permission": "<prefix><red>Ti manca il permesso: <gold><node></gold></red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>Ti manca il permesso: <gold><node></gold></red>",
   "permission.no_plot_perms": "<prefix><red>Devi essere il proprietario del lotto per eseguire questa azione.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>Non puoi claimare più di <gold><amount> </gold>lotti.</red>",

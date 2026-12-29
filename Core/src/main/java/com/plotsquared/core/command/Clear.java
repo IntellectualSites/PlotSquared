@@ -174,6 +174,11 @@ public class Clear extends Command {
     }
 
     @Override
+    public String getUsage(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_BACKUP_BYPASS) ? getUsage() : getCommandString();
+    }
+
+    @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
         if (args.length != 1) {
             return Collections.emptyList();

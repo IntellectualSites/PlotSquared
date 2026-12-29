@@ -37,6 +37,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
@@ -54,7 +55,7 @@ public class Comment extends SubCommand {
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
                             .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
-                            .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
+                            .tag("list", Tag.inserting(Component.text(String.join("|", writableInboxes(player)))))
                             .build()
             );
             return false;
@@ -76,7 +77,7 @@ public class Comment extends SubCommand {
                         TranslatableCaption.of("comment.comment_syntax"),
                         TagResolver.builder()
                                 .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
-                                .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
+                                .tag("list", Tag.inserting(Component.text(String.join("|", writableInboxes(player)))))
                                 .build()
                 );
                 return false;
@@ -90,7 +91,7 @@ public class Comment extends SubCommand {
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
                             .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
-                            .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
+                            .tag("list", Tag.inserting(Component.text(String.join("|", writableInboxes(player)))))
                             .build()
             );
             return false;
@@ -113,7 +114,7 @@ public class Comment extends SubCommand {
                     TranslatableCaption.of("comment.comment_syntax"),
                     TagResolver.builder()
                             .tag("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot comment [X;Z]")))
-                            .tag("list", Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), "|"))))
+                            .tag("list", Tag.inserting(Component.text(String.join("|", writableInboxes(player)))))
                             .build()
             );
             return false;
@@ -129,6 +130,20 @@ public class Comment extends SubCommand {
         return true;
     }
 
+    /**
+     * Get the inboxes the player has the permission to write to
+     *
+     * @param player the player to check
+     * @return the sorted names of the inboxes
+     * @since TODO
+     */
+    private static List<String> writableInboxes(final PlotPlayer<?> player) {
+        return CommentManager.inboxes.keySet().stream()
+                .filter(inbox -> player.hasPermission("plots.inbox.write." + inbox))
+                .sorted()
+                .toList();
+    }
+
     @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
         // A trailing space is either passed as an empty last argument or, by the async tab completion, only indicated by "space"
@@ -137,9 +152,8 @@ public class Comment extends SubCommand {
             return Collections.emptyList();
         }
         final String input = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-        return CommentManager.inboxes.keySet().stream()
+        return writableInboxes(player).stream()
                 .filter(inbox -> inbox.startsWith(input))
-                .sorted()
                 .map(inbox -> new Command(null, true, inbox, "", RequiredType.PLAYER, CommandCategory.CHAT) {
                 })
                 .collect(Collectors.toCollection(LinkedList::new));

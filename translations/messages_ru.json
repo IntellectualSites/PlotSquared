@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Точка дома теперь поставлена по умолчанию.</gold>",
   "permission.no_schematic_permission": "<prefix><red>У Вас нет прав чтобы использовать схему </red><gold><value></gold><red>.</red>",
   "permission.no_permission": "<prefix><red>У тебя нет права: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>У тебя нет права: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>Ты должен быть владельцом участка чтобы делать это.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>Вы не можете иметь количество участков, более чем <gold><amount> </gold>.</red>",

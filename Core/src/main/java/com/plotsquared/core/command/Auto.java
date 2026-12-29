@@ -197,6 +197,11 @@ public class Auto extends SubCommand {
     }
 
     @Override
+    public String getUsage(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_AUTO_MEGA) ? getUsage() : getCommandString();
+    }
+
+    @Override
     public boolean onCommand(final PlotPlayer<?> player, String[] args) {
         PlotArea plotarea = player.getApplicablePlotArea();
         if (plotarea == null) {
@@ -234,7 +239,7 @@ public class Auto extends SubCommand {
                 } else {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player))))
                     );
                     return true;
                 }

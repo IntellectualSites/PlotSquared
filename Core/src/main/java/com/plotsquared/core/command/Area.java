@@ -99,6 +99,15 @@ import java.util.stream.Collectors;
         confirmation = true)
 public class Area extends SubCommand {
 
+    private static final Map<String, Permission> ARGUMENTS = Map.of(
+            "create", Permission.PERMISSION_AREA_CREATE,
+            "single", Permission.PERMISSION_AREA_CREATE,
+            "list", Permission.PERMISSION_AREA_LIST,
+            "info", Permission.PERMISSION_AREA_INFO,
+            "regen", Permission.PERMISSION_AREA_REGEN,
+            "tp", Permission.PERMISSION_AREA_TP
+    );
+
     private final PlotAreaManager plotAreaManager;
     private final YamlConfiguration worldConfiguration;
     private final File worldFile;
@@ -584,7 +593,7 @@ public class Area extends SubCommand {
                         if (pa.getId() == null) {
                             player.sendMessage(
                                     TranslatableCaption.of("commandconfig.command_syntax"),
-                                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
+                                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player))))
                             );
                             player.sendMessage(
                                     TranslatableCaption.of("commandconfig.command_syntax_extended"),
@@ -864,24 +873,14 @@ public class Area extends SubCommand {
     }
 
     @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return filterArguments(player, ARGUMENTS);
+    }
+
+    @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
         if (args.length == 1) {
-            final List<String> completions = new LinkedList<>();
-            if (player.hasPermission(Permission.PERMISSION_AREA_CREATE)) {
-                completions.add("create");
-            }
-            if (player.hasPermission(Permission.PERMISSION_AREA_CREATE)) {
-                completions.add("single");
-            }
-            if (player.hasPermission(Permission.PERMISSION_AREA_LIST)) {
-                completions.add("list");
-            }
-            if (player.hasPermission(Permission.PERMISSION_AREA_INFO)) {
-                completions.add("info");
-            }
-            if (player.hasPermission(Permission.PERMISSION_AREA_TP)) {
-                completions.add("tp");
-            }
+            final List<String> completions = getAvailableArguments(player);
             final List<Command> commands = completions.stream().filter(completion -> completion
                             .toLowerCase()
                             .startsWith(args[0].toLowerCase()))

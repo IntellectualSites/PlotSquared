@@ -34,6 +34,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
@@ -107,6 +108,9 @@ public class Biome extends SetCommand {
 
     @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
+        if (isPastFirstArgument(args, space)) {
+            return Collections.emptyList();
+        }
         return SuggestionHelper.getNamespacedRegistrySuggestions(BiomeType.REGISTRY, args[0])
                 .map(value -> value.toLowerCase(Locale.ENGLISH).replace("minecraft:", ""))
                 .filter(value -> value.startsWith(args[0].toLowerCase(Locale.ENGLISH)))

@@ -22,6 +22,7 @@ import com.plotsquared.core.configuration.caption.Caption;
 import com.plotsquared.core.configuration.caption.CaptionHolder;
 import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.permissions.PermissionHolder;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.util.ComponentHelper;
@@ -48,6 +49,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 public abstract class Command {
 
@@ -360,11 +362,11 @@ public abstract class Command {
                 }
             }
             if (cmd == null) {
-                cmd = new StringComparison<>(args[0], this.allCommands).getMatchObject();
+                cmd = new StringComparison<>(args[0], commands).getMatchObject();
             }
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.did_you_mean"),
-                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(cmd.getUsage())))
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(cmd.getUsage(player))))
             );
             return CompletableFuture.completedFuture(false);
         }
@@ -511,10 +513,85 @@ public abstract class Command {
     }
 
     public void sendUsage(PlotPlayer<?> player) {
+        List<String> arguments = getAvailableArguments(player);
+        if (arguments != null && arguments.isEmpty()) {
+            player.sendMessage(
+                    TranslatableCaption.of("permission.no_subcommand_permission"),
+                    TagResolver.resolver("command", Tag.inserting(Component.text(getCommandString())))
+            );
+            return;
+        }
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player))))
         );
+    }
+
+    /**
+     * Get the usage of the command as shown to the given player, listing only the arguments they have the permission for
+     *
+     * @param player the player to get the usage for
+     * @return the usage
+     * @since TODO
+     */
+    public String getUsage(PlotPlayer<?> player) {
+        List<String> arguments = getAvailableArguments(player);
+        if (arguments == null) {
+            return getUsage();
+        }
+        if (arguments.isEmpty()) {
+            return getCommandString();
+        }
+        return getCommandString() + " " + formatArguments(String.join(" | ", arguments));
+    }
+
+    /**
+     * Get the values of the first argument the given player has the permission for
+     *
+     * @param player the player to get the arguments for
+     * @return the arguments, or {@code null} if they don't depend on permissions
+     * @since TODO
+     */
+    protected @Nullable List<String> getAvailableArguments(PlotPlayer<?> player) {
+        return null;
+    }
+
+    /**
+     * Format the available arguments for the usage
+     *
+     * @param arguments the arguments separated by {@code |}
+     * @return the part of the usage following the command
+     * @since TODO
+     */
+    protected String formatArguments(String arguments) {
+        return "<" + arguments + ">";
+    }
+
+    /**
+     * Get the names of the sub commands the given player can execute
+     *
+     * @param player the player to get the sub commands for
+     * @return the sorted names
+     * @since TODO
+     */
+    protected List<String> getAvailableSubCommands(PlotPlayer<?> player) {
+        return getCommands(player).stream().map(Command::getId).sorted().collect(Collectors.toList());
+    }
+
+    /**
+     * Get the arguments the given player has the permission for
+     *
+     * @param player    the player to check
+     * @param arguments the arguments and the permission each of them requires
+     * @return the sorted arguments
+     * @since TODO
+     */
+    protected static List<String> filterArguments(PlotPlayer<?> player, Map<String, Permission> arguments) {
+        return arguments.entrySet().stream()
+                .filter(entry -> player.hasPermission(entry.getValue()))
+                .map(Map.Entry::getKey)
+                .sorted()
+                .collect(Collectors.toList());
     }
 
     public String getUsage() {
@@ -559,10 +636,22 @@ public abstract class Command {
         return result;
     }
 
+    /**
+     * Check if the player already completed the first argument and is typing the next one
+     *
+     * @param args  the arguments passed to the tab completion
+     * @param space if the input ends with a space that is not part of the arguments
+     * @return {@code true} if the first argument is complete
+     * @since TODO
+     */
+    protected static boolean isPastFirstArgument(String[] args, boolean space) {
+        return args.length > 1 || space && args.length == 1;
+    }
+
     public Collection<Command> tab(PlotPlayer<?> player, String[] args, boolean space) {
         switch (args.length) {
             case 0 -> {
-                return this.allCommands;
+                return getCommands(player);
             }
             case 1 -> {
                 String arg = args[0].toLowerCase();
@@ -586,7 +675,7 @@ public abstract class Command {
             }
             default -> {
                 Command cmd = getCommand(args[0]);
-                if (cmd != null) {
+                if (cmd != null && cmd.canExecute(player, false)) {
                     return cmd.tab(player, Arrays.copyOfRange(args, 1, args.length), space);
                 } else {
                     return null;

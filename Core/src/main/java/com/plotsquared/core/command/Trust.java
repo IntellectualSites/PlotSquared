@@ -43,6 +43,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeoutException;
@@ -81,7 +82,7 @@ public class Trust extends Command {
         );
 
         checkTrue(args.length == 1, TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage())))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player))))
         );
 
         final CompletableFuture<Boolean> future = new CompletableFuture<>();
@@ -206,6 +207,14 @@ public class Trust extends Command {
                 }
         );
         return CompletableFuture.completedFuture(true);
+    }
+
+    @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_TRUST_EVERYONE)
+                || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_TRUST)
+                ? List.of("player", "*")
+                : List.of("player");
     }
 
     @Override

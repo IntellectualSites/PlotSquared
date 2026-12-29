@@ -24,6 +24,7 @@ import com.plotsquared.core.backup.BackupManager;
 import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.configuration.caption.StaticCaption;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.generator.ClassicPlotManagerComponent;
 import com.plotsquared.core.inject.factory.ProgressSubscriberFactory;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
@@ -208,10 +209,10 @@ public class Set extends SubCommand {
     }
 
     public boolean noArgs(PlotPlayer<?> player) {
-        ArrayList<String> newValues = new ArrayList<>(Arrays.asList("biome", "alias", "home"));
-        Plot plot = player.getCurrentPlot();
-        if (plot != null) {
-            newValues.addAll(Arrays.asList(plot.getManager().getPlotComponents(plot.getId())));
+        List<String> newValues = getAvailableArguments(player);
+        if (newValues.isEmpty()) {
+            sendUsage(player);
+            return false;
         }
         String separator = TranslatableCaption.of("blocklist.block_list_separator").getComponent(player);
         player.sendMessage(
@@ -270,43 +271,35 @@ public class Set extends SubCommand {
     }
 
     @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        final List<String> arguments = new ArrayList<>();
+        for (final String value : values) {
+            final Command command = MainCommand.getInstance().getCommand("set" + value);
+            if (command != null && command.canExecute(player, false)) {
+                arguments.add(value);
+            }
+        }
+        final Plot plot = player.getCurrentPlot();
+        final String[] components = plot != null
+                ? plot.getManager().getPlotComponents(plot.getId())
+                : ClassicPlotManagerComponent.stringValues();
+        for (final String component : components) {
+            if (player.hasPermission(Permission.PERMISSION_SET_COMPONENT.format(component))) {
+                arguments.add(component);
+            }
+        }
+        return arguments;
+    }
+
+    @Override
+    protected String formatArguments(final String arguments) {
+        return "<" + arguments + "> <value...>";
+    }
+
+    @Override
     public Collection<Command> tab(final PlotPlayer<?> player, String[] args, boolean space) {
         if (args.length == 1) {
-            final List<String> completions = new LinkedList<>();
-
-            if (player.hasPermission(Permission.PERMISSION_SET_BIOME)) {
-                completions.add("biome");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_ALIAS)) {
-                completions.add("alias");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_HOME)) {
-                completions.add("home");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_MAIN)) {
-                completions.add("main");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_FLOOR)) {
-                completions.add("floor");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_AIR)) {
-                completions.add("air");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_ALL)) {
-                completions.add("all");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_BORDER)) {
-                completions.add("border");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_WALL)) {
-                completions.add("wall");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_OUTLINE)) {
-                completions.add("outline");
-            }
-            if (player.hasPermission(Permission.PERMISSION_SET_MIDDLE)) {
-                completions.add("middle");
-            }
+            final List<String> completions = getAvailableArguments(player);
             final List<Command> commands = completions.stream().filter(completion -> completion
                             .toLowerCase()
                             .startsWith(args[0].toLowerCase()))
@@ -329,7 +322,7 @@ public class Set extends SubCommand {
 
             final Command cmd = MainCommand.getInstance().getCommand("set" + args[0]);
             if (cmd != null) {
-                if (!player.hasPermission(cmd.getPermission(), true)) {
+                if (!player.hasPermission(cmd.getPermission())) {
                     return new ArrayList<>();
                 }
                 return cmd.tab(player, newArgs, space);
@@ -338,7 +331,8 @@ public class Set extends SubCommand {
             // components
             HashSet<String> components =
                     new HashSet<>(Arrays.asList(plot.getManager().getPlotComponents(plot.getId())));
-            if (components.contains(args[0].toLowerCase())) {
+            if (components.contains(args[0].toLowerCase())
+                    && player.hasPermission(Permission.PERMISSION_SET_COMPONENT.format(args[0].toLowerCase()))) {
                 return this.component.tab(player, newArgs, space);
             }
         }

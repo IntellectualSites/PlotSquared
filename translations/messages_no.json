@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Hjem posisjon tilbakestilt til standard posisjon.</gold>",
   "permission.no_schematic_permission": "<prefix><red>Du har ikke tillatelse til å bruke skjemaet </red><gold><value></gold><red>.</red>",
   "permission.no_permission": "<prefix><red>Du mangler denne rettighetsmodulen: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>Du mangler denne rettighetsmodulen: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>Du må være tomteeier for å utføre denne handlingen.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>Du kan ikke kreve mer enn <gold><amount> </gold>tomter.</red>",

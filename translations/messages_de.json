@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Der Spawn-Punkt wurde auf die Standardposition zurückgesetzt.</gold>",
   "permission.no_schematic_permission": "<prefix><red>Dir fehlt die benötigte Berechtigung, um die Schematic </red><gold><value></gold><red> zu verwenden.</red>",
   "permission.no_permission": "<prefix><red>Dir fehlt die Permission: <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>Dir fehlt die Permission: <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>Du musst der Plot-Besitzer sein, um diese Aktion durchzuführen.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>Du kannst nicht mehr als <gold><amount></gold> Plots beanspruchen.</red>",

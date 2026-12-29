@@ -53,6 +53,11 @@ import java.util.stream.Collectors;
         requiredType = RequiredType.NONE)
 public class Grant extends Command {
 
+    private static final Map<String, Permission> ARGUMENTS = Map.of(
+            "add", Permission.PERMISSION_GRANT_ADD,
+            "check", Permission.PERMISSION_GRANT_CHECK
+    );
+
     public Grant() {
         super(MainCommand.getInstance(), true);
     }
@@ -66,7 +71,7 @@ public class Grant extends Command {
         checkTrue(
                 args.length >= 1 && args.length <= 2,
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot grant <check | add> [player]")))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player))))
         );
         final String arg0 = args[0].toLowerCase();
         switch (arg0) {
@@ -156,15 +161,19 @@ public class Grant extends Command {
     }
 
     @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return filterArguments(player, ARGUMENTS);
+    }
+
+    @Override
+    protected String formatArguments(final String arguments) {
+        return "<" + arguments + "> [player]";
+    }
+
+    @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
         if (args.length == 1) {
-            final List<String> completions = new LinkedList<>();
-            if (player.hasPermission(Permission.PERMISSION_GRANT_ADD)) {
-                completions.add("add");
-            }
-            if (player.hasPermission(Permission.PERMISSION_GRANT_CHECK)) {
-                completions.add("check");
-            }
+            final List<String> completions = getAvailableArguments(player);
             final List<Command> commands = completions.stream().filter(completion -> completion
                             .toLowerCase()
                             .startsWith(args[0].toLowerCase()))

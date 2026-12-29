@@ -195,6 +195,7 @@
   "position.position_unset": "<prefix><gold>Plotin kotipaikka palautettiin alkuperäiseen sijaintiinsa.</gold>",
   "permission.no_schematic_permission": "<prefix><red>Sinulla ei ole oikeutta käyttää schematicia </red><gold><value></gold><red>.</red>",
   "permission.no_permission": "<prefix><red>Sinulta puuttuu tarvittava oikeus <gold><node></gold>.</red>",
+  "permission.no_subcommand_permission": "<prefix><red>You don't have permission to use any subcommand of <gold><command></gold>.</red>",
   "permission.no_permission_event": "<prefix><red>Sinulta puuttuu tarvittava oikeus <gold><node></gold>.</red>",
   "permission.no_plot_perms": "<prefix><red>Sinun täytyy olla plotin omistaja tämän toiminnon suorittamiseen.</red>",
   "permission.cant_claim_more_plots": "<prefix><red>Voit varata enintään <gold><amount> </gold>plottia.</red>",
