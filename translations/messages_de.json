@@ -604,7 +604,7 @@
   "flags.flag_description_lectern_read_book": "<gray>Verhindert, dass Spieler Bücher aus Lesepulten entnehmen können.</gray>",
   "flags.flag_description_prevent_creative_copy": "<gray>Verhindere, dass Spieler NBT-Daten eines Gegenstandes in das Plot kopieren können, es sei denn, sie wurden als Mitglieder hinzugefügt.</gray>",
   "flags.flag_description_leaf_decay": "<gray>Setze diese Option auf 'false', um den Zerfall von Blättern zu verhindern.",
-  "flags.flag_description_projectiles": "<gray>Setze diese Option auf 'false', um zu verhindern, dass Gäste auf dem Plot Projektile abschießen.</gray>",
+  "flags.flag_description_projectiles": "<gray>Setze diese Option auf 'false', um zu verhindern, dass Gäste auf dem Plot Projektile verwenden.</gray>",
   "flags.flag_description_weaving_death_place": "<gray>Set to `false` to prevent spawning of cobwebs by the Weaving status effect on the death of an entity.</gray>",
   "flags.flag_description_beacon_effect": "<gray>Enables beacon effects on the plot.</gray>",
   "flags.flag_description_windcharge": "<gray>Enables Wind-Charge interactions on the plot.</gray>",
