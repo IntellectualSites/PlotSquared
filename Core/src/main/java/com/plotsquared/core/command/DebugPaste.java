@@ -136,6 +136,22 @@ public class DebugPaste extends SubCommand {
                     );
                 }
 
+                final File langDirectory = new File(PlotSquared.platform().getDirectory(), "lang");
+                final File[] messageFiles = langDirectory.listFiles((dir, name) ->
+                        name.startsWith("messages_") && name.endsWith(".json"));
+                if (messageFiles != null) {
+                    for (final File messageFile : messageFiles) {
+                        try {
+                            incendoPaster.addFile(messageFile, "lang/" + messageFile.getName());
+                        } catch (final IOException | IllegalArgumentException ignored) {
+                            player.sendMessage(
+                                    TranslatableCaption.of("debugpaste.empty_file"),
+                                    TagResolver.resolver("file", Tag.inserting(Component.text("lang/" + messageFile.getName())))
+                            );
+                        }
+                    }
+                }
+
                 try {
                     final File MultiverseWorlds = new File(
                             PlotSquared.platform().getDirectory(),
