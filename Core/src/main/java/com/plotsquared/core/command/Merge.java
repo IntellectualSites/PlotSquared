@@ -29,6 +29,7 @@ import com.plotsquared.core.location.Location;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.EventDispatcher;
@@ -101,7 +102,7 @@ public class Merge extends SubCommand {
             player.sendMessage(TranslatableCaption.of("info.plot_unowned"));
             return false;
         }
-        if (plot.getVolume() > Integer.MAX_VALUE) {
+        if (plot.getArea() instanceof SinglePlotArea) {
             player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return false;
         }

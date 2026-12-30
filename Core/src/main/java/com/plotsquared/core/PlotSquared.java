@@ -43,6 +43,7 @@ import com.plotsquared.core.inject.factory.HybridPlotWorldFactory;
 import com.plotsquared.core.listener.PlotListener;
 import com.plotsquared.core.location.Location;
 import com.plotsquared.core.player.PlayerMetaDataKeys;
+import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.BlockBucket;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
@@ -1230,6 +1231,14 @@ public class PlotSquared {
         try {
             eventDispatcher.unregisterAll();
             checkRoadRegenPersistence();
+            if (getPlotAreaManager() instanceof SinglePlotAreaManager) {
+                // Players are only disconnected after plugins are disabled, so there is no quit event for them anymore
+                try {
+                    platform().playerManager().getPlayers().forEach(PlotPlayer::storeQuitLocation);
+                } catch (final Exception e) {
+                    LOGGER.error("Could not store the location of players in single plot worlds", e);
+                }
+            }
             // Validate that all data in the db is correct
             final HashSet<Plot> plots = new HashSet<>();
             try {

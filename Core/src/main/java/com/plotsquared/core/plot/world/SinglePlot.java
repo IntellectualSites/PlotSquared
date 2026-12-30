@@ -74,7 +74,10 @@ public class SinglePlot extends Plot {
 
     @Override
     public boolean isLoaded() {
-        getArea().loadWorld(getId());
+        // loading creates the world if it does not exist, unclaimed plots must not leave worlds behind
+        if (hasOwner()) {
+            getArea().loadWorld(getId());
+        }
         return super.isLoaded();
     }
 

@@ -92,6 +92,11 @@ public class EntitySpawnListener implements Listener {
             }
         } else {
             org.bukkit.Location origin = (org.bukkit.Location) meta.get(0).value();
+            if (!origin.isWorldLoaded()) {
+                // Single plot worlds are unloaded when they are empty, and the metadata still refers to the previously loaded world
+                entity.setMetadata(KEY, new FixedMetadataValue((Plugin) PlotSquared.platform(), entity.getLocation()));
+                return;
+            }
             World originWorld = origin.getWorld();
             if (!originWorld.equals(world)) {
                 if (!ignoreTP) {

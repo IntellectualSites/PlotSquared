@@ -27,6 +27,7 @@ import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotManager;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.queue.QueueCoordinator;
 import com.plotsquared.core.util.ComponentHelper;
 import net.kyori.adventure.text.Component;
@@ -70,7 +71,7 @@ public class DebugRoadRegen extends SubCommand {
 
         PlotArea area = player.getPlotAreaAbs();
         check(area, TranslatableCaption.of("errors.not_in_plot_world"));
-        if (plot.getVolume() > Integer.MAX_VALUE) {
+        if (plot.getArea() instanceof SinglePlotArea) {
             player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return false;
         }

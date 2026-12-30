@@ -22,6 +22,7 @@ import com.plotsquared.core.configuration.caption.TranslatableCaption;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.util.ComponentHelper;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
@@ -59,6 +60,10 @@ public class Copy extends SubCommand {
         }
         if (plot1.equals(plot2)) {
             player.sendMessage(TranslatableCaption.of("invalid.origin_cant_be_target"));
+            return false;
+        }
+        if (plot1.getArea() instanceof SinglePlotArea || plot2.getArea() instanceof SinglePlotArea) {
+            player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return false;
         }
         if (!plot1.getArea().isCompatible(plot2.getArea())) {

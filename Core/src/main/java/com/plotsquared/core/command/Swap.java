@@ -25,6 +25,7 @@ import com.plotsquared.core.events.Result;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
@@ -77,6 +78,10 @@ public class Swap extends SubCommand {
         final Plot target = event.target();
         if (plot.equals(target)) {
             player.sendMessage(TranslatableCaption.of("invalid.origin_cant_be_target"));
+            return CompletableFuture.completedFuture(false);
+        }
+        if (plot.getArea() instanceof SinglePlotArea || target.getArea() instanceof SinglePlotArea) {
+            player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return CompletableFuture.completedFuture(false);
         }
         if (!plot.getArea().isCompatible(target.getArea())) {

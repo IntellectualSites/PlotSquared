@@ -25,6 +25,7 @@ import com.plotsquared.core.events.Result;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.StringMan;
 import com.plotsquared.core.util.task.TaskManager;
@@ -59,7 +60,7 @@ public class Unlink extends SubCommand {
             player.sendMessage(TranslatableCaption.of("info.plot_unowned"));
             return false;
         }
-        if (plot.getVolume() > Integer.MAX_VALUE) {
+        if (plot.getArea() instanceof SinglePlotArea) {
             player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return false;
         }

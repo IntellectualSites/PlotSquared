@@ -28,6 +28,7 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotId;
 import com.plotsquared.core.plot.world.PlotAreaManager;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
@@ -107,6 +108,10 @@ public class Move extends SubCommand {
 
         if (plot1.equals(targetPlot)) {
             player.sendMessage(TranslatableCaption.of("invalid.origin_cant_be_target"));
+            return CompletableFuture.completedFuture(false);
+        }
+        if (plot1.getArea() instanceof SinglePlotArea || targetPlot.getArea() instanceof SinglePlotArea) {
+            player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return CompletableFuture.completedFuture(false);
         }
         if (!plot1.getArea().isCompatible(targetPlot.getArea()) && !override) {

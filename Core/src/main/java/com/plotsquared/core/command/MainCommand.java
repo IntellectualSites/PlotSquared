@@ -303,7 +303,8 @@ public class MainCommand extends Command {
         }
         return fetchPlotCenterLocation(newPlot)
                 .thenApply(newLoc -> {
-                    if (!player.canTeleport(newLoc)) {
+                    final boolean missingWorld = newPlot.getArea() instanceof SinglePlotArea && newLoc.getWorldName().isEmpty();
+                    if (!missingWorld && !player.canTeleport(newLoc)) {
                         player.sendMessage(TranslatableCaption.of("border.denied"));
                         return Optional.empty();
                     }

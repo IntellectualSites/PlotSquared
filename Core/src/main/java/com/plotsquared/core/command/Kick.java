@@ -26,7 +26,6 @@ import com.plotsquared.core.location.Location;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
-import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.TabCompletions;
 import com.plotsquared.core.util.WorldUtil;
@@ -50,16 +49,13 @@ import java.util.concurrent.TimeoutException;
         requiredType = RequiredType.PLAYER)
 public class Kick extends SubCommand {
 
-    private final PlotAreaManager plotAreaManager;
     private final WorldUtil worldUtil;
 
     @Inject
     public Kick(
-            final @NonNull PlotAreaManager plotAreaManager,
             final @NonNull WorldUtil worldUtil
     ) {
         super(Argument.PlayerName);
-        this.plotAreaManager = plotAreaManager;
         this.worldUtil = worldUtil;
     }
 
@@ -123,18 +119,13 @@ public class Kick extends SubCommand {
                         );
                         return;
                     }
-                    Location spawn = this.worldUtil.getSpawn(plot.getWorldName());
+                    Location spawn = this.worldUtil.getSpawnOutside(plot);
                     player2.sendMessage(TranslatableCaption.of("kick.you_got_kicked"));
-                    if (plot.equals(spawn.getPlot())) {
-                        Location newSpawn = this.worldUtil.getSpawn(this.plotAreaManager.getAllWorlds()[0]);
-                        if (plot.equals(newSpawn.getPlot())) {
-                            // Kick from server if you can't be teleported to spawn
-                            // Use string based message here for legacy uses
-                            player2.kick("You got kicked from the plot! This server did not set up a loaded spawn, so you got " +
-                                    "kicked from the server.");
-                        } else {
-                            player2.plotkick(newSpawn);
-                        }
+                    if (spawn == null) {
+                        // Kick from server if you can't be teleported to spawn
+                        // Use string based message here for legacy uses
+                        player2.kick("You got kicked from the plot! This server did not set up a loaded spawn, so you got " +
+                                "kicked from the server.");
                     } else {
                         player2.plotkick(spawn);
                     }
