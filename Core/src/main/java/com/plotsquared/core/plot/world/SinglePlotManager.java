@@ -75,9 +75,15 @@ public class SinglePlotManager extends PlotManager {
             @Nullable PlotPlayer<?> actor,
             @Nullable QueueCoordinator queue
     ) {
+        // Loads the world, as it is unloaded when it is empty and its folder is only known while it is loaded
+        if (!plot.isLoaded()) {
+            LOGGER.error("Failed to delete world {}, as it could not be loaded", plot.getWorldName());
+            return false;
+        }
         Path path = PlotSquared.platform().getPlatformWorld(plot.getWorldName()).getWorldFolder();
         PlotSquared.platform().setupUtils().unload(plot.getWorldName(), false);
-        TaskManager.getPlatformImplementation().taskAsync(() -> {
+        // The world is unloaded in a task as well. Deleting it before that is done would leave files behind
+        TaskManager.runTask(() -> TaskManager.getPlatformImplementation().taskAsync(() -> {
             try {
                 Files.walkFileTree(path, RecursiveDirectoryRemovalWalker.INSTANCE);
             } catch (IOException e) {
@@ -86,7 +92,7 @@ public class SinglePlotManager extends PlotManager {
             if (whenDone != null) {
                 whenDone.run();
             }
-        });
+        }));
         return true;
     }
 
