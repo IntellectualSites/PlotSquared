@@ -578,7 +578,9 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
             return false;
         }
         if (!area.isForcingPlotChat()
-                && !(plot.getFlag(ChatFlag.class) && area.isPlotChat() && this.getAttribute("chat"))) {
+                && !(plot.getFlag(ChatFlag.class) && area.isPlotChat() && this.getAttribute("chat")
+                // Without the permission, players could not leave the plot chat anymore
+                && this.hasPermission(Permission.PERMISSION_PLOT_TOGGLE_CHAT))) {
             return false;
         }
         return !plot.isDenied(this.getUUID()) || this.hasPermission(Permission.PERMISSION_ADMIN_CHAT_BYPASS);
