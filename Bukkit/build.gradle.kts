@@ -56,15 +56,16 @@ dependencies {
     // Our libraries
     implementation(libs.arkitektonika)
     implementation(libs.paster)
-    implementation(libs.informativeAnnotations)
 
     // Adventure
     implementation(libs.adventureBukkit)
 }
 
 tasks.processResources {
+    val properties = mapOf("version" to project.version.toString())
+    inputs.properties(properties)
     filesMatching("plugin.yml") {
-        expand("version" to project.version)
+        expand(properties)
     }
 }
 
@@ -95,7 +96,6 @@ tasks.named<ShadowJar>("shadowJar") {
     relocate("javax.inject", "com.plotsquared.core.annotation.inject")
     relocate("net.jcip", "com.plotsquared.core.annotations.jcip")
     relocate("edu.umd.cs.findbugs", "com.plotsquared.core.annotations.findbugs")
-    relocate("com.intellectualsites.annotations", "com.plotsquared.core.annotations.informative")
 
     // Get rid of all the libs which are 100% unused.
     minimize()
@@ -104,21 +104,10 @@ tasks.named<ShadowJar>("shadowJar") {
 }
 
 tasks {
-    withType<Javadoc> {
-        val isRelease = if (rootProject.version.toString().endsWith("-SNAPSHOT")) "TODO" else rootProject.version.toString()
+    javadoc {
         val opt = options as StandardJavadocDocletOptions
-        opt.links("https://jd.papermc.io/paper/1.21.1/")
-//        opt.links("https://docs.enginehub.org/javadoc/com.sk89q.worldedit/worldedit-bukkit/" + libs.worldeditBukkit.get().versionConstraint.toString())
-        opt.links("https://intellectualsites.github.io/plotsquared-javadocs/core/")
-//        opt.links("https://jd.advntr.dev/api/" + libs.adventureApi.get().versionConstraint.toString())
-        opt.links("https://google.github.io/guice/api-docs/" + libs.guice.get().versionConstraint.toString() + "/javadoc/")
-        opt.links("https://checkerframework.org/api/")
-        opt.isLinkSource = true
-        opt.bottom(File("$rootDir/javadocfooter.html").readText())
-        opt.isUse = true
-        opt.encoding("UTF-8")
-        opt.keyWords()
-        opt.addStringOption("-since", isRelease)
-        opt.noTimestamp()
+        opt.links("https://jd.papermc.io/paper/" + libs.versions.paper.get().substringBefore("-R") + "/")
+        opt.links("https://docs.enginehub.org/javadoc/com.sk89q.worldedit/worldedit-bukkit/" + libs.worldeditBukkit.get().versionConstraint.toString())
+        opt.links("https://intellectualsites.github.io/plotsquared-javadocs/v7/core/")
     }
 }

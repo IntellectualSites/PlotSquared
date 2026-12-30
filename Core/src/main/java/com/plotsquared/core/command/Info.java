@@ -61,9 +61,9 @@ public class Info extends SubCommand {
                         plot = Plot
                                 .getPlotFromString(player, null, false);
                 default -> {
-                    plot = getSinglePlotAreaByName(arg);
+                    plot = Plot.getPlotFromString(player, arg, false);
                     if (plot == null) {
-                        plot = Plot.getPlotFromString(player, arg, false);
+                        plot = getSinglePlotAreaByName(arg, player.getLocationFull().getWorldName());
                     }
                     if (args.length == 2) {
                         arg = args[1];
@@ -149,19 +149,25 @@ public class Info extends SubCommand {
         } else {
             full = false;
         }
-        plot.format(info, player, full).thenAcceptAsync(player::sendMessage);
+        plot.format(info, player, full, true).thenAcceptAsync(player::sendMessage);
         return true;
     }
 
-    private Plot getSinglePlotAreaByName(final String areaName) {
+    private Plot getSinglePlotAreaByName(final String areaName, final String worldName) {
+        PlotArea fallback = null;
         for (final PlotArea area : PlotSquared.get().getPlotAreaManager().getAllPlotAreas()) {
             if (isNamedSinglePlotArea(area)
                     && area.getId() != null
                     && area.getId().equalsIgnoreCase(areaName)) {
-                return area.getPlotAbs(SINGLE_PLOT_ID);
+                if (area.getWorldName().equals(worldName)) {
+                    return area.getPlotAbs(SINGLE_PLOT_ID);
+                }
+                if (fallback == null) {
+                    fallback = area;
+                }
             }
         }
-        return null;
+        return fallback == null ? null : fallback.getPlotAbs(SINGLE_PLOT_ID);
     }
 
     private String getDisplayIdentifier(final Plot plot) {
@@ -180,7 +186,15 @@ public class Info extends SubCommand {
     }
 
     @Override
+    public String getUsage(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_AREA_INFO_FORCE) ? getUsage() : getCommandString() + " <id>";
+    }
+
+    @Override
     public Collection<Command> tab(PlotPlayer<?> player, String[] args, boolean space) {
+        if (isPastFirstArgument(args, space)) {
+            return Collections.emptyList();
+        }
         final List<String> completions = new LinkedList<>();
         if (player.hasPermission(Permission.PERMISSION_AREA_INFO_FORCE)) {
             completions.add("-f");

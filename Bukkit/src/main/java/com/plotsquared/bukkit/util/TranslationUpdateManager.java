@@ -18,8 +18,8 @@
  */
 package com.plotsquared.bukkit.util;
 
-import com.intellectualsites.annotations.NotPublic;
 import com.plotsquared.core.PlotSquared;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -34,7 +34,7 @@ import java.util.stream.Stream;
  *
  * @since 7.0.0
  */
-@NotPublic
+@ApiStatus.Internal
 public class TranslationUpdateManager {
 
     public static void upgradeTranslationFile() throws IOException {

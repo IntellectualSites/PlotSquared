@@ -20,11 +20,15 @@ package com.plotsquared.core.command;
 
 import com.google.inject.Inject;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.events.PlotMoveEvent;
+import com.plotsquared.core.events.Result;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotId;
 import com.plotsquared.core.plot.world.PlotAreaManager;
+import com.plotsquared.core.util.ComponentHelper;
+import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.WorldUtil;
 import com.plotsquared.core.util.task.TaskManager;
@@ -32,16 +36,19 @@ import com.plotsquared.core.util.task.TaskTime;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
-import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @CommandDeclaration(command = "condense",
         permission = "plots.admin",
@@ -50,27 +57,32 @@ import java.util.concurrent.atomic.AtomicBoolean;
         requiredType = RequiredType.CONSOLE)
 public class Condense extends SubCommand {
 
+    private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + Condense.class.getSimpleName());
+
     public static boolean TASK = false;
+    private static boolean stopRequested = false;
 
     private final PlotAreaManager plotAreaManager;
     private final WorldUtil worldUtil;
+    private final EventDispatcher eventDispatcher;
 
     @Inject
     public Condense(
             final @NonNull PlotAreaManager plotAreaManager,
-            final @NonNull WorldUtil worldUtil
+            final @NonNull WorldUtil worldUtil,
+            final @NonNull EventDispatcher eventDispatcher
     ) {
         this.plotAreaManager = plotAreaManager;
         this.worldUtil = worldUtil;
+        this.eventDispatcher = eventDispatcher;
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public boolean onCommand(final PlotPlayer<?> player, String[] args) {
         if (args.length != 2 && args.length != 3) {
             player.sendMessage(
                     TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text(
+                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
                             "/plot condense <area> <start | stop | info> [radius]"
                     )))
             );
@@ -78,7 +90,7 @@ public class Condense extends SubCommand {
         }
         PlotArea area = this.plotAreaManager.getPlotAreaByString(args[0]);
         if (area == null || !this.worldUtil.isWorld(area.getWorldName())) {
-            player.sendMessage(TranslatableCaption.of("invalid.invalid_area"));
+            player.sendMessage(TranslatableCaption.of("condense.invalid_area"));
             return false;
         }
         switch (args[1].toLowerCase()) {
@@ -88,7 +100,7 @@ public class Condense extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("/plot condense" + area + " start " + "<radius>"))
+                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot condense " + area + " start <radius>"))
                             )
                     );
                     return false;
@@ -103,120 +115,19 @@ public class Condense extends SubCommand {
                 }
                 int radius = Integer.parseInt(args[2]);
 
-                final List<Plot> plots = new ArrayList<>(area.getPlots());
-                // remove non base plots
-                Iterator<Plot> iterator = plots.iterator();
-                int maxSize = 0;
-                ArrayList<Integer> sizes = new ArrayList<>();
-                while (iterator.hasNext()) {
-                    Plot plot = iterator.next();
-                    if (!plot.isBasePlot()) {
-                        iterator.remove();
-                        continue;
-                    }
-                    int size = plot.getConnectedPlots().size();
-                    if (size > maxSize) {
-                        maxSize = size;
-                    }
-                    sizes.add(size - 1);
-                }
-                // Sort plots by size (buckets?)]
-                ArrayList<Plot>[] buckets = new ArrayList[maxSize];
-                for (int i = 0; i < plots.size(); i++) {
-                    Plot plot = plots.get(i);
-                    int size = sizes.get(i);
-                    ArrayList<Plot> array = buckets[size];
-                    if (array == null) {
-                        array = new ArrayList<>();
-                        buckets[size] = array;
-                    }
-                    array.add(plot);
-                }
-                final ArrayList<Plot> allPlots = new ArrayList<>(plots.size());
-                for (int i = buckets.length - 1; i >= 0; i--) {
-                    ArrayList<Plot> array = buckets[i];
-                    if (array != null) {
-                        allPlots.addAll(array);
-                    }
-                }
-                int size = allPlots.size();
-                int minimumRadius = (int) Math.ceil(Math.sqrt(size) / 2 + 1);
-                if (radius < minimumRadius) {
+                if (radius < getMinimumRadius(area)) {
                     player.sendMessage(TranslatableCaption.of("condense.radius_too_small"));
                     return false;
                 }
-                List<PlotId> toMove = new ArrayList<>(getPlots(allPlots, radius));
-                final List<PlotId> free = new ArrayList<>();
-                PlotId start = PlotId.of(0, 0);
-                while (start.getX() <= minimumRadius && start.getY() <= minimumRadius) {
-                    Plot plot = area.getPlotAbs(start);
-                    if (plot != null && !plot.hasOwner()) {
-                        free.add(plot.getId());
-                    }
-                    start = start.getNextId();
-                }
-                if (free.isEmpty() || toMove.isEmpty()) {
-                    player.sendMessage(TranslatableCaption.of("condense.no_free_plots_found"));
+                final Deque<PlotId> toMove = new ArrayDeque<>(getPlotsToMove(area, radius));
+                if (toMove.isEmpty()) {
+                    player.sendMessage(TranslatableCaption.of("condense.no_plots_to_move"));
                     return false;
                 }
                 player.sendMessage(TranslatableCaption.of("condense.task_started"));
                 Condense.TASK = true;
-                Runnable run = new Runnable() {
-                    @Override
-                    public void run() {
-                        if (!Condense.TASK) {
-                            player.sendMessage(TranslatableCaption.of("debugexec.task_cancelled"));
-                        }
-                        if (allPlots.isEmpty()) {
-                            Condense.TASK = false;
-                            player.sendMessage(TranslatableCaption.of("condense.task_complete"));
-                            return;
-                        }
-                        final Runnable task = this;
-                        final Plot origin = allPlots.remove(0);
-                        int i = 0;
-                        while (free.size() > i) {
-                            final Plot possible = origin.getArea().getPlotAbs(free.get(i));
-                            if (possible.hasOwner()) {
-                                free.remove(i);
-                                continue;
-                            }
-                            i++;
-                            final AtomicBoolean result = new AtomicBoolean(false);
-                            try {
-                                result.set(origin.getPlotModificationManager().move(possible, player, () -> {
-                                    if (result.get()) {
-                                        player.sendMessage(
-                                                TranslatableCaption.of("condense.moving"),
-                                                TagResolver.builder()
-                                                        .tag("origin", Tag.inserting(Component.text(origin.toString())))
-                                                        .tag("possible", Tag.inserting(Component.text(possible.toString())))
-                                                        .build()
-                                        );
-                                        TaskManager.runTaskLater(task, TaskTime.ticks(1L));
-                                    }
-                                }, false).get());
-                            } catch (InterruptedException | ExecutionException e) {
-                                e.printStackTrace();
-                            }
-                            if (result.get()) {
-                                break;
-                            }
-                        }
-                        if (free.isEmpty()) {
-                            Condense.TASK = false;
-                            player.sendMessage(TranslatableCaption.of("condense.task_failed"));
-                            return;
-                        }
-                        if (i >= free.size()) {
-                            player.sendMessage(
-                                    TranslatableCaption.of("condense.skipping"),
-                                    TagResolver.resolver("plot", Tag.inserting(Component.text(origin.toString())))
-                            );
-                        }
-                    }
-                };
-                TaskManager.runTaskAsync(run);
+                Condense.stopRequested = false;
+                TaskManager.runTask(() -> moveNext(player, area, radius, toMove));
                 return true;
             }
             case "stop" -> {
@@ -224,8 +135,9 @@ public class Condense extends SubCommand {
                     player.sendMessage(TranslatableCaption.of("condense.task_stopped"));
                     return false;
                 }
-                Condense.TASK = false;
-                player.sendMessage(TranslatableCaption.of("condense.task_stopped"));
+                // The current move can't be interrupted. Another task must not start before it's done
+                Condense.stopRequested = true;
+                player.sendMessage(TranslatableCaption.of("condense.task_stopping"));
                 return true;
             }
             case "info" -> {
@@ -234,7 +146,7 @@ public class Condense extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("/plot condense " + area + " info <radius>"))
+                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot condense " + area + " info <radius>"))
                             )
                     );
                     return false;
@@ -244,15 +156,13 @@ public class Condense extends SubCommand {
                     return false;
                 }
                 int radius = Integer.parseInt(args[2]);
-                Collection<Plot> plots = area.getPlots();
-                int size = plots.size();
-                int minimumRadius = (int) Math.ceil(Math.sqrt(size) / 2 + 1);
+                int minimumRadius = getMinimumRadius(area);
                 if (radius < minimumRadius) {
                     player.sendMessage(TranslatableCaption.of("condense.radius_too_small"));
                     return false;
                 }
-                int maxMove = getPlots(plots, minimumRadius).size();
-                int userMove = getPlots(plots, radius).size();
+                int maxMove = getPlotsToMove(area, minimumRadius).size();
+                int userMove = getPlotsToMove(area, radius).size();
                 player.sendMessage(TranslatableCaption.of("condense.default_eval"));
                 player.sendMessage(
                         TranslatableCaption.of("condense.minimum_radius"),
@@ -280,17 +190,181 @@ public class Condense extends SubCommand {
                 TranslatableCaption.of("commandconfig.command_syntax"),
                 TagResolver.resolver(
                         "value",
-                        Tag.inserting(Component.text("/plot condense " + area.getWorldName() + " <start | stop | info> [radius]"))
+                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot condense " + area.getWorldName() + " <start | stop | info> [radius]"))
                 )
         );
         return false;
     }
 
+    /**
+     * Moves the next plot and continues with the remaining ones when done. Has to be called on the main thread.
+     *
+     * @param player player to inform about the progress
+     * @param area   area to condense
+     * @param radius radius to move the plots into
+     * @param toMove ids of the base plots left to move
+     * @since TODO
+     */
+    private void moveNext(final PlotPlayer<?> player, final PlotArea area, final int radius, final Deque<PlotId> toMove) {
+        while (!Condense.stopRequested && !toMove.isEmpty()) {
+            final PlotId originId = toMove.poll();
+            final Plot origin = area.getOwnedPlotAbs(originId);
+            // The plot may have been deleted or merged since the task was started
+            if (origin == null || !origin.isBasePlot()) {
+                continue;
+            }
+            final Plot target = origin.getRunning() == 0 ? callMoveEvent(player, origin, radius) : null;
+            if (target == null) {
+                player.sendMessage(
+                        TranslatableCaption.of("condense.skipping"),
+                        TagResolver.resolver("plot", Tag.inserting(Component.text(area + ";" + originId)))
+                );
+                continue;
+            }
+            final PlotId targetId = target.getId();
+            player.sendMessage(
+                    TranslatableCaption.of("condense.moving"),
+                    TagResolver.builder()
+                            .tag("origin", Tag.inserting(Component.text(area + ";" + originId)))
+                            .tag("possible", Tag.inserting(Component.text(area + ";" + targetId)))
+                            .build()
+            );
+            origin.getPlotModificationManager().move(
+                    target,
+                    player,
+                    () -> TaskManager.runTaskLater(() -> moveNext(player, area, radius, toMove), TaskTime.ticks(1L)),
+                    false
+            ).exceptionally(throwable -> {
+                LOGGER.error("Failed to move {};{} to {}, stopping the condense task", area, originId, targetId, throwable);
+                Condense.TASK = false;
+                return false;
+            }).thenAccept(moved -> {
+                if (moved) {
+                    // origin now has the id of the target
+                    this.eventDispatcher.callPostMove(player, originId, origin);
+                }
+            });
+            return;
+        }
+        Condense.TASK = false;
+        player.sendMessage(TranslatableCaption.of(
+                Condense.stopRequested ? "debugexec.task_cancelled" : "condense.task_complete"
+        ));
+    }
+
+    /**
+     * Finds a location for a plot and lets other plugins cancel the move or change the location.
+     *
+     * @param player player that started the task
+     * @param origin base plot to move
+     * @param radius radius the location has to be in
+     * @return plot to move the base plot to, or {@code null} if the plot can't be moved
+     * @since TODO
+     */
+    private @Nullable Plot callMoveEvent(final PlotPlayer<?> player, final Plot origin, final int radius) {
+        final PlotId targetId = findTarget(origin, radius);
+        if (targetId == null) {
+            return null;
+        }
+        final PlotMoveEvent event = this.eventDispatcher.callMove(
+                player,
+                origin,
+                Objects.requireNonNull(origin.getArea().getPlotAbs(targetId))
+        );
+        if (event.getEventResult() == Result.DENY) {
+            if (event.sendErrorMessage()) {
+                player.sendMessage(TranslatableCaption.of("move.event_cancelled"));
+            }
+            return null;
+        }
+        final Plot target = event.destination();
+        // Listeners may have changed the destination or claimed it
+        return origin.getArea().equals(target.getArea()) && fits(origin, target.getId(), radius) ? target : null;
+    }
+
+    /**
+     * Finds the unclaimed location closest to the center that a plot, including all plots it's merged with, fits into.
+     *
+     * @param origin base plot to find a location for
+     * @param radius radius the location has to be in
+     * @return id to move the base plot to, or {@code null} if the plot doesn't fit anywhere
+     * @since TODO
+     */
+    private @Nullable PlotId findTarget(final Plot origin, final int radius) {
+        for (PlotId id = PlotId.of(0, 0); id.getX() <= radius && id.getY() <= radius; id = id.getNextId()) {
+            if (fits(origin, id, radius)) {
+                return id;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Checks if a plot, including all plots it's merged with, fits into an unclaimed location.
+     *
+     * @param origin   base plot to move
+     * @param targetId id to move the base plot to
+     * @param radius   radius the location has to be in
+     * @return {@code true} if the plot fits
+     * @since TODO
+     */
+    private boolean fits(final Plot origin, final PlotId targetId, final int radius) {
+        final PlotArea area = origin.getArea();
+        final int offsetX = targetId.getX() - origin.getId().getX();
+        final int offsetY = targetId.getY() - origin.getId().getY();
+        for (final Plot plot : origin.getConnectedPlots()) {
+            final PlotId id = PlotId.of(plot.getId().getX() + offsetX, plot.getId().getY() + offsetY);
+            if (isOutside(id, radius) || !area.contains(id) || area.getOwnedPlotAbs(id) != null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Gets the base plots that are at least partially outside the radius. Large plots come first, as they are the hardest to
+     * find a location for.
+     *
+     * @param area   area to get the plots of
+     * @param radius radius to check
+     * @return ids of the base plots to move
+     * @since TODO
+     */
+    private List<PlotId> getPlotsToMove(final PlotArea area, final int radius) {
+        return area.getPlots().stream()
+                .filter(plot -> plot.isBasePlot() && !getPlots(plot.getConnectedPlots(), radius).isEmpty())
+                .sorted(Comparator.comparingInt((Plot plot) -> plot.getConnectedPlots().size()).reversed())
+                .map(Plot::getId)
+                .toList();
+    }
+
+    /**
+     * Gets the smallest radius that has enough space for all plots of an area.
+     *
+     * @param area area to get the radius for
+     * @return minimum radius
+     * @since TODO
+     */
+    private int getMinimumRadius(final PlotArea area) {
+        return (int) Math.ceil(Math.sqrt(area.getPlots().size()) / 2 + 1);
+    }
+
+    /**
+     * Checks if a plot id is outside the radius.
+     *
+     * @param id     id to check
+     * @param radius radius to check
+     * @return {@code true} if the id is outside the radius
+     * @since TODO
+     */
+    private boolean isOutside(final PlotId id, final int radius) {
+        return Math.abs(id.getX()) > radius || Math.abs(id.getY()) > radius;
+    }
+
     public Set<PlotId> getPlots(Collection<Plot> plots, int radius) {
         HashSet<PlotId> outside = new HashSet<>();
         for (Plot plot : plots) {
-            if (plot.getId().getX() > radius || plot.getId().getX() < -radius || plot.getId().getY() > radius
-                    || plot.getId().getY() < -radius) {
+            if (isOutside(plot.getId(), radius)) {
                 outside.add(plot.getId());
             }
         }

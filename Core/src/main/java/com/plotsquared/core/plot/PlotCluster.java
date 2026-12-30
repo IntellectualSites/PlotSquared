@@ -92,7 +92,7 @@ public class PlotCluster {
      *
      * @deprecated - returns region of IDs, not of actual blocks.
      */
-    @Deprecated
+    @Deprecated(since = "6.6.0")
     public CuboidRegion getRegion() {
         return this.region;
     }

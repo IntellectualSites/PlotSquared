@@ -37,6 +37,7 @@ import com.plotsquared.core.plot.PlotManager;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.setup.PlotAreaBuilder;
 import com.plotsquared.core.setup.SettingsNodesWrapper;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.FileBytes;
 import com.plotsquared.core.util.FileUtils;
 import com.plotsquared.core.util.SetupUtils;
@@ -101,6 +102,9 @@ public class Template extends SubCommand {
                 output.mkdirs();
             }
             File input = new File(folder + File.separator + template + ".template");
+            if (!input.isFile()) {
+                return false;
+            }
             try (ZipInputStream zis = new ZipInputStream(new FileInputStream(input))) {
                 ZipEntry ze = zis.getNextEntry();
                 byte[] buffer = new byte[2048];
@@ -171,7 +175,7 @@ public class Template extends SubCommand {
                 if (args[0].equalsIgnoreCase("export")) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot template export <world>")))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot template export <world>")))
                     );
                     return true;
                 } else if (args[0].equalsIgnoreCase("import")) {
@@ -179,7 +183,7 @@ public class Template extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("/plot template import <world> <template>"))
+                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot template import <world> <template>"))
                             )
                     );
                     return true;
@@ -196,7 +200,7 @@ public class Template extends SubCommand {
                             TranslatableCaption.of("commandconfig.command_syntax"),
                             TagResolver.resolver(
                                     "value",
-                                    Tag.inserting(Component.text("/plot template import <world> <template>"))
+                                    Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot template import <world> <template>"))
                             )
                     );
                     return false;
@@ -250,7 +254,7 @@ public class Template extends SubCommand {
                 if (args.length != 2) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot template export <world>")))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot template export <world>")))
                     );
                     return false;
                 }

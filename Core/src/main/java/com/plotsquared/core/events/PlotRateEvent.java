@@ -23,6 +23,13 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.Rating;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+/**
+ * Called when a player rates, likes or dislikes a plot, before the rating is saved.
+ * <p>
+ * {@link Result#DENY} prevents the plot from being rated, {@link Result#ACCEPT} and {@link Result#FORCE} don't change anything.
+ * The rating can be replaced using {@link #setRating(Rating)}.
+ * </p>
+ */
 public class PlotRateEvent extends PlotEvent implements CancellablePlotEvent {
 
     private final PlotPlayer<?> rater;
@@ -43,14 +50,29 @@ public class PlotRateEvent extends PlotEvent implements CancellablePlotEvent {
         this.rating = rating;
     }
 
+    /**
+     * Get the player rating the plot
+     *
+     * @return the player rating the plot
+     */
     public PlotPlayer<?> getRater() {
         return this.rater;
     }
 
+    /**
+     * Get the rating being given
+     *
+     * @return the rating, or {@code null} if a listener removed it
+     */
     public @Nullable Rating getRating() {
         return this.rating;
     }
 
+    /**
+     * Set the rating being given
+     *
+     * @param rating the new rating, or {@code null} to discard it. The player isn't notified in that case
+     */
     public void setRating(@Nullable Rating rating) {
         this.rating = rating;
     }

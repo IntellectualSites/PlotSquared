@@ -19,6 +19,7 @@
 package com.plotsquared.bukkit.uuid;
 
 import com.google.common.base.Charsets;
+import com.plotsquared.bukkit.util.PaperSupport;
 import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.uuid.UUIDMapping;
 import com.plotsquared.core.uuid.UUIDService;
@@ -69,8 +70,10 @@ public class OfflinePlayerUUIDService implements UUIDService {
                             username).getBytes(Charsets.UTF_8)), username));
                 }
             } else {
-                final OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(username);
-                if (offlinePlayer.hasPlayedBefore()) {
+                final OfflinePlayer offlinePlayer = PaperSupport.isPaper()
+                        ? Bukkit.getOfflinePlayerIfCached(username)
+                        : Bukkit.getOfflinePlayer(username);
+                if (offlinePlayer != null && offlinePlayer.hasPlayedBefore()) {
                     wrappers.add(new UUIDMapping(offlinePlayer.getUniqueId(), offlinePlayer.getName()));
                 }
             }

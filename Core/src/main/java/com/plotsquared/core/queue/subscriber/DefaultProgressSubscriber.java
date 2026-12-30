@@ -67,6 +67,7 @@ public class DefaultProgressSubscriber implements ProgressSubscriber {
         throw new UnsupportedOperationException("DefaultProgressSubscriber cannot be used without an actor.");
     }
 
+    // Keep javax.annotation.Nullable here: Guice reads it at runtime and the Checker Framework is not part of the plugin jar
     @AssistedInject
     public DefaultProgressSubscriber(@Nullable @Assisted("subscriber") final PlotPlayer<?> actor) {
         Preconditions.checkNotNull(

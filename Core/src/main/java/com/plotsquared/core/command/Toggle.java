@@ -18,24 +18,42 @@
  */
 package com.plotsquared.core.command;
 
+import com.google.inject.Inject;
+import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.caption.TranslatableCaption;
+import com.plotsquared.core.listener.PlotListener;
 import com.plotsquared.core.player.PlotPlayer;
+import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
+import com.plotsquared.core.util.task.TaskManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.checkerframework.checker.nullness.qual.NonNull;
+
+import java.util.List;
 
 @CommandDeclaration(command = "toggle",
         aliases = {"attribute"},
         permission = "plots.toggle",
-        usage = "/plot toggle <chat | chatspy | clear-confirmation | time | titles | worldedit>",
+        usage = "/plot toggle <chat | chatspy | clear-confirmation | debug | time | titles | worldedit>",
         requiredType = RequiredType.NONE,
         category = CommandCategory.SETTINGS)
 public class Toggle extends Command {
 
-    public Toggle() {
+    private final PlotListener plotListener;
+
+    @Inject
+    public Toggle(final @NonNull PlotListener plotListener) {
         super(MainCommand.getInstance(), true);
+        this.plotListener = plotListener;
+    }
+
+    @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return getAvailableSubCommands(player);
     }
 
     @CommandDeclaration(command = "chatspy",
@@ -88,16 +106,25 @@ public class Toggle extends Command {
             RunnableVal2<Command, CommandResult> whenDone
     ) {
         if (toggle(player, "chat")) {
-            player.sendMessage(
-                    TranslatableCaption.of("toggle.toggle_disabled"),
-                    TagResolver.resolver("setting", Tag.inserting(Component.text(command.toString())))
-            );
+            final Plot plot = player.getCurrentPlot();
+            if (plot != null && player.isInPlotChat(plot)) {
+                player.sendMessage(TranslatableCaption.of("chat.plot_chat_forced"));
+            } else {
+                player.sendMessage(TranslatableCaption.of("chat.plot_chat_disabled"));
+            }
         } else {
-            player.sendMessage(
-                    TranslatableCaption.of("toggle.toggle_enabled"),
-                    TagResolver.resolver("setting", Tag.inserting(Component.text(command.toString())))
-            );
+            final PlotArea area = player.getPlotAreaAbs();
+            if (area != null && !area.isPlotChat() && !area.isForcingPlotChat()) {
+                player.sendMessage(TranslatableCaption.of("chat.plot_chat_disabled_world"));
+            } else {
+                player.sendMessage(TranslatableCaption.of("chat.plot_chat_enabled"));
+            }
         }
+        TaskManager.runTask(() -> {
+            if (PlotSquared.platform().playerManager().getPlayerIfExists(player.getUUID()) == player) {
+                this.plotListener.updatePlotChatBossBar(player);
+            }
+        });
     }
 
     @CommandDeclaration(command = "clear-confirmation",

@@ -46,6 +46,7 @@ import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -87,77 +88,35 @@ public class BukkitRegionManager extends RegionManager {
 
     @Override
     public int[] countEntities(@NonNull Plot plot) {
-        int[] existing = (int[]) plot.getMeta("EntityCount");
-        if (existing != null && (System.currentTimeMillis() - (long) plot.getMeta("EntityCountTime") < 1000)) {
-            return existing;
+        final Plot basePlot = plot.getBasePlot(false);
+        final int[] existing = (int[]) basePlot.getMeta("EntityCount");
+        if (existing != null && (System.currentTimeMillis() - (long) basePlot.getMeta("EntityCountTime") < 1000)) {
+            return existing.clone();
         }
-        PlotArea area = plot.getArea();
-        World world = BukkitUtil.getWorld(area.getWorldName());
-        Location bot = plot.getBottomAbs();
-        Location top = plot.getTopAbs();
-        int bx = bot.getX() >> 4;
-        int bz = bot.getZ() >> 4;
-
-        int tx = top.getX() >> 4;
-        int tz = top.getZ() >> 4;
-
-        int size = tx - bx << 4;
-
-        Set<Chunk> chunks = new HashSet<>();
-        for (int X = bx; X <= tx; X++) {
-            for (int Z = bz; Z <= tz; Z++) {
-                if (world.isChunkLoaded(X, Z)) {
-                    chunks.add(world.getChunkAt(X, Z));
-                }
-            }
-        }
-
-        boolean doWhole = false;
-        List<Entity> entities = null;
-        if (size > 200 && chunks.size() > 200) {
-            entities = world.getEntities();
-            if (entities.size() < 16 + size / 8) {
-                doWhole = true;
-            }
-        }
-
-        int[] count = new int[6];
-        if (doWhole) {
-            for (Entity entity : entities) {
-                org.bukkit.Location location = entity.getLocation();
-                PaperSupport.getChunkAtAsync(location).thenAccept(chunk -> {
-                    if (chunks.contains(chunk)) {
-                        int X = chunk.getX();
-                        int Z = chunk.getZ();
-                        if (X > bx && X < tx && Z > bz && Z < tz) {
-                            count(count, entity);
-                        } else {
-                            Plot other = area.getPlot(BukkitUtil.adapt(location));
-                            if (plot.equals(other)) {
-                                count(count, entity);
-                            }
-                        }
-                    }
-                });
-            }
-        } else {
-            for (Chunk chunk : chunks) {
-                int X = chunk.getX();
-                int Z = chunk.getZ();
-                Entity[] entities1 = chunk.getEntities();
-                for (Entity entity : entities1) {
-                    if (X == bx || X == tx || Z == bz || Z == tz) {
-                        Plot other = area.getPlot(BukkitUtil.adapt(entity.getLocation()));
-                        if (plot.equals(other)) {
-                            count(count, entity);
-                        }
-                    } else {
-                        count(count, entity);
+        final PlotArea area = basePlot.getArea();
+        final World world = BukkitUtil.getWorld(area.getWorldName());
+        // Regions of merged plots can share chunks, so collect them first to not count entities twice
+        final Set<Chunk> chunks = new HashSet<>();
+        for (final CuboidRegion region : basePlot.getRegions()) {
+            for (int x = region.getMinimumPoint().getX() >> 4; x <= region.getMaximumPoint().getX() >> 4; x++) {
+                for (int z = region.getMinimumPoint().getZ() >> 4; z <= region.getMaximumPoint().getZ() >> 4; z++) {
+                    if (world.isChunkLoaded(x, z)) {
+                        chunks.add(world.getChunkAt(x, z));
                     }
                 }
             }
         }
-        return count;
+        final int[] count = new int[6];
+        for (final Chunk chunk : chunks) {
+            for (final Entity entity : chunk.getEntities()) {
+                if (basePlot.equals(area.getPlot(BukkitUtil.adapt(entity.getLocation())))) {
+                    count(count, entity);
+                }
+            }
+        }
+        basePlot.setMeta("EntityCount", count);
+        basePlot.setMeta("EntityCountTime", System.currentTimeMillis());
+        return count.clone();
     }
 
     @Override
@@ -306,12 +265,19 @@ public class BukkitRegionManager extends RegionManager {
 
         int bx = pos1.getX();
         int bz = pos1.getZ();
-        int tx = pos2.getX();
-        int tz = pos2.getZ();
+        // The maximum corner is a block position: the block itself extends up to (but excluding) max + 1
+        int tx = pos2.getX() + 1;
+        int tz = pos2.getZ() + 1;
         for (Entity entity : entities) {
             if (!(entity instanceof Player)) {
+                // Use the bounding box, so entities on the edge blocks or partially inside the wall are removed too
+                BoundingBox box = entity.getBoundingBox();
+                boolean overlaps = box.getMaxX() > bx && box.getMinX() < tx && box.getMaxZ() > bz && box.getMinZ() < tz;
+                // Entities without a width (e.g. marker armor stands) don't overlap when they are exactly on the minimum edge
                 org.bukkit.Location location = entity.getLocation();
-                if (location.getX() >= bx && location.getX() <= tx && location.getZ() >= bz && location.getZ() <= tz) {
+                boolean inside = location.getX() >= bx && location.getX() < tx && location.getZ() >= bz && location.getZ() < tz;
+                // Keep entities that stand in a neighboring plot and only overhang the border (narrow or no road)
+                if (inside || overlaps && BukkitUtil.adapt(location).getOwnedPlot() == null) {
                     if (entity.hasMetadata("ps-tmp-teleport")) {
                         continue;
                     }

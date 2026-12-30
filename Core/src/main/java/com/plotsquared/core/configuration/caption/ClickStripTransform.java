@@ -30,7 +30,8 @@ final class ClickStripTransform implements ComponentTransform {
     private final Set<ClickEvent.@NonNull Action> actionsToStrip;
 
     public ClickStripTransform(final Set<ClickEvent.@NonNull Action> actionsToStrip) {
-        this.actionsToStrip = EnumSet.copyOf(actionsToStrip);
+        this.actionsToStrip = EnumSet.noneOf(ClickEvent.Action.class);
+        this.actionsToStrip.addAll(actionsToStrip);
     }
 
     @Override

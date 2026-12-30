@@ -21,11 +21,23 @@ package com.plotsquared.core.events;
 import com.plotsquared.core.plot.Plot;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+/**
+ * Base class of the events that involve a {@link Plot}.
+ * <p>
+ * Listening to this class receives all events extending it. Only events implementing {@link CancellablePlotEvent} can be
+ * cancelled.
+ * </p>
+ */
 public abstract class PlotEvent {
 
     private final Plot plot;
     private String name;
 
+    /**
+     * PlotEvent: Called when an action involving a plot is performed
+     *
+     * @param plot The plot involved in the event
+     */
     public PlotEvent(Plot plot) {
         this.plot = plot;
     }
@@ -33,7 +45,7 @@ public abstract class PlotEvent {
     /**
      * Obtain the plot involved in the event
      *
-     * @return Plot
+     * @return the plot, or {@code null} if no plot was chosen yet, e.g. for {@link PlayerAutoPlotEvent}
      */
     public Plot getPlot() {
         return this.plot;

@@ -32,6 +32,7 @@ import com.plotsquared.core.plot.expiration.PlotAnalysis;
 import com.plotsquared.core.plot.flag.GlobalFlagContainer;
 import com.plotsquared.core.plot.flag.PlotFlag;
 import com.plotsquared.core.plot.world.PlotAreaManager;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.StringMan;
 import com.plotsquared.core.util.query.PlotQuery;
@@ -43,6 +44,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -107,7 +109,7 @@ public class DebugExec extends SubCommand {
                         public void run(PlotAnalysis value) {
                             player.sendMessage(
                                     TranslatableCaption.of("debugexec.analyze_done"),
-                                    TagResolver.resolver("command", Tag.inserting(Component.text("/plot debugexec analyze")))
+                                    TagResolver.resolver("command", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugexec analyze")))
                             );
                         }
                     });
@@ -119,7 +121,7 @@ public class DebugExec extends SubCommand {
                                 TranslatableCaption.of("commandconfig.command_syntax"),
                                 TagResolver.resolver(
                                         "value",
-                                        Tag.inserting(Component.text("/plot debugexec analyze <threshold>"))
+                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugexec analyze <threshold>"))
                                 )
                         );
                         player.sendMessage(TranslatableCaption.of("debugexec.threshold_default"));
@@ -133,7 +135,10 @@ public class DebugExec extends SubCommand {
                                 TranslatableCaption.of("debugexec.invalid_threshold"),
                                 TagResolver.resolver("value", Tag.inserting(Component.text(args[1])))
                         );
-                        player.sendMessage(TranslatableCaption.of("debugexec.threshold_default_double"));
+                        player.sendMessage(
+                                TranslatableCaption.of("debugexec.threshold_default_double"),
+                                TagResolver.resolver("threshold", Tag.inserting(Component.text("threshold")))
+                        );
                         return false;
                     }
                     PlotAnalysis.calcOptimalModifiers(
@@ -162,7 +167,7 @@ public class DebugExec extends SubCommand {
                     if (args.length != 2) {
                         player.sendMessage(
                                 TranslatableCaption.of("commandconfig.command_syntax"),
-                                TagResolver.resolver("value", Tag.inserting(Component.text("/plot debugexec remove-flag <flag>")))
+                                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot debugexec remove-flag <flag>")))
                         );
                         return false;
                     }
@@ -190,7 +195,7 @@ public class DebugExec extends SubCommand {
                                 TranslatableCaption.of("commandconfig.command_syntax"),
                                 TagResolver.resolver(
                                         "value",
-                                        Tag.inserting(Component.text("Invalid syntax: /plot debugexec start-rgar <world>"))
+                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand(Component.text("Invalid syntax: /plot debugexec start-rgar <world>"), "/plot debugexec start-rgar <world>"))
                                 )
                         );
                         return false;
@@ -233,6 +238,9 @@ public class DebugExec extends SubCommand {
 
     @Override
     public Collection<Command> tab(final PlotPlayer<?> player, String[] args, boolean space) {
+        if (isPastFirstArgument(args, space)) {
+            return Collections.emptyList();
+        }
         return Stream.of("analyze", "calibrate-analysis", "start-expire", "stop-expire", "remove-flag", "start-rgar", "stop-rgar")
                 .filter(value -> value.startsWith(args[0].toLowerCase(Locale.ENGLISH)))
                 .map(value -> new Command(null, false, value, "plots.admin", RequiredType.NONE, null) {

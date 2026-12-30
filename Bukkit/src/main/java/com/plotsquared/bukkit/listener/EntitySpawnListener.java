@@ -35,6 +35,8 @@ import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Vehicle;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -138,6 +140,10 @@ public class EntitySpawnListener implements Listener {
                 if (Settings.Enabled_Components.KILL_ROAD_ITEMS) {
                     event.setCancelled(true);
                 }
+                return;
+            }
+            // Permissions for projectiles launched by players are checked in the projectile listeners
+            if (entity instanceof Projectile projectile && projectile.getShooter() instanceof Player) {
                 return;
             }
             if (!area.isMobSpawning()) {

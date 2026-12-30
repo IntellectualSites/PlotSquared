@@ -26,6 +26,8 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
  * PlayerAutoPlotEvent returns null for {@link PlotEvent#getPlot()} as the event is fired before the plot is chosen.
+ *
+ * @see com.plotsquared.core.events.post.PostPlayerAutoPlotEvent
  */
 public class PlayerAutoPlotEvent extends PlotEvent implements CancellablePlotEvent {
 

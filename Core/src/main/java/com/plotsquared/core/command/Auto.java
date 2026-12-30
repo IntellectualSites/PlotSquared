@@ -37,6 +37,7 @@ import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.services.plots.AutoQuery;
 import com.plotsquared.core.services.plots.AutoService;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.PlotExpression;
@@ -122,7 +123,7 @@ public class Auto extends SubCommand {
                         );
                         return false;
                     } else {
-                        int left = grantedPlots + diff < 0 ? 0 : diff - sizeX * sizeZ;
+                        int left = remainingGrants(grantedPlots, diff, sizeX * sizeZ);
                         if (left == 0) {
                             metaDataAccess.remove();
                         } else {
@@ -146,6 +147,21 @@ public class Auto extends SubCommand {
             }
         }
         return true;
+    }
+
+    /**
+     * Calculates how many granted plots a player has left after an auto claim.
+     * <p>
+     * Free slots below the plot limit are used first; only the plots that do not fit into them are paid from the
+     * grants. A player who is already over the limit has no free slots and pays every requested plot from the grants.
+     *
+     * @param grantedPlots the grants the player has before the claim
+     * @param freeSlots    the plot limit minus the plots the player owns; negative if the player is over the limit
+     * @param requested    the number of plots the claim takes, for example 4 for a 2x2 claim
+     * @return the grants left after the claim
+     */
+    static int remainingGrants(final int grantedPlots, final int freeSlots, final int requested) {
+        return grantedPlots - (requested - Math.max(freeSlots, 0));
     }
 
     private void claimSingle(
@@ -178,6 +194,11 @@ public class Auto extends SubCommand {
 
         DBFunc.createPlotSafe(plot, runnableVal, () -> claimSingle(player, plot, plotArea, schematic));
 
+    }
+
+    @Override
+    public String getUsage(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_AUTO_MEGA) ? getUsage() : getCommandString();
     }
 
     @Override
@@ -218,7 +239,7 @@ public class Auto extends SubCommand {
                 } else {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text(getUsage())))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player))))
                     );
                     return true;
                 }
@@ -256,7 +277,8 @@ public class Auto extends SubCommand {
             );
             return false;
         }
-        if (!force && sizeX * sizeZ > Settings.Claim.MAX_AUTO_AREA) {
+        // sizeX * sizeZ could overflow as int (65536 * 65536 == 0) and would slip past the limit
+        if (!force && (long) sizeX * sizeZ > Settings.Claim.MAX_AUTO_AREA) {
             player.sendMessage(
                     TranslatableCaption.of("permission.cant_claim_more_plots_num"),
                     TagResolver.resolver("amount", Tag.inserting(Component.text(Settings.Claim.MAX_AUTO_AREA)))
@@ -289,7 +311,10 @@ public class Auto extends SubCommand {
             ) && !player.hasPermission("plots.admin.command.schematic")) {
                 player.sendMessage(
                         TranslatableCaption.of("permission.no_permission"),
-                        TagResolver.resolver("node", Tag.inserting(Component.text("plots.claim.%s0")))
+                        TagResolver.resolver(
+                                "node",
+                                Tag.inserting(Component.text(Permission.PERMISSION_CLAIM_SCHEMATIC.format(schematic)))
+                        )
                 );
                 return true;
             }
