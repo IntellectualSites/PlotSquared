@@ -29,7 +29,7 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.comment.CommentInbox;
 import com.plotsquared.core.plot.comment.CommentManager;
 import com.plotsquared.core.plot.comment.PlotComment;
-import com.plotsquared.core.util.StringMan;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.TabCompletions;
 import com.plotsquared.core.util.task.RunnableVal;
 import net.kyori.adventure.text.Component;
@@ -60,8 +60,7 @@ public class Inbox extends SubCommand {
             page = 0;
         }
         // Get the total pages
-        // int totalPages = ((int) Math.ceil(12 *
-        int totalPages = (int) Math.ceil(comments.length / 12);
+        int totalPages = (comments.length - 1) / 12;
         if (page > totalPages) {
             page = totalPages;
         }
@@ -99,7 +98,10 @@ public class Inbox extends SubCommand {
                         );
             }
             TagResolver resolver = TagResolver.builder()
-                    .tag("number", Tag.inserting(Component.text(x)))
+                    .tag("number", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
+                            Component.text(x + 1),
+                            "/plot inbox " + comment.inbox() + " delete " + (x + 1)
+                    )))
                     .tag("world", Tag.inserting(Component.text(comment.world())))
                     .tag("plot_id", Tag.inserting(Component.text(comment.id().getX() + ";" + comment.id().getY())))
                     .tag("commenter", Tag.inserting(Component.text(comment.senderName())))
@@ -110,6 +112,9 @@ public class Inbox extends SubCommand {
                             TranslatableCaption.of("list.comment_list_comment").getComponent(player),
                             resolver
                     ));
+        }
+        if (totalPages > 0) {
+            builder.append(ComponentHelper.pageTurn(player, "/plot inbox " + comments[0].inbox(), page + 1, totalPages + 1));
         }
         player.sendMessage(StaticCaption.of(MINI_MESSAGE.serialize(builder.build())));
     }
@@ -147,7 +152,10 @@ public class Inbox extends SubCommand {
                                             TranslatableCaption.of("comment.inbox_item"),
                                             TagResolver.resolver(
                                                     "value",
-                                                    Tag.inserting(Component.text(inbox + " (" + total + '/' + unread + ')'))
+                                                    Tag.selfClosingInserting(ComponentHelper.runCommand(
+                                                            Component.text(inbox + " (" + total + '/' + unread + ')'),
+                                                            "/plot inbox " + inbox
+                                                    ))
                                             )
                                     );
                                     return;
@@ -155,13 +163,13 @@ public class Inbox extends SubCommand {
                             }
                             player.sendMessage(
                                     TranslatableCaption.of("comment.inbox_item"),
-                                    TagResolver.resolver("value", Tag.inserting(Component.text(inbox.toString())))
+                                    TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.runCommand(Component.text(inbox.toString()), "/plot inbox " + inbox)))
                             );
                         }
                     })) {
                         player.sendMessage(
                                 TranslatableCaption.of("comment.inbox_item"),
-                                TagResolver.resolver("value", Tag.inserting(Component.text(inbox.toString())))
+                                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.runCommand(Component.text(inbox.toString()), "/plot inbox " + inbox)))
                         );
                     }
                 }
@@ -174,7 +182,9 @@ public class Inbox extends SubCommand {
                     TranslatableCaption.of("comment.invalid_inbox"),
                     TagResolver.resolver(
                             "list",
-                            Tag.inserting(Component.text(StringMan.join(CommentManager.inboxes.keySet(), ", ")))
+                            Tag.inserting(Component.text(CommentManager.inboxes.keySet().stream()
+                                    .filter(name -> player.hasPermission("plots.inbox.read." + name))
+                                    .collect(Collectors.joining(", "))))
                     )
             );
             return false;
@@ -200,7 +210,7 @@ public class Inbox extends SubCommand {
                                 TranslatableCaption.of("commandconfig.command_syntax"),
                                 TagResolver.resolver(
                                         "value",
-                                        Tag.inserting(Component.text("/plot inbox " + inbox + " delete <index>"))
+                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot inbox " + inbox + " delete <index>"))
                                 )
                         );
                         return true;
@@ -220,7 +230,7 @@ public class Inbox extends SubCommand {
                                 TranslatableCaption.of("commandconfig.command_syntax"),
                                 TagResolver.resolver(
                                         "value",
-                                        Tag.inserting(Component.text("/plot inbox " + inbox + " delete <index>"))
+                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot inbox " + inbox + " delete <index>"))
                                 )
                         );
                         return false;
@@ -257,16 +267,17 @@ public class Inbox extends SubCommand {
                 case "clear" -> {
                     if (!inbox.canModify(plot, player)) {
                         player.sendMessage(TranslatableCaption.of("comment.no_perm_inbox_modify"));
+                        return false;
                     }
                     inbox.clearInbox(plot);
                     List<PlotComment> comments = plot.getPlotCommentContainer().getComments(inbox.toString());
                     if (!comments.isEmpty()) {
-                        player.sendMessage(
-                                TranslatableCaption.of("comment.comment_removed_success"),
-                                TagResolver.resolver("value", Tag.inserting(Component.text("*")))
-                        );
                         plot.getPlotCommentContainer().removeComments(comments);
                     }
+                    player.sendMessage(
+                            TranslatableCaption.of("comment.comment_removed_success"),
+                            TagResolver.resolver("value", Tag.inserting(Component.text("*")))
+                    );
                     return true;
                 }
                 default -> {
@@ -288,7 +299,7 @@ public class Inbox extends SubCommand {
         if (!inbox.getComments(plot, new RunnableVal<>() {
             @Override
             public void run(List<PlotComment> value) {
-                displayComments(player, value, page);
+                displayComments(player, value, page - 1);
             }
         })) {
             player.sendMessage(TranslatableCaption.of("info.plot_unowned"));

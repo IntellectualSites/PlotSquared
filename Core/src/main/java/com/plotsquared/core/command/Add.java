@@ -28,6 +28,8 @@ import com.plotsquared.core.events.Result;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.ComponentHelper;
+import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.TabCompletions;
@@ -41,6 +43,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeoutException;
@@ -53,11 +56,13 @@ import java.util.concurrent.TimeoutException;
 public class Add extends Command {
 
     private final EventDispatcher eventDispatcher;
+    private final EconHandler econHandler;
 
     @Inject
-    public Add(final @NonNull EventDispatcher eventDispatcher) {
+    public Add(final @NonNull EventDispatcher eventDispatcher, final @NonNull EconHandler econHandler) {
         super(MainCommand.getInstance(), true);
         this.eventDispatcher = eventDispatcher;
+        this.econHandler = econHandler;
     }
 
     @Override
@@ -76,7 +81,7 @@ public class Add extends Command {
         checkTrue(
                 args.length == 1,
                 TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(Component.text("/plot add <player | *>")))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player))))
         );
         final CompletableFuture<Boolean> future = new CompletableFuture<>();
         PlayerManager.getUUIDsFromString(args[0], (uuids, throwable) -> {
@@ -100,7 +105,7 @@ public class Add extends Command {
                     int size = plot.getTrusted().size() + plot.getMembers().size();
                     while (iterator.hasNext()) {
                         UUID uuid = iterator.next();
-                        if (uuid == DBFunc.EVERYONE && !(player.hasPermission(Permission.PERMISSION_TRUST_EVERYONE) || player.hasPermission(
+                        if (DBFunc.EVERYONE.equals(uuid) && !(player.hasPermission(Permission.PERMISSION_TRUST_EVERYONE) || player.hasPermission(
                                 Permission.PERMISSION_ADMIN_COMMAND_TRUST))) {
                             player.sendMessage(
                                     TranslatableCaption.of("errors.invalid_player"),
@@ -152,6 +157,10 @@ public class Add extends Command {
                         );
                         return;
                     }
+                    final double price = CommandPrice.get(this.econHandler, player, plot, "add");
+                    if (!CommandPrice.checkAffordable(this.econHandler, player, price * uuids.size())) {
+                        return;
+                    }
                     // Success
                     confirm.run(
                             this, () -> {
@@ -168,7 +177,7 @@ public class Add extends Command {
                                         );
                                         continue;
                                     }
-                                    if (uuid != DBFunc.EVERYONE) {
+                                    if (!DBFunc.EVERYONE.equals(uuid)) {
                                         if (!plot.removeTrusted(uuid)) {
                                             if (plot.getDenied().contains(uuid)) {
                                                 plot.removeDenied(uuid);
@@ -176,6 +185,7 @@ public class Add extends Command {
                                         }
                                     }
                                     plot.addMember(uuid);
+                                    CommandPrice.withdraw(this.econHandler, player, price);
                                     this.eventDispatcher.callMember(player, plot, uuid, true);
                                     this.eventDispatcher.callPostAdded(
                                             player,
@@ -184,7 +194,14 @@ public class Add extends Command {
                                             false,
                                             PlayerPlotAddRemoveEvent.Reason.COMMAND
                                     );
-                                    player.sendMessage(TranslatableCaption.of("member.member_added"));
+                                    player.sendMessage(
+                                            TranslatableCaption.of("member.member_added"),
+                                            PlotSquared.platform().playerManager().getUsernameCaption(uuid)
+                                                    .thenApply(caption -> TagResolver.resolver(
+                                                            "player",
+                                                            Tag.inserting(caption.toComponent(player))
+                                                    ))
+                                    );
                                 }
                             }, null
                     );
@@ -196,6 +213,14 @@ public class Add extends Command {
             future.complete(true);
         });
         return future;
+    }
+
+    @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_TRUST_EVERYONE)
+                || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_TRUST)
+                ? List.of("player", "*")
+                : List.of("player");
     }
 
     @Override

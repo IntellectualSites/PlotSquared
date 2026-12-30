@@ -26,7 +26,6 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.plot.world.SinglePlotArea;
-import com.plotsquared.core.util.MinecraftVersion;
 import com.plotsquared.core.util.ReflectionUtils;
 import com.plotsquared.core.util.ReflectionUtils.RefClass;
 import com.plotsquared.core.util.ReflectionUtils.RefField;
@@ -84,20 +83,11 @@ public class ChunkListener implements Listener {
             RefClass classCraftChunk = getRefClass("{cb}.CraftChunk");
             ReflectionUtils.RefClass classChunkAccess = getRefClass("net.minecraft.world.level.chunk.IChunkAccess");
             this.methodSetUnsaved = classChunkAccess.getMethod("a", boolean.class);
-            try {
-                this.methodGetHandleChunk = classCraftChunk.getMethod("getHandle");
-            } catch (NoSuchMethodException ignored) {
-                RefClass classChunkStatus = getRefClass("net.minecraft.world.level.chunk.ChunkStatus");
-                this.objChunkStatusFull = classChunkStatus.getRealClass().getField("n").get(null);
-                this.methodGetHandleChunk = classCraftChunk.getMethod("getHandle", classChunkStatus.getRealClass());
-            }
-            if (MinecraftVersion.current().isNewerOrEqualThan(MinecraftVersion.CAVES_AND_CLIFFS)) {
-                RefClass classChunk = getRefClass("net.minecraft.world.level.chunk.Chunk");
-                this.mustNotSave = classChunk.getField("mustNotSave");
-            } else {
-                RefClass classChunk = getRefClass("{nms}.Chunk");
-                this.mustNotSave = classChunk.getField("mustNotSave");
-            }
+            RefClass classChunkStatus = getRefClass("net.minecraft.world.level.chunk.status.ChunkStatus");
+            this.objChunkStatusFull = classChunkStatus.getRealClass().getField("n").get(null);
+            this.methodGetHandleChunk = classCraftChunk.getMethod("getHandle", classChunkStatus.getRealClass());
+            RefClass classChunk = getRefClass("net.minecraft.world.level.chunk.Chunk");
+            this.mustNotSave = classChunk.getField("mustNotSave");
         } catch (Throwable t) {
             Settings.Chunk_Processor.AUTO_TRIM = false;
             LOGGER.error("Failed to initialize NMS access for auto-trimming capabilities. Disabling auto trim", t);
@@ -111,9 +101,7 @@ public class ChunkListener implements Listener {
         if (safe && shouldSave(world, chunk.getX(), chunk.getZ())) {
             return false;
         }
-        Object c = objChunkStatusFull != null
-                ? this.methodGetHandleChunk.of(chunk).call(objChunkStatusFull)
-                : this.methodGetHandleChunk.of(chunk).call();
+        Object c = this.methodGetHandleChunk.of(chunk).call(objChunkStatusFull);
         RefField.RefExecutor field = this.mustNotSave.of(c);
         methodSetUnsaved.of(c).call(false);
         if (!((Boolean) field.get())) {
@@ -226,7 +214,7 @@ public class ChunkListener implements Listener {
                 return;
             }
             Entity[] entities = chunk.getEntities();
-            if (entities.length > Settings.Chunk_Processor.MAX_ENTITIES) {
+            if (Settings.Chunk_Processor.MAX_ENTITIES >= 0 && entities.length > Settings.Chunk_Processor.MAX_ENTITIES) {
                 event.getEntity().remove();
                 event.setCancelled(true);
                 this.lastChunk = chunk;
@@ -253,7 +241,7 @@ public class ChunkListener implements Listener {
             long start = System.currentTimeMillis();
             int i = 0;
             while (System.currentTimeMillis() - start < 250) {
-                if (i >= tiles.length - Settings.Chunk_Processor.MAX_TILES) {
+                if (Settings.Chunk_Processor.MAX_TILES < 0 || i >= tiles.length - Settings.Chunk_Processor.MAX_TILES) {
                     Objects.requireNonNull(TaskManager.removeTask(currentIndex)).cancel();
                     chunk.unload(true);
                     return;
@@ -271,7 +259,7 @@ public class ChunkListener implements Listener {
         }
         Entity[] entities = chunk.getEntities();
         BlockState[] tiles = getTiles(chunk);
-        if (entities.length > Settings.Chunk_Processor.MAX_ENTITIES) {
+        if (Settings.Chunk_Processor.MAX_ENTITIES >= 0 && entities.length > Settings.Chunk_Processor.MAX_ENTITIES) {
             int toRemove = entities.length - Settings.Chunk_Processor.MAX_ENTITIES;
             int index = 0;
             while (toRemove > 0 && index < entities.length) {
@@ -282,7 +270,7 @@ public class ChunkListener implements Listener {
                 }
             }
         }
-        if (tiles.length > Settings.Chunk_Processor.MAX_TILES) {
+        if (Settings.Chunk_Processor.MAX_TILES >= 0 && tiles.length > Settings.Chunk_Processor.MAX_TILES) {
             if (unload) {
                 cleanChunk(chunk);
                 return true;

@@ -300,6 +300,12 @@ public class SinglePlotArea extends GridPlotWorld {
         return pid == null ? null : getPlotAbs(pid);
     }
 
+    @Override
+    public boolean contains(final @NonNull Location location) {
+        // The area is called "*", but every plot has its own world named after the plot id
+        return isSinglePlotWorld(location.getWorldName()) || super.contains(location);
+    }
+
     public boolean addPlot(@NonNull Plot plot) {
         plot = adapt(plot);
         return super.addPlot(plot);

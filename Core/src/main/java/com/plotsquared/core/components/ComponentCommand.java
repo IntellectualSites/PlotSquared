@@ -27,7 +27,6 @@ import com.plotsquared.core.plot.PlotInventory;
 
 @CommandDeclaration(command = "components",
         permission = "plots.components",
-        description = "Open the component preset GUI",
         usage = "/plot components",
         category = CommandCategory.APPEARANCE,
         requiredType = RequiredType.PLAYER)

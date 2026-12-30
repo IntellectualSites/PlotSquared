@@ -26,6 +26,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 import javax.annotation.Nullable;
 
+// Keep javax.annotation.Nullable here: Guice reads it at runtime and the Checker Framework is not part of the plugin jar
 public interface ProgressSubscriberFactory {
 
     @NonNull ProgressSubscriber create();

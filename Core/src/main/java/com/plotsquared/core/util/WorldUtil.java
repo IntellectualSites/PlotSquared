@@ -117,7 +117,7 @@ public abstract class WorldUtil {
      * @return Sign content (or an empty string array if the block is not a sign)
      * @deprecated May result in synchronous chunk loading
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public @NonNull
     abstract String[] getSignSynchronous(@NonNull Location location);
 
@@ -177,7 +177,7 @@ public abstract class WorldUtil {
     public abstract void getBiome(@NonNull String world, int x, int z, @NonNull Consumer<BiomeType> result);
 
     /**
-     * Get the biome in a given chunk, asynchronously
+     * Get the biome in a given chunk, synchronously
      *
      * @param world World
      * @param x     Chunk X coordinate
@@ -185,7 +185,7 @@ public abstract class WorldUtil {
      * @return Biome
      * @deprecated Use {@link #getBiome(String, int, int, Consumer)}
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public @NonNull
     abstract BiomeType getBiomeSynchronous(@NonNull String world, int x, int z);
 
@@ -211,7 +211,7 @@ public abstract class WorldUtil {
      * @return Result
      * @deprecated Use {@link #getBlock(Location, Consumer)}
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public @NonNull
     abstract BlockState getBlockSynchronous(@NonNull Location location);
 
@@ -234,7 +234,7 @@ public abstract class WorldUtil {
      * @return Result
      * @deprecated Use {@link #getHighestBlock(String, int, int, IntConsumer)}
      */
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     @NonNegative
     public abstract int getHighestBlockSynchronous(@NonNull String world, int x, int z);
 

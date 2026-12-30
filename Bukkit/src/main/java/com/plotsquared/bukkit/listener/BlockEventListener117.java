@@ -76,12 +76,12 @@ public class BlockEventListener117 implements Listener {
                 area,
                 MiscInteractFlag.class,
                 true
-        ) || plot != null && (!plot.getFlag(MiscInteractFlag.class) || !plot.getFlag(SculkSensorInteractFlag.class))) {
+        ) || plot != null && !plot.getFlag(SculkSensorInteractFlag.class)) {
             if (plotPlayer != null) {
                 if (plot != null) {
                     if (!plot.isAdded(plotPlayer.getUUID())) {
-                        plot.debug(plotPlayer.getName() + " couldn't trigger sculk sensors because both " +
-                                "sculk-sensor-interact and misc-interact = false");
+                        plot.debug(plotPlayer.getName() + " couldn't trigger sculk sensors because " +
+                                "sculk-sensor-interact = false");
                         event.setCancelled(true);
                     }
                 }
@@ -92,15 +92,14 @@ public class BlockEventListener117 implements Listener {
                 if (plot != null) {
                     if (itemThrower == null && (itemThrower = item.getOwner()) == null) {
                         plot.debug(
-                                "A thrown item couldn't trigger sculk sensors because both sculk-sensor-interact and " +
-                                        "misc-interact = false and the item's owner could not be resolved.");
+                                "A thrown item couldn't trigger sculk sensors because sculk-sensor-interact = false " +
+                                        "and the item's owner could not be resolved.");
                         event.setCancelled(true);
                         return;
                     }
                     if (!plot.isAdded(itemThrower)) {
                         if (!plot.isAdded(itemThrower)) {
-                            plot.debug("A thrown item couldn't trigger sculk sensors because both sculk-sensor-interact and " +
-                                    "misc-interact = false");
+                            plot.debug("A thrown item couldn't trigger sculk sensors because sculk-sensor-interact = false");
                             event.setCancelled(true);
                         }
                     }

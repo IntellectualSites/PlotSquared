@@ -25,12 +25,13 @@ import com.plotsquared.core.plot.Plot;
 /**
  * Called after multiple plots were merged with another.
  *
+ * @see com.plotsquared.core.events.PlotMergeEvent
  * @since 6.2.0
  */
 public class PostPlotMergeEvent extends PlotPlayerEvent {
 
     /**
-     * Instantiate a new PlotMergedEvent.
+     * Instantiate a new PostPlotMergeEvent.
      *
      * @param plotPlayer The {@link PlotPlayer} that initiated the merge.
      * @param plot       The final merged plot.

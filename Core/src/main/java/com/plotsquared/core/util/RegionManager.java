@@ -32,10 +32,17 @@ import com.plotsquared.core.queue.BasicQueueCoordinator;
 import com.plotsquared.core.queue.GlobalBlockQueue;
 import com.plotsquared.core.queue.QueueCoordinator;
 import com.plotsquared.core.util.task.TaskManager;
+import com.sk89q.worldedit.WorldEditException;
+import com.sk89q.worldedit.entity.BaseEntity;
 import com.sk89q.worldedit.entity.Entity;
+import com.sk89q.worldedit.extent.Extent;
+import com.sk89q.worldedit.extent.NullExtent;
+import com.sk89q.worldedit.function.entity.ExtentEntityCopy;
 import com.sk89q.worldedit.function.pattern.Pattern;
 import com.sk89q.worldedit.math.BlockVector2;
 import com.sk89q.worldedit.math.BlockVector3;
+import com.sk89q.worldedit.math.Vector3;
+import com.sk89q.worldedit.math.transform.Identity;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.world.World;
@@ -49,6 +56,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
 public abstract class RegionManager {
@@ -78,6 +86,8 @@ public abstract class RegionManager {
     }
 
     /**
+     * Count the entities in a plot and all plots merged with it
+     * <br>
      * 0 = Entity
      * 1 = Animal
      * 2 = Monster
@@ -369,13 +379,56 @@ public abstract class RegionManager {
                     BlockVector3.at(cbx + bx, world1.getMinY(), cbz + bz),
                     BlockVector3.at(cbx + tx, world1.getMaxY(), cbz + tz)
             );
-            toQueue.addEntities(world1.getEntities(region));
+            final List<? extends Entity> entities = world1.getEntities(region);
+            copyEntities(entities, relX, relZ, toQueue);
             if (removeEntities) {
-                for (Entity entity : world1.getEntities(region)) {
+                for (Entity entity : entities) {
                     entity.remove();
                 }
             }
         });
+    }
+
+    /**
+     * Adds copies of entities to a queue, moved by an offset.
+     *
+     * @param entities entities to copy
+     * @param relX     x offset
+     * @param relZ     z offset
+     * @param toQueue  queue to add the copies to
+     * @since TODO
+     */
+    private void copyEntities(
+            final List<? extends Entity> entities,
+            final int relX,
+            final int relZ,
+            final QueueCoordinator toQueue
+    ) {
+        final Extent queueExtent = new NullExtent() {
+            @Override
+            public @Nullable Entity createEntity(final com.sk89q.worldedit.util.Location location, final BaseEntity state) {
+                // Passengers are saved together with their vehicle and have no data on their own
+                if (state.getNbtData() != null) {
+                    toQueue.setEntity(new QueuedEntity(location, state));
+                }
+                return null;
+            }
+        };
+        // Also moves positions stored in the NBT data, e.g. those of item frames and paintings
+        final ExtentEntityCopy copy = new ExtentEntityCopy(
+                Vector3.ZERO,
+                queueExtent,
+                Vector3.at(relX, 0, relZ),
+                new Identity()
+        );
+        for (final Entity entity : entities) {
+            try {
+                copy.apply(entity);
+            } catch (final WorldEditException | RuntimeException e) {
+                // A single broken entity must not prevent the others from being copied
+                LOGGER.error("Failed to copy entity at {}", entity.getLocation(), e);
+            }
+        }
     }
 
     /**
@@ -420,6 +473,35 @@ public abstract class RegionManager {
         });
         queue.setCompleteTask(whenDone);
         queue.enqueue();
+    }
+
+    /**
+     * Entity that doesn't exist in a world yet.
+     *
+     * @since TODO
+     */
+    private record QueuedEntity(com.sk89q.worldedit.util.Location getLocation, BaseEntity getState) implements Entity {
+
+        @Override
+        public boolean setLocation(final com.sk89q.worldedit.util.Location location) {
+            return false;
+        }
+
+        @Override
+        public Extent getExtent() {
+            return getLocation.getExtent();
+        }
+
+        @Override
+        public boolean remove() {
+            return false;
+        }
+
+        @Override
+        public <T> @Nullable T getFacet(final Class<? extends T> cls) {
+            return null;
+        }
+
     }
 
 }

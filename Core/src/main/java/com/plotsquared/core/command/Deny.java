@@ -106,7 +106,7 @@ public class Deny extends SubCommand {
                 );
             } else {
                 for (UUID uuid : uuids) {
-                    if (uuid == DBFunc.EVERYONE && !(
+                    if (DBFunc.EVERYONE.equals(uuid) && !(
                             player.hasPermission(Permission.PERMISSION_DENY_EVERYONE) || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_DENY))) {
                         player.sendMessage(
                                 TranslatableCaption.of("errors.invalid_player"),
@@ -135,13 +135,21 @@ public class Deny extends SubCommand {
                             );
                             continue;
                         }
-                        if (uuid != DBFunc.EVERYONE) {
+                        if (!DBFunc.EVERYONE.equals(uuid)) {
                             plot.removeMember(uuid);
                             plot.removeTrusted(uuid);
                         }
                         plot.addDenied(uuid);
                         this.eventDispatcher.callDenied(player, plot, uuid, true);
                         this.eventDispatcher.callPostDenied(player, plot, uuid, true, PlayerPlotAddRemoveEvent.Reason.COMMAND);
+                        player.sendMessage(
+                                TranslatableCaption.of("deny.denied_added"),
+                                PlotSquared.platform().playerManager().getUsernameCaption(uuid)
+                                        .thenApply(caption -> TagResolver.resolver(
+                                                "player",
+                                                Tag.inserting(caption.toComponent(player))
+                                        ))
+                        );
                         if (!uuid.equals(DBFunc.EVERYONE)) {
                             handleKick(PlotSquared.platform().playerManager().getPlayerIfExists(uuid), plot);
                         } else {
@@ -153,7 +161,6 @@ public class Deny extends SubCommand {
                         }
                     }
                 }
-                player.sendMessage(TranslatableCaption.of("deny.denied_added"));
             }
         });
 

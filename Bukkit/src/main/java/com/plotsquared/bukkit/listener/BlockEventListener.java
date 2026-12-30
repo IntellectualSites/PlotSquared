@@ -38,6 +38,7 @@ import com.plotsquared.core.plot.flag.implementations.CropGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.DisablePhysicsFlag;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
 import com.plotsquared.core.plot.flag.implementations.ExplosionFlag;
+import com.plotsquared.core.plot.flag.implementations.FrogspawnHatchFlag;
 import com.plotsquared.core.plot.flag.implementations.GrassGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.IceFormFlag;
 import com.plotsquared.core.plot.flag.implementations.IceMeltFlag;
@@ -47,6 +48,7 @@ import com.plotsquared.core.plot.flag.implementations.LeafDecayFlag;
 import com.plotsquared.core.plot.flag.implementations.LiquidFlowFlag;
 import com.plotsquared.core.plot.flag.implementations.MycelGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.PlaceFlag;
+import com.plotsquared.core.plot.flag.implementations.SnifferEggHatchFlag;
 import com.plotsquared.core.plot.flag.implementations.SnowFormFlag;
 import com.plotsquared.core.plot.flag.implementations.SnowMeltFlag;
 import com.plotsquared.core.plot.flag.implementations.SoilDryFlag;
@@ -228,7 +230,8 @@ public class BlockEventListener implements Listener {
             return;
         }
         Plot plot = area.getPlot(location);
-        if (plot != null) {
+        // Roads between merged plots stay protected until they are removed, otherwise their blocks could be farmed
+        if (plot != null && !area.isRoadBeingRemoved(location)) {
             BukkitPlayer plotPlayer = BukkitUtil.adapt(player);
             // == rather than <= as we only care about the "ground level" not being destroyed
             if (event.getBlock().getY() == area.getMinGenHeight()) {
@@ -288,7 +291,7 @@ public class BlockEventListener implements Listener {
         if (pp.hasPermission(Permission.PERMISSION_ADMIN_DESTROY_ROAD)) {
             return;
         }
-        if (this.worldEdit != null && pp.getAttribute("worldedit")) {
+        if (this.worldEdit != null && pp.getAttribute("worldedit") && pp.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
             if (player.getInventory().getItemInMainHand().getType() == Material
                     .getMaterial(this.worldEdit.getConfiguration().wandItem)) {
                 return;
@@ -387,7 +390,8 @@ public class BlockEventListener implements Listener {
                         if (plotPlayer.hasPermission(Permission.PERMISSION_ADMIN_INTERACT_ROAD)) {
                             return;
                         }
-                        if (this.worldEdit != null && plotPlayer.getAttribute("worldedit")) {
+                        if (this.worldEdit != null && plotPlayer.getAttribute("worldedit")
+                                && plotPlayer.hasPermission(Permission.PERMISSION_WORLDEDIT_BYPASS)) {
                             if (player.getInventory().getItemInMainHand().getType() == Material
                                     .getMaterial(this.worldEdit.getConfiguration().wandItem)) {
                                 return;
@@ -608,6 +612,25 @@ public class BlockEventListener implements Listener {
                 plot.debug("Coral could not dry because coral-dry = false");
                 event.setCancelled(true);
             }
+            return;
+        }
+        // Hatching removes the egg block, which fires a fade event before the entities are spawned
+        if (blockType == Material.FROGSPAWN) {
+            if (!plot.getFlag(FrogspawnHatchFlag.class)) {
+                plot.debug("Frogspawn could not hatch because frogspawn-hatch = false");
+                event.setCancelled(true);
+                // Unlike sniffer eggs, frogspawn doesn't try to hatch again after being cancelled.
+                // Placing it again schedules a new attempt, so it can still hatch once the flag is changed.
+                block.setType(Material.AIR, false);
+                block.setType(Material.FROGSPAWN);
+            }
+            return;
+        }
+        if (blockType == Material.SNIFFER_EGG) {
+            if (!plot.getFlag(SnifferEggHatchFlag.class)) {
+                plot.debug("Sniffer egg could not hatch because sniffer-egg-hatch = false");
+                event.setCancelled(true);
+            }
         }
     }
 
@@ -732,13 +755,13 @@ public class BlockEventListener implements Listener {
                 <-----O-----> x
              */
             if (BukkitUtil.adapt(location.clone().add(-1, 0, 1)  /* A */).getPlot() != null
-                    || BukkitUtil.adapt(location.clone().add(1, 0, 0)   /* B */).getPlot() != null
+                    || BukkitUtil.adapt(location.clone().add(0, 0, 1)   /* B */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(1, 0, 1)   /* C */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(-1, 0, 0)  /* D */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(1, 0, 0)   /* E */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(-1, 0, -1) /* F */).getPlot() != null
                     || BukkitUtil.adapt(location.clone().add(0, 0, -1)  /* G */).getPlot() != null
-                    || BukkitUtil.adapt(location.clone().add(1, 0, 1)   /* H */).getPlot() != null) {
+                    || BukkitUtil.adapt(location.clone().add(1, 0, -1)  /* H */).getPlot() != null) {
                 event.setCancelled(true);
             }
         }
@@ -761,11 +784,24 @@ public class BlockEventListener implements Listener {
         }
 
         Plot plot = location.getOwnedPlot();
-        if (plot == null || !plot.getFlag(CropGrowFlag.class)) {
-            if (plot != null) {
-                plot.debug("Crop grow event was cancelled because crop-grow = false");
-            }
+
+        if (plot == null) {
             event.setCancelled(true);
+            return;
+        }
+
+        switch (block.getType()) {
+            case VINE:
+                if (!plot.getFlag(VineGrowFlag.class)) {
+                    plot.debug("Vine could not grow because vine-grow = false");
+                    event.setCancelled(true);
+                }
+                break;
+            default:
+                if (!plot.getFlag(CropGrowFlag.class)) {
+                    plot.debug("Crop grow event was cancelled because crop-grow = false");
+                    event.setCancelled(true);
+                }
         }
     }
 
@@ -875,6 +911,16 @@ public class BlockEventListener implements Listener {
             return;
         }
         Material type = event.getItem().getType();
+        if (org.bukkit.Tag.ITEMS_BOATS.isTagged(type) || type.name().endsWith("MINECART")) {
+            // Players need a permission to place vehicles on roads, dispensers must not bypass it
+            if (event.getBlock().getType() == Material.DISPENSER) {
+                BlockFace targetFace = ((Dispenser) event.getBlock().getBlockData()).getFacing();
+                if (BukkitUtil.adapt(event.getBlock().getRelative(targetFace).getLocation()).isPlotRoad()) {
+                    event.setCancelled(true);
+                }
+            }
+            return;
+        }
         switch (type.toString()) {
             case "SHULKER_BOX", "WHITE_SHULKER_BOX", "ORANGE_SHULKER_BOX", "MAGENTA_SHULKER_BOX", "LIGHT_BLUE_SHULKER_BOX",
                     "YELLOW_SHULKER_BOX", "LIME_SHULKER_BOX", "PINK_SHULKER_BOX", "GRAY_SHULKER_BOX", "LIGHT_GRAY_SHULKER_BOX",

@@ -30,6 +30,7 @@ import com.plotsquared.core.plot.flag.implementations.BlockedCmdsFlag;
 import com.plotsquared.core.plot.flag.implementations.BreakFlag;
 import com.plotsquared.core.plot.flag.implementations.ChatFlag;
 import com.plotsquared.core.plot.flag.implementations.ConcreteHardenFlag;
+import com.plotsquared.core.plot.flag.implementations.CopperGolemTransformFlag;
 import com.plotsquared.core.plot.flag.implementations.CopperOxideFlag;
 import com.plotsquared.core.plot.flag.implementations.CoralDryFlag;
 import com.plotsquared.core.plot.flag.implementations.CropGrowFlag;
@@ -52,6 +53,7 @@ import com.plotsquared.core.plot.flag.implementations.FishingFlag;
 import com.plotsquared.core.plot.flag.implementations.FlyFlag;
 import com.plotsquared.core.plot.flag.implementations.ForcefieldFlag;
 import com.plotsquared.core.plot.flag.implementations.GamemodeFlag;
+import com.plotsquared.core.plot.flag.implementations.FrogspawnHatchFlag;
 import com.plotsquared.core.plot.flag.implementations.GrassGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.GreetingFlag;
 import com.plotsquared.core.plot.flag.implementations.GuestGamemodeFlag;
@@ -100,6 +102,7 @@ import com.plotsquared.core.plot.flag.implementations.PvpFlag;
 import com.plotsquared.core.plot.flag.implementations.RedstoneFlag;
 import com.plotsquared.core.plot.flag.implementations.SculkSensorInteractFlag;
 import com.plotsquared.core.plot.flag.implementations.ServerPlotFlag;
+import com.plotsquared.core.plot.flag.implementations.SnifferEggHatchFlag;
 import com.plotsquared.core.plot.flag.implementations.SnowFormFlag;
 import com.plotsquared.core.plot.flag.implementations.SnowMeltFlag;
 import com.plotsquared.core.plot.flag.implementations.SoilDryFlag;
@@ -165,6 +168,7 @@ public final class GlobalFlagContainer extends FlagContainer {
         this.addFlag(ExplosionFlag.EXPLOSION_FALSE);
         this.addFlag(FishingFlag.FISHING_FALSE);
         this.addFlag(ForcefieldFlag.FORCEFIELD_FALSE);
+        this.addFlag(FrogspawnHatchFlag.FROGSPAWN_HATCH_TRUE);
         this.addFlag(GrassGrowFlag.GRASS_GROW_TRUE);
         this.addFlag(HangingBreakFlag.HANGING_BREAK_FALSE);
         this.addFlag(HangingPlaceFlag.HANGING_PLACE_FALSE);
@@ -198,6 +202,7 @@ public final class GlobalFlagContainer extends FlagContainer {
         this.addFlag(PvpFlag.PVP_FALSE);
         this.addFlag(RedstoneFlag.REDSTONE_TRUE);
         this.addFlag(ServerPlotFlag.SERVER_PLOT_FALSE);
+        this.addFlag(SnifferEggHatchFlag.SNIFFER_EGG_HATCH_TRUE);
         this.addFlag(SnowFormFlag.SNOW_FORM_FALSE);
         this.addFlag(SnowMeltFlag.SNOW_MELT_TRUE);
         this.addFlag(SoilDryFlag.SOIL_DRY_FALSE);
@@ -213,6 +218,7 @@ public final class GlobalFlagContainer extends FlagContainer {
         this.addFlag(ProjectilesFlag.PROJECTILES_FALSE);
         this.addFlag(WindChargeFlag.WIND_CHARGE_FALSE);
         this.addFlag(WeavingDeathPlace.WEAVING_DEATH_PLACE_FALSE);
+        this.addFlag(CopperGolemTransformFlag.COPPER_GOLEM_TRANSFORM_FALSE);
 
         // Double flags
         this.addFlag(PriceFlag.PRICE_NOT_BUYABLE);

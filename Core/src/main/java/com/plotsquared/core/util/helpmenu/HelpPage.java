@@ -30,15 +30,22 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class HelpPage {
 
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
     private final List<HelpObject> helpObjects;
     private final TagResolver pageHeaderResolver;
+    private final String baseCommand;
+    private final int currentPage;
+    private final int maxPages;
 
     public HelpPage(CommandCategory category, int currentPage, int maxPages) {
         this.helpObjects = new ArrayList<>();
+        this.baseCommand = "/plot help " + (category == null ? "all" : category.name().toLowerCase(Locale.ENGLISH));
+        this.currentPage = currentPage;
+        this.maxPages = maxPages;
         this.pageHeaderResolver = TagResolver.builder()
                 .tag("category", Tag.inserting(Component.text(category == null ? "ALL" : category.name())))
                 .tag("current", Tag.inserting(Component.text(currentPage + 1)))
@@ -50,19 +57,17 @@ public class HelpPage {
         if (this.helpObjects.size() < 1) {
             player.sendMessage(TranslatableCaption.of("help.no_permission"));
         } else {
-            TagResolver contentResolver = TagResolver.builder()
-                    .tag("header", Tag.inserting(TranslatableCaption.of("help.help_header").toComponent(player)))
-                    .tag("page_header", Tag.inserting(MINI_MESSAGE.deserialize(
+            Component content = ComponentHelper.joinLines(List.of(
+                    TranslatableCaption.of("help.help_header").toComponent(player),
+                    MINI_MESSAGE.deserialize(
                             TranslatableCaption.of("help.help_page_header").getComponent(player),
                             pageHeaderResolver
-                    )))
-                    .tag("help_objects", Tag.inserting(ComponentHelper.join(this.helpObjects, Component.text("\n"))))
-                    .tag("footer", Tag.inserting(TranslatableCaption.of("help.help_footer").toComponent(player)))
-                    .build();
-            player.sendMessage(
-                    StaticCaption.of("<header>\n<page_header>\n<help_objects>\n<footer>"),
-                    contentResolver
-            );
+                    ),
+                    ComponentHelper.join(this.helpObjects, Component.newline()).asComponent(),
+                    ComponentHelper.pageTurn(player, this.baseCommand, this.currentPage + 1, this.maxPages + 1),
+                    TranslatableCaption.of("help.help_footer").toComponent(player)
+            ));
+            player.sendMessage(StaticCaption.of("<content>"), TagResolver.resolver("content", Tag.inserting(content)));
         }
     }
 

@@ -74,7 +74,8 @@ public class BukkitCommand implements CommandExecutor, TabCompleter {
         Collection<com.plotsquared.core.command.Command> objects =
                 MainCommand.getInstance().tab(player, args, label.endsWith(" "));
         if (objects == null) {
-            return null;
+            // Returning null would make the server suggest player names
+            return List.of();
         }
         List<String> result = new ArrayList<>();
         for (com.plotsquared.core.command.Command o : objects) {

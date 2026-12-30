@@ -21,6 +21,15 @@ package com.plotsquared.core.events;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 
+/**
+ * Called when a player enters a plot, regardless of whether the plot is claimed.
+ * <p>
+ * This event can't be cancelled. It isn't fired for players who can't enter the plot because they are denied from it. It is
+ * also fired for the players inside a plot if the plot is unclaimed or its flags change, after a {@link PlayerLeavePlotEvent}.
+ * </p>
+ *
+ * @see PlayerLeavePlotEvent
+ */
 public class PlayerEnterPlotEvent extends PlotPlayerEvent {
 
     /**

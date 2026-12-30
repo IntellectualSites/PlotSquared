@@ -21,7 +21,6 @@ package com.plotsquared.core.permissions;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Permission class.
@@ -142,7 +141,7 @@ public enum Permission implements ComponentLike {
     PERMISSION_TARGET("plots.target"),
     PERMISSION_TEMPLATE("plots.template"),
     PERMISSION_TEMPLATE_IMPORT("plots.template.import"),
-    PERMISSION_TEMPLATE_EXPORT("plots.template.import"),
+    PERMISSION_TEMPLATE_EXPORT("plots.template.export"),
     PERMISSION_FLAG_REMOVE("plots.flag.remove"),
     PERMISSION_FLAG_ADD("plots.flag.add"),
     PERMISSION_FLAG_LIST("plots.flag.list"),
@@ -200,6 +199,7 @@ public enum Permission implements ComponentLike {
     PERMISSION_BACKUP_SAVE("plots.backup.save"),
     PERMISSION_BACKUP_LIST("plots.backup.list"),
     PERMISSION_BACKUP_LOAD("plots.backup.load"),
+    PERMISSION_BACKUP_BYPASS("plots.backup.bypass"),
     PERMISSION_ADMIN_BACKUP_OTHER("plots.admin.backup.other"),
     PERMISSION_ADMIN_ALLOW_UNSAFE("plots.admin.unsafe"),
     PERMISSION_ADMIN_DEBUG_OTHER("plots.admin.debug.other"),
@@ -226,7 +226,7 @@ public enum Permission implements ComponentLike {
     }
 
     @Override
-    public @NotNull Component asComponent() {
+    public @NonNull Component asComponent() {
         return Component.text(text);
     }
 

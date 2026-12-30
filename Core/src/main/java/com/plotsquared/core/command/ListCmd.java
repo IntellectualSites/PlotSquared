@@ -33,6 +33,7 @@ import com.plotsquared.core.plot.flag.implementations.DoneFlag;
 import com.plotsquared.core.plot.flag.implementations.PriceFlag;
 import com.plotsquared.core.plot.flag.implementations.ServerPlotFlag;
 import com.plotsquared.core.plot.world.PlotAreaManager;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.PlayerManager;
@@ -79,7 +80,8 @@ public class ListCmd extends SubCommand {
         this.econHandler = econHandler;
     }
 
-    private String[] getArgumentList(PlotPlayer<?> player) {
+    @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
         List<String> args = new ArrayList<>();
         if (this.econHandler != null && player.hasPermission(Permission.PERMISSION_LIST_FOR_SALE)) {
             args.add("forsale");
@@ -92,6 +94,9 @@ public class ListCmd extends SubCommand {
         }
         if (player.hasPermission(Permission.PERMISSION_LIST_WORLD)) {
             args.add("world");
+        }
+        if (player.hasPermission(Permission.PERMISSION_LIST_AREA)) {
+            args.add("area");
         }
         if (player.hasPermission(Permission.PERMISSION_LIST_TOP)) {
             args.add("top");
@@ -117,13 +122,30 @@ public class ListCmd extends SubCommand {
         if (player.hasPermission(Permission.PERMISSION_LIST_FUZZY)) {
             args.add("fuzzy <search...>");
         }
-        return args.toArray(new String[args.size()]);
+        return args;
+    }
+
+    @Override
+    protected String formatArguments(final String arguments) {
+        return "<" + arguments + "> [#]";
     }
 
     public void noArgs(PlotPlayer<?> player) {
+        final List<String> arguments = getAvailableArguments(player);
+        if (arguments.isEmpty()) {
+            sendUsage(player);
+            return;
+        }
+        final List<Component> values = new ArrayList<>();
+        for (final String argument : arguments) {
+            final String command = "/plot list " + argument;
+            values.add(argument.contains("<")
+                    ? ComponentHelper.suggestCommand(Component.text(argument), command)
+                    : ComponentHelper.runCommand(Component.text(argument), command));
+        }
         player.sendMessage(
                 TranslatableCaption.of("commandconfig.subcommand_set_options_header"),
-                TagResolver.resolver("values", Tag.inserting(Component.text(Arrays.toString(getArgumentList(player)))))
+                TagResolver.resolver("values", Tag.selfClosingInserting(ComponentHelper.join(values, Component.text(", "))))
         );
     }
 
@@ -157,16 +179,18 @@ public class ListCmd extends SubCommand {
 
         final Consumer<PlotQuery> plotConsumer = query -> {
             if (query == null) {
+                final List<String> suggestions = new ArrayList<>(List.of("mine", "shared", "world", "all"));
+                suggestions.retainAll(getAvailableArguments(player));
+                if (suggestions.isEmpty()) {
+                    noArgs(player);
+                    return;
+                }
+                final String suggestion = new StringComparison<>(args[0], suggestions).getBestMatch();
                 player.sendMessage(
                         TranslatableCaption.of("commandconfig.did_you_mean"),
                         TagResolver.resolver(
                                 "value",
-                                Tag.inserting(Component.text(
-                                        new StringComparison<>(
-                                                args[0],
-                                                new String[]{"mine", "shared", "world", "all"}
-                                        ).getBestMatch()
-                                ))
+                                Tag.selfClosingInserting(ComponentHelper.runCommand(Component.text(suggestion), "/plot list " + suggestion))
                         )
                 );
                 return;
@@ -314,7 +338,7 @@ public class ListCmd extends SubCommand {
                     );
                     return false;
                 }
-                if (this.econHandler.isSupported()) {
+                if (!this.econHandler.isSupported()) {
                     break;
                 }
                 plotConsumer.accept(PlotQuery.newQuery().allPlots().thatPasses(plot -> plot.getFlag(PriceFlag.class) > 0));
@@ -340,7 +364,7 @@ public class ListCmd extends SubCommand {
                 if (args.length < (page == -1 ? 2 : 3)) {
                     player.sendMessage(
                             TranslatableCaption.of("commandconfig.command_syntax"),
-                            TagResolver.resolver("value", Tag.inserting(Component.text("/plot list fuzzy <search...> [#]")))
+                            TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand("/plot list fuzzy <search...> [#]")))
                     );
                     return false;
                 }
@@ -411,6 +435,10 @@ public class ListCmd extends SubCommand {
     }
 
     public void displayPlots(final PlotPlayer<?> player, List<Plot> plots, int pageSize, int page, String[] args) {
+        // Keep the search term when turning the page, but not the current page number
+        final String[] searchArgs = args.length > 1 && MathMan.isInteger(args[args.length - 1])
+                ? Arrays.copyOf(args, args.length - 1)
+                : args;
         // Header
         plots.removeIf(plot -> !plot.isBasePlot());
         this.paginate(player, plots, pageSize, page, new RunnableVal3<>() {
@@ -439,11 +467,11 @@ public class ListCmd extends SubCommand {
                 TagResolver.Builder finalResolver = TagResolver.builder();
                 finalResolver.tag(
                         "command_tp",
-                        Tag.preProcessParsed("/plot visit " + plot.getArea() + ";" + plot.getId())
+                        Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot visit " + plot.getArea() + ";" + plot.getId()))
                 );
                 finalResolver.tag(
                         "command_info",
-                        Tag.preProcessParsed("/plot info " + plot.getArea() + ";" + plot.getId())
+                        Tag.preProcessParsed(ComponentHelper.visibleCommand("/plot info " + plot.getArea() + ";" + plot.getId()))
                 );
                 finalResolver.tag("hover_info", Tag.inserting(
                         Component.text()
@@ -521,11 +549,14 @@ public class ListCmd extends SubCommand {
                 caption.set(TranslatableCaption.of("info.plot_list_item"));
                 caption.setTagResolvers(finalResolver.build());
             }
-        }, "/plot list " + args[0], TranslatableCaption.of("list.plot_list_header_paged"));
+        }, "/plot list " + String.join(" ", searchArgs), TranslatableCaption.of("list.plot_list_header_paged"));
     }
 
     @Override
     public Collection<Command> tab(PlotPlayer<?> player, String[] args, boolean space) {
+        if (isPastFirstArgument(args, space)) {
+            return Collections.emptyList();
+        }
         final List<String> completions = new LinkedList<>();
         if (this.econHandler.isSupported() && player.hasPermission(Permission.PERMISSION_LIST_FOR_SALE)) {
             completions.add("forsale");
@@ -537,7 +568,14 @@ public class ListCmd extends SubCommand {
             completions.add("shared");
         }
         if (player.hasPermission(Permission.PERMISSION_LIST_WORLD)) {
-            completions.addAll(PlotSquared.platform().worldManager().getWorlds());
+            for (final String world : PlotSquared.platform().worldManager().getWorlds()) {
+                if (player.hasPermission(Permission.PERMISSION_LIST_WORLD_NAME.format(world))) {
+                    completions.add(world);
+                }
+            }
+        }
+        if (player.hasPermission(Permission.PERMISSION_LIST_AREA)) {
+            completions.add("area");
         }
         if (player.hasPermission(Permission.PERMISSION_LIST_TOP)) {
             completions.add("top");

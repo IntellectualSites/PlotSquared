@@ -53,7 +53,7 @@ public enum PlotAreaTerrainType {
         return Optional.ofNullable(types.get(typeString.toLowerCase()));
     }
 
-    @Deprecated
+    @Deprecated(since = "5.10.0")
     public static Optional<PlotAreaTerrainType> fromLegacyInt(int typeId) {
         if (typeId < 0 || typeId >= values().length) {
             return Optional.empty();

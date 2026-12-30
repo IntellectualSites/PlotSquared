@@ -40,6 +40,8 @@ import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -47,9 +49,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 /**
  * PlotSquared command class.
@@ -185,7 +184,7 @@ public class MainCommand extends Command {
                 @Override
                 public void run(final Command cmd, final Runnable success, final Runnable failure) {
                     if (cmd.hasConfirmation(player)) {
-                        CmdConfirm.addPending(player, cmd.getUsage(), () -> {
+                        CmdConfirm.addPending(player, cmd.getUsage(player), () -> {
                             PlotArea area = player.getApplicablePlotArea();
                             if (area != null && econHandler.isEnabled(area) && !player.hasPermission(Permission.PERMISSION_ADMIN_BYPASS_ECON)) {
                                 PlotExpression priceEval =
@@ -285,7 +284,7 @@ public class MainCommand extends Command {
 
     private CompletableFuture<Optional<CommandExecutionData>> preparePlotArgument(
             @Nullable Plot newPlot,
-            @Nonnull CommandExecutionData data,
+            @NonNull CommandExecutionData data,
             @Nullable PlotArea area
     ) {
         if (newPlot == null) {
@@ -320,7 +319,7 @@ public class MainCommand extends Command {
                 });
     }
 
-    private Optional<CommandExecutionData> prepareFlagArgument(@Nonnull CommandExecutionData data, @Nonnull PlotArea area) {
+    private Optional<CommandExecutionData> prepareFlagArgument(@NonNull CommandExecutionData data, @NonNull PlotArea area) {
         if (data.args().length >= 2 && !data.args()[0].isEmpty() && data.args()[0].charAt(0) == '-') {
             if ("f".equals(data.args()[0].substring(1))) {
                 return Optional.of(new CommandExecutionData(
@@ -347,7 +346,7 @@ public class MainCommand extends Command {
         return future;
     }
 
-    private @Nonnull RunnableVal3<Command, Runnable, Runnable> createForcedConfirmation(@Nonnull PlotPlayer<?> player,
+    private @NonNull RunnableVal3<Command, Runnable, Runnable> createForcedConfirmation(@NonNull PlotPlayer<?> player,
                                                                                         @Nullable PlotArea area) {
         return new RunnableVal3<>() {
             @Override
@@ -370,7 +369,7 @@ public class MainCommand extends Command {
         };
     }
 
-    private @Nonnull TemporaryCommandMeta setCommandScope(@Nonnull PlotPlayer<?> player, @Nonnull TemporaryCommandMeta commandMeta) {
+    private @NonNull TemporaryCommandMeta setCommandScope(@NonNull PlotPlayer<?> player, @NonNull TemporaryCommandMeta commandMeta) {
         Objects.requireNonNull(commandMeta.location());
         Objects.requireNonNull(commandMeta.plot());
         Location location;
@@ -388,7 +387,7 @@ public class MainCommand extends Command {
         return new TemporaryCommandMeta(location, plot);
     }
 
-    private void resetCommandScope(@Nonnull PlotPlayer<?> player, @Nonnull TemporaryCommandMeta commandMeta) {
+    private void resetCommandScope(@NonNull PlotPlayer<?> player, @NonNull TemporaryCommandMeta commandMeta) {
         try (final MetaDataAccess<Location> locationMetaDataAccess
                      = player.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_LOCATION)) {
             if (commandMeta.location() == null) {
@@ -407,9 +406,9 @@ public class MainCommand extends Command {
         }
     }
 
-    private record CommandExecutionData(@Nonnull PlotPlayer<?> player, @Nonnull String[] args,
-                    @Nonnull RunnableVal3<Command, Runnable, Runnable> confirm,
-                    @Nonnull RunnableVal2<Command, CommandResult> whenDone,
+    private record CommandExecutionData(@NonNull PlotPlayer<?> player, String @NonNull [] args,
+                    @NonNull RunnableVal3<Command, Runnable, Runnable> confirm,
+                    @NonNull RunnableVal2<Command, CommandResult> whenDone,
                     @Nullable TemporaryCommandMeta postCommandData) {}
 
     private record TemporaryCommandMeta(@Nullable Location location, @Nullable Plot plot) {}

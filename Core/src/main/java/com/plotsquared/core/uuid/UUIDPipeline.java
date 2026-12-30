@@ -30,6 +30,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -94,12 +95,12 @@ public class UUIDPipeline {
     }
 
     /**
-     * Get a copy of the service list
+     * Get an immutable copy of the service list. Services registered afterwards are not included.
      *
-     * @return Copy of service list
+     * @return Immutable copy of the service list
      */
-    public @NonNull List<@NonNull UUIDService> getServiceListInstance() {
-        return Collections.unmodifiableList(this.serviceList);
+    public @NonNull @Unmodifiable List<@NonNull UUIDService> getServiceListInstance() {
+        return List.copyOf(this.serviceList);
     }
 
     /**

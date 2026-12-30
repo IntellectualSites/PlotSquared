@@ -40,29 +40,15 @@ public class SingleWorldListener implements Listener {
         /* ReflectionUtils.RefClass classCraftChunk = getRefClass("{cb}.CraftChunk");
         ReflectionUtils.RefClass classChunkAccess = getRefClass("net.minecraft.world.level.chunk.IChunkAccess");
         this.methodSetUnsaved = classChunkAccess.getMethod("a", boolean.class).getRealMethod();
-        try {
-            this.methodGetHandleChunk = classCraftChunk.getMethod("getHandle").getRealMethod();
-        } catch (NoSuchMethodException ignored) {
-            try {
-                String chunkStatus = MinecraftVersion.current().isOlderThan(MinecraftVersion.TRICKY_TRIALS)
-                        ? "net.minecraft.world.level.chunk" + ".ChunkStatus"
-                        : "net.minecraft.world.level.chunk.status.ChunkStatus";
-                ReflectionUtils.RefClass classChunkStatus = getRefClass(chunkStatus);
-                this.objChunkStatusFull = classChunkStatus.getRealClass().getField("n").get(null);
-                this.methodGetHandleChunk = classCraftChunk
-                        .getMethod("getHandle", classChunkStatus.getRealClass())
-                        .getRealMethod();
-            } catch (NoSuchMethodException ex) {
-                throw new RuntimeException(ex);
-            }
-        } */
+        ReflectionUtils.RefClass classChunkStatus = getRefClass("net.minecraft.world.level.chunk.status.ChunkStatus");
+        this.objChunkStatusFull = classChunkStatus.getRealClass().getField("n").get(null);
+        this.methodGetHandleChunk = classCraftChunk.getMethod("getHandle", classChunkStatus.getRealClass()).getRealMethod();
+        */
     }
 
     public void markChunkAsClean(Chunk chunk) {
         /* try {
-            Object nmsChunk = objChunkStatusFull != null
-                    ? this.methodGetHandleChunk.invoke(chunk, objChunkStatusFull)
-                    : this.methodGetHandleChunk.invoke(chunk);
+            Object nmsChunk = this.methodGetHandleChunk.invoke(chunk, objChunkStatusFull);
             methodSetUnsaved.invoke(nmsChunk, false);
         } catch (Throwable e) {
             e.printStackTrace();

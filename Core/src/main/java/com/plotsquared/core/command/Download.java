@@ -42,6 +42,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @CommandDeclaration(usage = "/plot download [schem | world]",
@@ -51,6 +52,11 @@ import java.util.stream.Collectors;
         requiredType = RequiredType.NONE,
         permission = "plots.download")
 public class Download extends SubCommand {
+
+    private static final Map<String, Permission> ARGUMENTS = Map.of(
+            "schem", Permission.PERMISSION_DOWNLOAD,
+            "world", Permission.PERMISSION_DOWNLOAD_WORLD
+    );
 
     private final PlotAreaManager plotAreaManager;
     private final PlotUploader plotUploader;
@@ -153,15 +159,19 @@ public class Download extends SubCommand {
     }
 
     @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return filterArguments(player, ARGUMENTS);
+    }
+
+    @Override
+    protected String formatArguments(final String arguments) {
+        return "[" + arguments + "]";
+    }
+
+    @Override
     public Collection<Command> tab(final PlotPlayer<?> player, final String[] args, final boolean space) {
         if (args.length == 1) {
-            final List<String> completions = new LinkedList<>();
-            if (player.hasPermission(Permission.PERMISSION_DOWNLOAD)) {
-                completions.add("schem");
-            }
-            if (player.hasPermission(Permission.PERMISSION_DOWNLOAD_WORLD)) {
-                completions.add("world");
-            }
+            final List<String> completions = getAvailableArguments(player);
             final List<Command> commands = completions.stream().filter(completion -> completion
                             .toLowerCase()
                             .startsWith(args[0].toLowerCase()))

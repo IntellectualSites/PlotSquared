@@ -28,6 +28,8 @@ import com.plotsquared.core.events.Result;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.ComponentHelper;
+import com.plotsquared.core.util.EconHandler;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.TabCompletions;
@@ -41,6 +43,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeoutException;
@@ -53,11 +56,13 @@ import java.util.concurrent.TimeoutException;
 public class Trust extends Command {
 
     private final EventDispatcher eventDispatcher;
+    private final EconHandler econHandler;
 
     @Inject
-    public Trust(final @NonNull EventDispatcher eventDispatcher) {
+    public Trust(final @NonNull EventDispatcher eventDispatcher, final @NonNull EconHandler econHandler) {
         super(MainCommand.getInstance(), true);
         this.eventDispatcher = eventDispatcher;
+        this.econHandler = econHandler;
     }
 
     @Override
@@ -77,7 +82,7 @@ public class Trust extends Command {
         );
 
         checkTrue(args.length == 1, TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(Component.text(getUsage())))
+                TagResolver.resolver("value", Tag.selfClosingInserting(ComponentHelper.suggestCommand(getUsage(player))))
         );
 
         final CompletableFuture<Boolean> future = new CompletableFuture<>();
@@ -102,7 +107,7 @@ public class Trust extends Command {
                 int size = currentPlot.getTrusted().size() + currentPlot.getMembers().size();
                 while (iterator.hasNext()) {
                     UUID uuid = iterator.next();
-                    if (uuid == DBFunc.EVERYONE && !(
+                    if (DBFunc.EVERYONE.equals(uuid) && !(
                             player.hasPermission(Permission.PERMISSION_TRUST_EVERYONE) || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_TRUST))) {
                         player.sendMessage(
                                 TranslatableCaption.of("errors.invalid_player"),
@@ -151,6 +156,10 @@ public class Trust extends Command {
                     );
                     return;
                 }
+                final double price = CommandPrice.get(this.econHandler, player, currentPlot, "trust");
+                if (!CommandPrice.checkAffordable(this.econHandler, player, price * uuids.size())) {
+                    return;
+                }
                 // Success
                 confirm.run(
                         this, () -> {
@@ -165,7 +174,7 @@ public class Trust extends Command {
                                     return;
                                 }
 
-                                if (uuid != DBFunc.EVERYONE) {
+                                if (!DBFunc.EVERYONE.equals(uuid)) {
                                     if (!currentPlot.removeMember(uuid)) {
                                         if (currentPlot.getDenied().contains(uuid)) {
                                             currentPlot.removeDenied(uuid);
@@ -173,6 +182,7 @@ public class Trust extends Command {
                                     }
                                 }
                                 currentPlot.addTrusted(uuid);
+                                CommandPrice.withdraw(this.econHandler, player, price);
                                 this.eventDispatcher.callTrusted(player, currentPlot, uuid, true);
                                 this.eventDispatcher.callPostTrusted(
                                         player,
@@ -181,7 +191,14 @@ public class Trust extends Command {
                                         false,
                                         PlayerPlotAddRemoveEvent.Reason.COMMAND
                                 );
-                                player.sendMessage(TranslatableCaption.of("trusted.trusted_added"));
+                                player.sendMessage(
+                                        TranslatableCaption.of("trusted.trusted_added"),
+                                        PlotSquared.platform().playerManager().getUsernameCaption(uuid)
+                                                .thenApply(caption -> TagResolver.resolver(
+                                                        "player",
+                                                        Tag.inserting(caption.toComponent(player))
+                                                ))
+                                );
                             }
                         }, null
                 );
@@ -190,6 +207,14 @@ public class Trust extends Command {
                 }
         );
         return CompletableFuture.completedFuture(true);
+    }
+
+    @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return player.hasPermission(Permission.PERMISSION_TRUST_EVERYONE)
+                || player.hasPermission(Permission.PERMISSION_ADMIN_COMMAND_TRUST)
+                ? List.of("player", "*")
+                : List.of("player");
     }
 
     @Override

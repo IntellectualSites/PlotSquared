@@ -28,6 +28,7 @@ import com.plotsquared.core.exception.PlotSquaredException;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
 import net.kyori.adventure.text.Component;
@@ -51,7 +52,6 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 @CommandDeclaration(command = "backup",
         usage = "/plot backup <save | list | load>",
@@ -70,12 +70,9 @@ public final class Backup extends Command {
         this.backupManager = backupManager;
     }
 
-    private static boolean sendMessage(PlotPlayer<?> player) {
-        player.sendMessage(
-                TranslatableCaption.of("commandconfig.command_syntax"),
-                TagResolver.resolver("value", Tag.inserting(Component.text("/plot backup <save | list | load>")))
-        );
-        return true;
+    @Override
+    protected List<String> getAvailableArguments(final PlotPlayer<?> player) {
+        return getAvailableSubCommands(player);
     }
 
     @Override
@@ -86,7 +83,8 @@ public final class Backup extends Command {
     ) throws CommandException {
         if (args.length == 0 || !Arrays.asList("save", "list", "load")
                 .contains(args[0].toLowerCase(Locale.ENGLISH))) {
-            return CompletableFuture.completedFuture(sendMessage(player));
+            sendUsage(player);
+            return CompletableFuture.completedFuture(true);
         }
         return super.execute(player, args, confirm, whenDone);
     }
@@ -94,11 +92,10 @@ public final class Backup extends Command {
     @Override
     public Collection<Command> tab(PlotPlayer<?> player, String[] args, boolean space) {
         if (args.length == 1) {
-            return Stream.of("save", "list", "load")
-                    .filter(value -> value.startsWith(args[0].toLowerCase(Locale.ENGLISH)))
-                    .map(value -> new Command(null, false, value, "", RequiredType.NONE, null) {
-                    }).collect(Collectors.toList());
-        } else if (args[0].equalsIgnoreCase("load")) {
+            return getCommands(player).stream()
+                    .filter(command -> command.getId().startsWith(args[0].toLowerCase(Locale.ENGLISH)))
+                    .collect(Collectors.toList());
+        } else if (args[0].equalsIgnoreCase("load") && player.hasPermission("plots.backup.load")) {
 
             final Plot plot = player.getCurrentPlot();
             if (plot != null) {
@@ -250,17 +247,24 @@ public final class Backup extends Command {
                         );
                         try {
                             for (int i = 0; i < backups.size(); i++) {
+                                String loadCommand = "/plot backup load " + (i + 1);
                                 player.sendMessage(
                                         TranslatableCaption.of("backups.backup_list_entry"),
                                         TagResolver.builder()
-                                                .tag("number", Tag.inserting(Component.text(i + 1)))
+                                                .tag("number", Tag.selfClosingInserting(ComponentHelper.suggestCommand(
+                                                        Component.text(i + 1),
+                                                        loadCommand
+                                                )))
                                                 .tag(
                                                         "value",
-                                                        Tag.inserting(Component.text(DateTimeFormatter.RFC_1123_DATE_TIME.format(
-                                                                ZonedDateTime.ofInstant(
-                                                                        Instant.ofEpochMilli(backups.get(i).getCreationTime()),
-                                                                        ZoneId.systemDefault()
-                                                                ))))
+                                                        Tag.selfClosingInserting(ComponentHelper.suggestCommand(
+                                                                Component.text(DateTimeFormatter.RFC_1123_DATE_TIME.format(
+                                                                        ZonedDateTime.ofInstant(
+                                                                                Instant.ofEpochMilli(backups.get(i).getCreationTime()),
+                                                                                ZoneId.systemDefault()
+                                                                        ))),
+                                                                loadCommand
+                                                        ))
                                                 )
                                                 .build()
                                 );
@@ -312,10 +316,7 @@ public final class Backup extends Command {
                     )
             );
         } else if (args.length == 0) {
-            player.sendMessage(
-                    TranslatableCaption.of("commandconfig.command_syntax"),
-                    TagResolver.resolver("value", Tag.inserting(Component.text("Usage: /plot backup save/list/load")))
-            );
+            command.sendUsage(player);
         } else {
             final int number;
             try {
