@@ -32,6 +32,7 @@ import com.plotsquared.core.plot.world.SinglePlotAreaManager;
 import com.plotsquared.core.util.WorldUtil;
 import com.plotsquared.core.util.task.RunnableVal2;
 import com.plotsquared.core.util.task.RunnableVal3;
+import com.plotsquared.core.util.task.TaskManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -39,7 +40,9 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -53,6 +56,9 @@ import java.util.stream.Stream;
 public class DebugImportWorlds extends Command {
 
     private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + DebugImportWorlds.class.getSimpleName());
+
+    // They must not be imported, even if they are disabled and therefore not loaded
+    private static final Set<String> VANILLA_DIMENSIONS = Set.of("overworld", "the_nether", "the_end");
 
     private final PlotAreaManager plotAreaManager;
     private final WorldUtil worldUtil;
@@ -88,17 +94,31 @@ public class DebugImportWorlds extends Command {
             return CompletableFuture.completedFuture(false);
         }
         final Path finalContainer = container;
-        try (Stream<Path> stream = Files.walk(finalContainer, 1)) {
-            stream.filter(Predicate.not(p -> p.equals(finalContainer))) // skip container / root
-                    .map(path -> new PathWithName(path, path.getFileName().toString()))
-                    .filter(p -> !this.worldUtil.isWorld(p.name()))
-                    .filter(p -> PlotId.fromStringOrNull(p.name()) == null)
-                    .forEach(new ImportAction(player, area, finalContainer));
-        } catch (IOException e) {
-            LOGGER.error("Failed to import world", e);
-            throw new CommandException(StaticCaption.of("<red>World import failed. Check console.</red>"));
+        // The folder of a loaded world can be named differently, such as "overworld" for "world"
+        final Set<Path> worldFolders = new HashSet<>();
+        for (final String world : this.plotAreaManager.getAllWorlds()) {
+            if (this.worldUtil.isWorld(world)) {
+                worldFolders.add(PlotSquared.platform().getPlatformWorld(world).getWorldFolder().toAbsolutePath().normalize());
+            }
         }
-        player.sendMessage(TranslatableCaption.of("debugimportworlds.done"));
+        // Fetching the players may block, which is not allowed on the main thread
+        TaskManager.runTaskAsync(() -> {
+            try (Stream<Path> stream = Files.walk(finalContainer, 1)) {
+                stream.filter(Predicate.not(p -> p.equals(finalContainer))) // skip container / root
+                        .map(path -> new PathWithName(path, path.getFileName().toString()))
+                        .filter(p -> !this.worldUtil.isWorld(p.name()))
+                        .filter(p -> !worldFolders.contains(p.path().toAbsolutePath().normalize()))
+                        .filter(p -> !VANILLA_DIMENSIONS.contains(p.name()))
+                        .filter(p -> PlotId.fromStringOrNull(p.name()) == null)
+                        .toList()
+                        .forEach(new ImportAction(player, area, finalContainer));
+            } catch (Exception e) {
+                LOGGER.error("Failed to import world", e);
+                player.sendMessage(StaticCaption.of("<red>World import failed. Check console.</red>"));
+                return;
+            }
+            player.sendMessage(TranslatableCaption.of("debugimportworlds.done"));
+        });
         return CompletableFuture.completedFuture(true);
     }
 
@@ -127,7 +147,12 @@ public class DebugImportWorlds extends Command {
         public void accept(final PathWithName p) {
             UUID uuid;
             if (p.name().length() > 16) {
-                uuid = UUID.fromString(p.name());
+                try {
+                    uuid = UUID.fromString(p.name());
+                } catch (IllegalArgumentException ignored) {
+                    LOGGER.warn("Skipping {}, as it is neither a player name nor a UUID", p.name());
+                    return;
+                }
             } else {
                 this.player.sendMessage(TranslatableCaption.of("players.fetching_player"));
                 uuid = PlotSquared.get().getImpromptuUUIDPipeline().getSingle(p.name(), 60000L);
@@ -136,7 +161,8 @@ public class DebugImportWorlds extends Command {
                 uuid = UUID.nameUUIDFromBytes(("OfflinePlayer:" + p.name()).getBytes(Charsets.UTF_8));
             }
             Path target;
-            while (Files.exists(target = this.container.resolve(this.id.toCommaSeparatedString()))) {
+            while (Files.exists(target = this.container.resolve(this.id.toUnderscoreSeparatedString()))
+                    || this.area.getOwnedPlotAbs(this.id) != null) {
                 this.id = this.id.getNextId();
             }
             try {
