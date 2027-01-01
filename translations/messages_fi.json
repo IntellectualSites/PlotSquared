@@ -519,7 +519,8 @@
   "flags.flag_category_mixed": "<gray>Sekalaiset</gray>",
   "flags.flag_description_entity_cap": "<gray>Aseta kokonaislukuarvoon rajoittaaksesi entiteettien määrää plotilla.</gray>",
   "flags.flag_description_explosion": "<gray>Aseta arvoon `true` salliaksesi räjähdykset plotilla ja arvoon `false` poistaaksesi ne käytöstä.</gray>",
-  "flags.flag_description_music": "<gray>Aseta musiikkilevyn ID soittaaksesi musiikkia plotilla.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Aseta arvoon `true` ottaaksesi lentämisen käyttöön survival- ja adventure-pelitiloissa.</gray>\n<gray>Aseta arvoon `default` käyttääksesi pelimuodon oletusta lentämiselle.</gray>\n<gray>Aseta arvoon `false` poistaaksesi lentämisen kokonaan käytöstä plotilla.</gray>",
   "flags.flag_description_untrusted": "<gray>Aseta arvoon `false` estääksesi oikeudettomien käyttäjien vierailun plotilla.</gray>",
   "flags.flag_description_deny_exit": "<gray>Aseta arvoon `true` estääksesi käyttäjiä lähtemästä plotilta.</gray>",
@@ -623,7 +624,8 @@
   "flags.flag_error_long": "Flagin arvon tulee olla kokonaisluku (myös suuret luvut sallittuja).",
   "flags.flag_error_invalid_block": "Annettu arvo ei ole materiaali tai materiaalin kategoria.",
   "flags.flag_error_double": "Flagin arvon tulee olla desimaaliluku.",
-  "flags.flag_error_music": "Flagin arvon tulee olla olemassa olevan musiikkilevyn ID eli nimi.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Flagin arvon tulee olla muodossa </red><grey>\"Tämä on pääotsikko\" \"Tämä on alaotsikko\"</grey><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -717,5 +719,7 @@
   "plotjukebox.jukebox_header": "Plotin levyautomaatti",
   "plotjukebox.click_to_play": "<green>Klikkaa soittaaksesi levyä!</green>",
   "plotjukebox.cancel_music": "<gold>Sammuta musiikki</gold>",
-  "plotjukebox.reset_music": "<red>Klikkaa sammuttaaksesi musiikin!</red>"
+  "plotjukebox.reset_music": "<red>Klikkaa sammuttaaksesi musiikin!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

@@ -519,7 +519,8 @@
   "flags.flag_category_mixed": "<gray>Flag Varie</gray>",
   "flags.flag_description_entity_cap": "<gray>Impostare a un valore intero per limitare la quantità di entità nel lotto.</gray>",
   "flags.flag_description_explosion": "<gray>Impostare a `true` per abilitare le esplosioni nel lotto e `false` per disattivarle.</gray>",
-  "flags.flag_description_music": "<gray>Imposta un ID di disco musicale (nome oggetto) per riprodurlo all'interno del lotto.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Impostare a `true` per abilitare il volo all'interno del lotto quando in modalità sopravvivenza o avventura</gray>\n<gray>impostare a `default` per utilizzare il valore predefinito della gamemode, e `false` per disabilitare completamente il volo.</gray>",
   "flags.flag_description_untrusted": "<gray>Impostare a `false` per non consentire ai giocatori non fidati di visitare il lotto.</gray>",
   "flags.flag_description_deny_exit": "<gray>Impostare a `true` per impedire ai giocatori di uscire dal lotto.</gray>",
@@ -623,7 +624,8 @@
   "flags.flag_error_long": "Il valore della flag deve essere un intero numero positivo (sono ammessi numeri grandi).",
   "flags.flag_error_invalid_block": "Il valore fornito non è un blocco o una categoria di blocchi validi.",
   "flags.flag_error_double": "Il valore della flag deve essere un numero decimale.",
-  "flags.flag_error_music": "Il valore della flag deve essere l'ID di un disco musicale valido.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Il valore della flag deve essere nel formato </red><grey>\"Titolo\" \"Sottotitolo\"</grey><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -717,5 +719,7 @@
   "plotjukebox.jukebox_header": "Jukebox Lotto",
   "plotjukebox.click_to_play": "<green>Clicca per far partire la musica!</green>",
   "plotjukebox.cancel_music": "<gold>Annulla musica</gold>",
-  "plotjukebox.reset_music": "<red>Clicca per rimuovere la musica!</red>"
+  "plotjukebox.reset_music": "<red>Clicca per rimuovere la musica!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

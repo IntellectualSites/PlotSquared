@@ -519,7 +519,8 @@
   "flags.flag_category_mixed": "<gray>Flags mit gemischten Werten</gray>",
   "flags.flag_description_entity_cap": "<gray>Setze diese Option auf einen Ganzzahlwert, um die Anzahl der Einheiten auf dem Plot zu begrenzen.</gray>",
   "flags.flag_description_explosion": "<gray>Setze diese Option auf 'true', um Explosionen auf dem Plot zu aktivieren und 'false', um sie zu deaktivieren.</gray>",
-  "flags.flag_description_music": "<gray>Setze diese Option auf eine Schallplatten-ID (Gegenstands Name), um die Schallplatte auf dem Plot abzuspielen.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Setze diese Option auf 'true', um das Fliegen im Überlebens- oder Abenteuermodus auf dem Plot zu aktivieren.</gray>\n<gray>Setze ihn auf 'default', um den Standard-Spielmodus zu verwenden und 'false', um das Fliegen vollständig zu deaktivieren.</gray>",
   "flags.flag_description_untrusted": "<gray>Setze diese Option auf 'false', um nicht vertrauten Spielern den Besuch des Plots zu verwehren.</gray>",
   "flags.flag_description_deny_exit": "<gray>Setze diese Option auf 'true', um das Verlassen von Spielern des Plots zu verwehren.</gray>",
@@ -623,7 +624,8 @@
   "flags.flag_error_long": "Der Wert dieser Flag muss eine ganze positive Zahl sein (große Zahlen sind erlaubt).",
   "flags.flag_error_invalid_block": "Der angegebene Wert ist kein gültiger Block oder keine Blockkategorie.",
   "flags.flag_error_double": "Der Wert dieser Flag muss eine Dezimalzahl sein.",
-  "flags.flag_error_music": "Der Wert dieser Flag muss eine gültige Schallplatten-ID sein.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Der Wert dieser Flag muss im Format </red><grey>\"Ein Titel\" \"Der Untertitel\"</grey><red> sein.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -717,5 +719,7 @@
   "plotjukebox.jukebox_header": "Plot-Jukebox",
   "plotjukebox.click_to_play": "<green>Klicke zum Spielen!</green>",
   "plotjukebox.cancel_music": "<gold>Musik abbrechen</gold>",
-  "plotjukebox.reset_music": "<red>Klicke, um die Musik zu entfernen!</red>"
+  "plotjukebox.reset_music": "<red>Klicke, um die Musik zu entfernen!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

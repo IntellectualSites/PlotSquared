@@ -22,6 +22,7 @@ import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.flag.GlobalFlagContainer;
 import com.plotsquared.core.plot.flag.PlotFlag;
+import com.plotsquared.core.plot.flag.implementations.MusicFlag;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 public final class PlotFlagPlaceholder extends PlotSpecificPlaceholder {
@@ -59,6 +60,13 @@ public final class PlotFlagPlaceholder extends PlotSpecificPlaceholder {
         final PlotFlag<?, ?> flag = GlobalFlagContainer.getInstance().getFlagFromString(flagName);
         if (flag == null) {
             return "";
+        }
+        if (flag instanceof MusicFlag) {
+            // The value doesn't contain the track
+            final PlotFlag<?, ?> musicFlag = inherit
+                    ? plot.getFlagContainer().getFlag(MusicFlag.class)
+                    : plot.getFlagContainer().queryLocal(MusicFlag.class);
+            return musicFlag != null ? musicFlag.toString() : "";
         }
         if (inherit) {
             return plot.getFlag(flag).toString();

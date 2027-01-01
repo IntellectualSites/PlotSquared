@@ -519,7 +519,7 @@ public class PlayerEventListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void playerRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        PlotPlayer<Player> pp = BukkitUtil.adapt(player);
+        BukkitPlayer pp = BukkitUtil.adapt(player);
         // Respawning doesn't call a teleport event, so the plot has to be exited here. Otherwise, it would only be exited on the
         // next teleport, setting the game mode of the plot area in an unrelated world (#4817)
         if (!Settings.Teleport.ON_DEATH) {
@@ -534,6 +534,20 @@ public class PlayerEventListener implements Listener {
             }
         }
         this.eventDispatcher.doRespawnTask(pp);
+        // The player is respawned after the event
+        TaskManager.runTaskLater(() -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            try (final MetaDataAccess<Plot> lastPlotAccess =
+                         pp.accessTemporaryMetaData(PlayerMetaDataKeys.TEMPORARY_LAST_PLOT)) {
+                final Plot lastPlot = lastPlotAccess.get().orElse(null);
+                // If the player left the plot, the music is stopped by the plot exit
+                if (lastPlot != null && lastPlot.equals(pp.getLocationFull().getPlot())) {
+                    pp.restartMusicAfterRespawn();
+                }
+            }
+        }, TaskTime.ticks(1L));
     }
 
     @SuppressWarnings("deprecation") // We explicitly want #getHomeSynchronous here

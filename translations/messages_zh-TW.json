@@ -519,7 +519,8 @@
   "flags.flag_category_mixed": "<gray>混合值標誌</gray>",
   "flags.flag_description_entity_cap": "<gray>設置為整數值以限制地皮上的實體數量</gray>",
   "flags.flag_description_explosion": "<gray>設置為 \"true\" 以啟用地皮中的爆炸, 而 \"false\" 為禁用爆炸</gray>",
-  "flags.flag_description_music": "<gray>設置為音樂磁盤ID (物品名) 以在地皮中播放音樂磁盤</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>當處於生存或冒險模式時, 設置為 \"true\" 以啟用地皮內飛行</gray>\n<gray>設置為 \"default\" 以使用游戲模式的默認值, 設置為 \"false\" 將完全禁用飛行</gray>",
   "flags.flag_description_untrusted": "<gray>設置為 'false' 可阻止不受信任的玩家參觀地皮。</gray>",
   "flags.flag_description_deny_exit": "<gray>設置為 \"true\" 以禁止玩家離開此地皮</gray>",
@@ -623,7 +624,8 @@
   "flags.flag_error_long": "標記值必須是一個正整數 (允許大額數字)。",
   "flags.flag_error_invalid_block": "提供的值不是有效的方塊或方塊類別.",
   "flags.flag_error_double": "標記值必須是十進制數字.",
-  "flags.flag_error_music": "標記值必須是一個有效的音樂盤片 ID.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "標記值必須以格式 </red><grey>\"A title\" \"The subtitle\"</grey><red>",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -717,5 +719,7 @@
   "plotjukebox.jukebox_header": "地皮唱片機",
   "plotjukebox.click_to_play": "<green>點擊以播放! </green>",
   "plotjukebox.cancel_music": "<gold>取消音樂</gold>",
-  "plotjukebox.reset_music": "<red>點擊刪除音樂！</red>"
+  "plotjukebox.reset_music": "<red>點擊刪除音樂！</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

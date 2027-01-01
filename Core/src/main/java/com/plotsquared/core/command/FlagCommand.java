@@ -34,6 +34,7 @@ import com.plotsquared.core.plot.flag.FlagParseException;
 import com.plotsquared.core.plot.flag.GlobalFlagContainer;
 import com.plotsquared.core.plot.flag.InternalFlag;
 import com.plotsquared.core.plot.flag.PlotFlag;
+import com.plotsquared.core.plot.flag.implementations.MusicFlag;
 import com.plotsquared.core.plot.flag.types.IntegerFlag;
 import com.plotsquared.core.plot.flag.types.ListFlag;
 import com.plotsquared.core.util.ComponentHelper;
@@ -456,8 +457,14 @@ public final class FlagCommand extends Command {
             );
             return;
         }
-        boolean result =
-                player.getCurrentPlot().setFlag(localFlag.merge(parsed.getValue()));
+        final PlotFlag merged;
+        if (localFlag instanceof final MusicFlag localMusic && parsed instanceof final MusicFlag music) {
+            // The value doesn't contain the track
+            merged = localMusic.merge(music);
+        } else {
+            merged = localFlag.merge(parsed.getValue());
+        }
+        boolean result = player.getCurrentPlot().setFlag(merged);
         if (!result) {
             player.sendMessage(TranslatableCaption.of("flag.flag_not_added"));
             return;

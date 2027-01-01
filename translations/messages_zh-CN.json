@@ -519,7 +519,8 @@
   "flags.flag_category_mixed": "<gray>混合值标志</gray>",
   "flags.flag_description_entity_cap": "<gray>设置为整数值以限制地皮上的实体数量</gray>",
   "flags.flag_description_explosion": "<gray>设置为 `true` 以启用地皮中的爆炸,而 `false` 为禁用爆炸</gray>",
-  "flags.flag_description_music": "<gray>将其设置为音乐唱片 ID（物品名称）以播放地皮内的音乐唱片。</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>将其设置为 `true` 以在生存模式或冒险模式下允许在地皮内飞行</gray>\n<gray>将其设置为 `default` 以使用游戏模式的默认设置，设置为 `false` 以完全禁用飞行。</gray>",
   "flags.flag_description_untrusted": "<gray>设置为 'false' 可阻止不受信任的玩家参观地皮</gray>",
   "flags.flag_description_deny_exit": "<gray>设置为 `true` 以禁止玩家离开此地皮</gray>",
@@ -623,7 +624,8 @@
   "flags.flag_error_long": "标志值必须是正整数（允许大数字）。",
   "flags.flag_error_invalid_block": "提供的值不是有效的方块或方块类别。",
   "flags.flag_error_double": "标志值必须是十进制数。",
-  "flags.flag_error_music": "标志值必须是有效的音乐唱片 ID。",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "标志值必须符合格式：</red><grey>\"标题\" \"副标题\"</grey><red>。",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -717,5 +719,7 @@
   "plotjukebox.jukebox_header": "地皮音乐盒",
   "plotjukebox.click_to_play": "<green>点击播放！</green>",
   "plotjukebox.cancel_music": "<gold>取消音乐</gold>",
-  "plotjukebox.reset_music": "<red>点击移除音乐！</red>"
+  "plotjukebox.reset_music": "<red>点击移除音乐！</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

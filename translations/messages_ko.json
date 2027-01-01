@@ -519,7 +519,8 @@
   "flags.flag_category_mixed": "<gray>Mixed Value 플래그</gray>",
   "flags.flag_description_entity_cap": "<gray>땅에 사용할 수 있는 엔티티의 수를 설정해주세요.</gray>",
   "flags.flag_description_explosion": "<gray>플롯에서 폭발을 활성화하려면 true로 설정하고 비활성화하려면 false로 설정합니다.</gray>",
-  "flags.flag_description_music": "<gray>플롯 내에서 음악 디스크를 재생하려면 음악 디스크 ID(항목 이름)로 설정합니다.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>생존 또는 모험 모드에 있을 때 플롯 내에서 비행을 활성화하려면 'true'로 설정</gray>\n<gray>게임 모드 기본값을 사용하려면 'default'로 설정하고, 이동을 완전히 비활성화하려면 'false'로 설정합니다.</gray>",
   "flags.flag_description_untrusted": "<gray>신뢰할 수 없는 플레이어가 플롯을 방문할 수 없도록 하려면 \"false\"로 설정합니다.</gray>",
   "flags.flag_description_deny_exit": "<gray>플레이어가 플롯을 종료할 수 없도록 하려면 true로 설정합니다.</gray>",
@@ -623,7 +624,8 @@
   "flags.flag_error_long": "플래그 값은 정수여야 합니다.(큰 숫자가 허용됨)",
   "flags.flag_error_invalid_block": "제공된 값은 올바른 블록 또는 블록 범주가 아닙니다.",
   "flags.flag_error_double": "플래그 값은 10진수여야 합니다.",
-  "flags.flag_error_music": "플래그 값은 올바른 음악 디스크 ID여야 합니다.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "<red>규칙의 값은 </red><grey>\"제목\" \"부제목\"</grey><red>이어야 합니다.</red>",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -717,5 +719,7 @@
   "plotjukebox.jukebox_header": "플롯 쥬크박스",
   "plotjukebox.click_to_play": "<green>클릭해서 재생하세요!</green>",
   "plotjukebox.cancel_music": "<gold>음악 취소</gold>",
-  "plotjukebox.reset_music": "<red>음악을 제거하려면 클릭하십시오!</red>"
+  "plotjukebox.reset_music": "<red>음악을 제거하려면 클릭하십시오!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

@@ -519,7 +519,8 @@
   "flags.flag_category_mixed": "<gray>Флаги смешанного значения</gray>",
   "flags.flag_description_entity_cap": "<gray>Установите целое значение, чтобы ограничить количество сущностей на участке</gray>",
   "flags.flag_description_explosion": "<gray>Установите значение `true`, чтобы включить взрывы на участке, и `false`, чтобы отключить их.</gray>",
-  "flags.flag_description_music": "<gray>Установите ID музыкального диска (название предмета), чтобы воспроизвести пластинку внутри участка.</gray>",
+  "flags.flag_description_music": "<gray>Set to the ID of a music disc, jukebox song or custom track to play the music inside the plot.</gray>",
+  "flags.flag_description_music_volume": "<gray>Set the volume of the music played inside the plot, from 1 to 100 (full volume).</gray>",
   "flags.flag_description_flight": "<gray>Установите значение `true`, чтобы включить полёт на вашем участке, когда в режиме выживания или приключений</gray>\n<gray>установите значение `default`, чтобы использовать игровой режим по умолчанию, и `false`, чтобы полностью отключить полет.</gray>",
   "flags.flag_description_untrusted": "<gray>Установите значение `false`, чтобы не пускать на участок недоверенных игроков.</gray>",
   "flags.flag_description_deny_exit": "<gray>Установите значение `true`, чтобы не позволить игрокам покинуть участок.</gray>",
@@ -623,7 +624,8 @@
   "flags.flag_error_long": "Значение флага должно быть целым положительным числом (допустимы большие числа).",
   "flags.flag_error_invalid_block": "Указанное значение не является блоком или категорией блоков.",
   "flags.flag_error_double": "Значение флага должно быть целым положительным числом.",
-  "flags.flag_error_music": "Значение флага должно быть допустимым ID пластинки.",
+  "flags.flag_error_music": "Flag value must be a valid music disc, jukebox song or custom track ID.",
+  "flags.flag_error_music_volume": "Flag value must be a whole number between 1 and 100.",
   "flags.flag_error_title": "Значение флага должно быть в формате </red><grey>\"Название\" \"Подзаголовок\"</grey><red>.",
   "flags.delaying_loading_area_flags": "<prefix><gray>Delaying loading flags for area `</gray><dark_aqua><area></dark_aqua><gray>` as WorldEdit is not initialised yet.</gray>",
   "flags.loading_area_flags": "<prefix><gray>Loading flags for area: </gray><dark_aqua><area></dark_aqua>",
@@ -717,5 +719,7 @@
   "plotjukebox.jukebox_header": "Проигрыватель",
   "plotjukebox.click_to_play": "<green>Нажмите для проигрывания!</green>",
   "plotjukebox.cancel_music": "<gold>Отменить музыку</gold>",
-  "plotjukebox.reset_music": "<red>Нажмите для удаления музыки!</red>"
+  "plotjukebox.reset_music": "<red>Нажмите для удаления музыки!</red>",
+  "plotjukebox.previous_page": "<gold>Previous page</gold>",
+  "plotjukebox.next_page": "<gold>Next page</gold>"
 }

@@ -51,6 +51,7 @@ import com.plotsquared.bukkit.placeholder.PlaceholderFormatter;
 import com.plotsquared.bukkit.player.BukkitPlayerManager;
 import com.plotsquared.bukkit.util.BukkitUtil;
 import com.plotsquared.bukkit.util.BukkitWorld;
+import com.plotsquared.bukkit.util.JukeboxSongUtil;
 import com.plotsquared.bukkit.util.PaperSupport;
 import com.plotsquared.bukkit.util.SetGenCB;
 import com.plotsquared.bukkit.util.TranslationUpdateManager;
@@ -1318,6 +1319,11 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
                 LOGGER.info("Copied language file 'messages_{}.json'", language);
             }
         }
+    }
+
+    @Override
+    public @NonNull Map<String, String> jukeboxSongs() {
+        return JukeboxSongUtil.getSongs();
     }
 
     @Override
