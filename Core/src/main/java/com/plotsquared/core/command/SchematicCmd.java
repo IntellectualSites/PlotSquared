@@ -29,6 +29,7 @@ import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.schematic.Schematic;
 import com.plotsquared.core.plot.world.PlotAreaManager;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.util.ComponentHelper;
 import com.plotsquared.core.util.SchematicHandler;
 import com.plotsquared.core.util.TabCompletions;
@@ -150,7 +151,7 @@ public class SchematicCmd extends SubCommand {
                     player.sendMessage(TranslatableCaption.of("permission.no_plot_perms"));
                     return false;
                 }
-                if (plot.getVolume() > Integer.MAX_VALUE) {
+                if (plot.getArea() instanceof SinglePlotArea) {
                     player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
                     return false;
                 }

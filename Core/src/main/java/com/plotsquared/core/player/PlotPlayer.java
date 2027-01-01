@@ -66,6 +66,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.ApiStatus;
 
 import java.nio.ByteBuffer;
 import java.time.Duration;
@@ -664,22 +665,7 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      */
     public void unregister() {
         Plot plot = getCurrentPlot();
-        if (plot != null && Settings.Enabled_Components.PERSISTENT_META && plot
-                .getArea() instanceof SinglePlotArea) {
-            PlotId id = plot.getId();
-            int x = id.getX();
-            int z = id.getY();
-            ByteBuffer buffer = ByteBuffer.allocate(14);
-            buffer.putShort((short) x);
-            buffer.putShort((short) z);
-            Location location = getLocation();
-            buffer.putInt(location.getX());
-            buffer.putShort((short) location.getY());
-            buffer.putInt(location.getZ());
-            setPersistentMeta("quitLocV2", buffer.array());
-        } else if (hasPersistentMeta("quitLocV2")) {
-            removePersistentMeta("quitLocV2");
-        }
+        storeQuitLocation();
         if (plot != null) {
             this.eventDispatcher.callLeave(this, plot);
         }
@@ -696,6 +682,48 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
         PlotSquared.platform().unregister(this);
 
         debugModeEnabled.remove(this);
+    }
+
+    /**
+     * Check if the player is still connected to the server.
+     *
+     * @return {@code true} if the player is online
+     * @since TODO
+     */
+    @ApiStatus.Internal
+    protected boolean isOnline() {
+        return true;
+    }
+
+    /**
+     * Store the location of the player if they are in a single plot world. Those worlds are not loaded when the player joins
+     * again, so the server would send them to the main world.
+     *
+     * @since TODO
+     */
+    @ApiStatus.Internal
+    public void storeQuitLocation() {
+        // An event during the quit might have created this instance after the location was already stored
+        if (!isOnline()) {
+            return;
+        }
+        Plot plot = getCurrentPlot();
+        if (plot != null && Settings.Enabled_Components.PERSISTENT_META && plot
+                .getArea() instanceof SinglePlotArea) {
+            PlotId id = plot.getId();
+            int x = id.getX();
+            int z = id.getY();
+            ByteBuffer buffer = ByteBuffer.allocate(14);
+            buffer.putShort((short) x);
+            buffer.putShort((short) z);
+            Location location = getLocation();
+            buffer.putInt(location.getX());
+            buffer.putShort((short) location.getY());
+            buffer.putInt(location.getZ());
+            setPersistentMeta("quitLocV2", buffer.array());
+        } else if (hasPersistentMeta("quitLocV2")) {
+            removePersistentMeta("quitLocV2");
+        }
     }
 
     /**
@@ -752,12 +780,10 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
                                     debugModeEnabled.add(PlotPlayer.this);
                                 }
 
-                                if (!Settings.Teleport.ON_LOGIN) {
-                                    return;
-                                }
                                 PlotAreaManager manager = PlotPlayer.this.plotAreaManager;
 
-                                if (!(manager instanceof SinglePlotAreaManager)) {
+                                // This instance might have been created by an event during the quit, which must not use up the location
+                                if (!(manager instanceof SinglePlotAreaManager) || !isOnline()) {
                                     return;
                                 }
                                 PlotArea area = ((SinglePlotAreaManager) manager).getArea();
@@ -790,31 +816,26 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
                                     return;
                                 }
 
-                                final Location location = Location.at(plot.getWorldName(), x, y, z);
-                                if (plot.isLoaded()) {
-                                    TaskManager.runTask(() -> {
-                                        if (getMeta("teleportOnLogin", true)) {
-                                            teleport(location, TeleportCause.LOGIN);
-                                            sendMessage(
-                                                    TranslatableCaption.of("teleport.teleported_to_plot"));
-                                        }
-                                    });
-                                } else if (!PlotSquared.get().isMainThread(Thread.currentThread())) {
-                                    if (getMeta("teleportOnLogin", true)) {
-                                        plot.teleportPlayer(
-                                                PlotPlayer.this,
-                                                result -> TaskManager.runTask(() -> {
-                                                    if (getMeta("teleportOnLogin", true)) {
-                                                        if (plot.isLoaded()) {
-                                                            teleport(location, TeleportCause.LOGIN);
-                                                            sendMessage(TranslatableCaption
-                                                                    .of("teleport.teleported_to_plot"));
-                                                        }
-                                                    }
-                                                })
-                                        );
-                                    }
+                                if (plot.getWorldName().equals(getLocation().getWorldName())) {
+                                    // The world was still loaded, so the server already put the player at the right location
+                                    return;
                                 }
+
+                                if (plot.isDenied(getUUID()) && !hasPermission(Permission.PERMISSION_ADMIN_ENTRY_DENIED)) {
+                                    return;
+                                }
+
+                                // Loads the world, which has to happen before a location in it can be created
+                                if (!plot.isLoaded()) {
+                                    return;
+                                }
+                                final Location location = Location.at(plot.getWorldName(), x, y, z);
+                                TaskManager.runTask(() -> {
+                                    if (getMeta("teleportOnLogin", true)) {
+                                        teleport(location, TeleportCause.LOGIN);
+                                        sendMessage(TranslatableCaption.of("teleport.teleported_to_plot"));
+                                    }
+                                });
                             } catch (Throwable e) {
                                 LOGGER.error("Error populating persistent meta for player {}", PlotPlayer.this.getName(), e);
                             }

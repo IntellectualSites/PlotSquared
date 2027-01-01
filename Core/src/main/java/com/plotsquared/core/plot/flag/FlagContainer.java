@@ -208,6 +208,8 @@ public class FlagContainer {
     }
 
     public void addAll(final FlagContainer container) {
+        // Flags of other plugins stay unknown until the plugin registers them
+        this.unknownFlags.putAll(container.unknownFlags);
         this.addAll(container.flagMap.values());
     }
 

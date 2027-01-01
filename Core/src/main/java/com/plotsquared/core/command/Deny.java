@@ -30,7 +30,6 @@ import com.plotsquared.core.location.Location;
 import com.plotsquared.core.permissions.Permission;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
-import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.util.EventDispatcher;
 import com.plotsquared.core.util.PlayerManager;
 import com.plotsquared.core.util.TabCompletions;
@@ -53,18 +52,15 @@ import java.util.concurrent.TimeoutException;
         requiredType = RequiredType.PLAYER)
 public class Deny extends SubCommand {
 
-    private final PlotAreaManager plotAreaManager;
     private final EventDispatcher eventDispatcher;
     private final WorldUtil worldUtil;
 
     @Inject
     public Deny(
-            final @NonNull PlotAreaManager plotAreaManager,
             final @NonNull EventDispatcher eventDispatcher,
             final @NonNull WorldUtil worldUtil
     ) {
         super(Argument.PlayerName);
-        this.plotAreaManager = plotAreaManager;
         this.eventDispatcher = eventDispatcher;
         this.worldUtil = worldUtil;
     }
@@ -186,19 +182,13 @@ public class Deny extends SubCommand {
         if (player.getGameMode() == GameModes.SPECTATOR) {
             player.stopSpectating();
         }
-        Location location = player.getLocation();
-        Location spawn = this.worldUtil.getSpawn(location.getWorldName());
+        Location spawn = this.worldUtil.getSpawnOutside(plot);
         player.sendMessage(TranslatableCaption.of("deny.you_got_denied"));
-        if (plot.equals(spawn.getPlot())) {
-            Location newSpawn = this.worldUtil.getSpawn(this.plotAreaManager.getAllWorlds()[0]);
-            if (plot.equals(newSpawn.getPlot())) {
-                // Kick from server if you can't be teleported to spawn
-                // Use string based message here for legacy uses
-                player.kick("You got kicked from the plot! This server did not set up a loaded spawn, so you got " +
-                        "kicked from the server.");
-            } else {
-                player.teleport(newSpawn, TeleportCause.DENIED);
-            }
+        if (spawn == null) {
+            // Kick from server if you can't be teleported to spawn
+            // Use string based message here for legacy uses
+            player.kick("You got kicked from the plot! This server did not set up a loaded spawn, so you got " +
+                    "kicked from the server.");
         } else {
             player.teleport(spawn, TeleportCause.DENIED);
         }

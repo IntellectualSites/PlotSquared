@@ -337,7 +337,8 @@ public class Plot {
             final boolean message
     ) {
         Plot plot = getPlotFromStringUnchecked(player, arg, message);
-        if (plot != null && !WorldUtil.isValidLocation(plot.getBottomAbs())) {
+        // only check bounds if the plot is not part of a single plot area (the world may not exist or be loaded yet)
+        if (plot != null && !(plot.getArea() instanceof SinglePlotArea) && !WorldUtil.isValidLocation(plot.getBottomAbs())) {
             if (message) {
                 (player == null ? ConsolePlayer.getConsole() : player).sendMessage(TranslatableCaption.of(
                         "invalid.world_location_plot"));
@@ -444,7 +445,7 @@ public class Plot {
             final @Nullable PlotPlayer<?> player
     ) {
         Plot plot = fromStringUnchecked(defaultArea, string);
-        if (plot != null && !WorldUtil.isValidLocation(plot.getBottomAbs())) {
+        if (plot != null && !(plot.getArea() instanceof SinglePlotArea) && !WorldUtil.isValidLocation(plot.getBottomAbs())) {
             if (player != null) {
                 player.sendMessage(TranslatableCaption.of("invalid.world_location_plot"));
             }
@@ -1259,11 +1260,11 @@ public class Plot {
      * @return success
      */
     public boolean removeFlag(final @NonNull PlotFlag<?, ?> flag) {
-        if (flag == null || origin == null) {
+        if (flag == null) {
             return false;
         }
         boolean removed = false;
-        for (final Plot plot : origin.getConnectedPlots()) {
+        for (final Plot plot : this.getConnectedPlots()) {
             final Object value = plot.getFlagContainer().removeFlag(flag);
             if (value == null) {
                 continue;
@@ -1688,7 +1689,12 @@ public class Plot {
         double count = 0;
         for (CuboidRegion region : getRegions()) {
             // CuboidRegion#getArea is deprecated and we want to ensure use of correct height
-            count += region.getLength() * region.getWidth() * (area.getMaxGenHeight() - area.getMinGenHeight() + 1);
+            // Single plots span the whole integer range, so CuboidRegion#getWidth and #getLength overflow to 0
+            final BlockVector3 min = region.getMinimumPoint();
+            final BlockVector3 max = region.getMaximumPoint();
+            final double width = (double) max.getX() - min.getX() + 1;
+            final double length = (double) max.getZ() - min.getZ() + 1;
+            count += width * length * (area.getMaxGenHeight() - area.getMinGenHeight() + 1);
         }
         return count;
     }
@@ -2694,6 +2700,12 @@ public class Plot {
         if ((getArea() == null || !(getArea() instanceof SinglePlotArea)) && !WorldUtil.isValidLocation(plot.getBottomAbs())) {
             // prevent from teleporting into unsafe regions
             player.sendMessage(TranslatableCaption.of("border.denied"));
+            resultConsumer.accept(false);
+            return;
+        }
+
+        if (getArea() instanceof SinglePlotArea && !plot.isLoaded()) {
+            player.sendMessage(TranslatableCaption.of("invalid.world_location_plot"));
             resultConsumer.accept(false);
             return;
         }

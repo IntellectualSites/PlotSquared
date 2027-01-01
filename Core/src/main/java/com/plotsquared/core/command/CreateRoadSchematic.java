@@ -24,6 +24,7 @@ import com.plotsquared.core.generator.HybridPlotWorld;
 import com.plotsquared.core.generator.HybridUtils;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.util.ComponentHelper;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -51,7 +52,7 @@ public class CreateRoadSchematic extends SubCommand {
             player.sendMessage(TranslatableCaption.of("errors.not_in_plot"));
             return false;
         }
-        if (plot.getVolume() > Integer.MAX_VALUE) {
+        if (plot.getArea() instanceof SinglePlotArea) {
             player.sendMessage(TranslatableCaption.of("schematics.schematic_too_large"));
             return false;
         }

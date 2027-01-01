@@ -24,6 +24,7 @@ import com.plotsquared.core.location.Location;
 import com.plotsquared.core.location.World;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.util.task.RunnableVal;
 import com.sk89q.jnbt.CompoundTag;
 import com.sk89q.jnbt.CompoundTagBuilder;
@@ -129,6 +130,31 @@ public abstract class WorldUtil {
      */
     public @NonNull
     abstract Location getSpawn(@NonNull String world);
+
+    /**
+     * Get the spawn that players are sent to when they are removed from a plot. This is the spawn of the world the plot is in, or
+     * the spawn of another world if that one is on the plot itself.
+     *
+     * @param plot Plot the player is removed from
+     * @return Spawn location outside the plot, or {@code null} if there is none
+     * @since TODO
+     */
+    public @Nullable Location getSpawnOutside(final @NonNull Plot plot) {
+        final Location spawn = getSpawn(plot.getWorldName());
+        if (!plot.equals(spawn.getPlot())) {
+            return spawn;
+        }
+        for (final String world : PlotSquared.get().getPlotAreaManager().getAllWorlds()) {
+            if (SinglePlotArea.isSinglePlotWorld(world) || !isWorld(world)) {
+                continue;
+            }
+            final Location other = getSpawn(world);
+            if (!plot.equals(other.getPlot())) {
+                return other;
+            }
+        }
+        return null;
+    }
 
     /**
      * Set the world spawn location

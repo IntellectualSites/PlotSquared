@@ -236,6 +236,11 @@ public class BukkitPlayer extends PlotPlayer<Player> {
     }
 
     @Override
+    protected boolean isOnline() {
+        return this.player.isOnline();
+    }
+
+    @Override
     public String getName() {
         if (this.name == null) {
             this.name = this.player.getName();
