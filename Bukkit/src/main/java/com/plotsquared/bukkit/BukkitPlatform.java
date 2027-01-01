@@ -783,6 +783,10 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
 
     @Override
     public @NonNull File worldContainer() {
+        if (WorldUtil.isModernServerLevelStructure()) {
+            // Bukkit still returns the server root here, but the worlds are stored in the folder of the main world
+            return new File(Bukkit.getWorldContainer(), Bukkit.getWorlds().get(0).getName());
+        }
         return Bukkit.getWorldContainer();
     }
 
