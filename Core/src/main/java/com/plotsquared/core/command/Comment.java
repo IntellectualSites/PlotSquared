@@ -102,6 +102,11 @@ public class Comment extends SubCommand {
             return false;
         }
 
+        if (plot == null) {
+            player.sendMessage(TranslatableCaption.of("comment.no_plot_inbox"));
+            return false;
+        }
+
         String message = StringMan.join(Arrays.copyOfRange(args, index, args.length), " ");
         PlotComment comment =
                 new PlotComment(player.getLocation().getWorldName(), plot.getId(), message,
