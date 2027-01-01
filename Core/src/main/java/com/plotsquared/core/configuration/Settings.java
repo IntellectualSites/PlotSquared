@@ -796,6 +796,9 @@ public class Settings extends Config {
         public static boolean KILL_NAMED_ROAD_MOBS = false;
         @Comment("Kill items on roads (Stick, Paper, etc.)")
         public static boolean KILL_ROAD_ITEMS = false;
+        @Comment({"Kill projectiles flying over roads and unclaimed plots that would otherwise never land (Fireballs, Wither skulls)",
+                "This also prevents them from being shot from one plot to another"})
+        public static boolean KILL_ROAD_PROJECTILES = false;
         @Comment("Kill vehicles on roads (Boat, Minecart, etc.)")
         public static boolean KILL_ROAD_VEHICLES = false;
         @Comment("Notify a player of any missed plot comments upon plot entry")
