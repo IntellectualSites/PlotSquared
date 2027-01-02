@@ -68,6 +68,7 @@ tasks.processResources {
 tasks {
     test {
         inputs.dir(rootProject.file("translations")) // checked by TranslationsTest
+        inputs.dir(rootProject.file("Bukkit/src/main/java")) // checked by CaptionKeysTest
     }
 
     javadoc {
