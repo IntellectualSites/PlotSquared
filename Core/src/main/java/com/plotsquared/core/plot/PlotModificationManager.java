@@ -1117,9 +1117,9 @@ public final class PlotModificationManager {
             Plot other = this.plot.getRelative(Direction.SOUTH);
             Location bot = other.getBottomAbs();
             Location top = this.plot.getTopAbs();
-            Location pos1 = Location.at(this.plot.getWorldName(), bot.getX(), plot.getArea().getMinGenHeight(), top.getZ());
-            Location pos2 = Location.at(this.plot.getWorldName(), top.getX(), plot.getArea().getMaxGenHeight(), bot.getZ());
-            PlotSquared.platform().regionManager().regenerateRegion(pos1, pos2, true, null);
+            Location pos1 = Location.at(this.plot.getWorldName(), bot.getX(), plot.getArea().getMinGenHeight(), top.getZ() + 1);
+            Location pos2 = Location.at(this.plot.getWorldName(), top.getX(), plot.getArea().getMaxGenHeight(), bot.getZ() - 1);
+            regenerateRoad(pos1, pos2);
         } else if (this.plot.getArea().getTerrain() != PlotAreaTerrainType.ALL) { // no road generated => no road to remove
             this.plot.getManager().removeRoadSouth(this.plot, queue);
         }
@@ -1139,9 +1139,9 @@ public final class PlotModificationManager {
             Plot other = this.plot.getRelative(Direction.EAST);
             Location bot = other.getBottomAbs();
             Location top = this.plot.getTopAbs();
-            Location pos1 = Location.at(this.plot.getWorldName(), top.getX(), plot.getArea().getMinGenHeight(), bot.getZ());
-            Location pos2 = Location.at(this.plot.getWorldName(), bot.getX(), plot.getArea().getMaxGenHeight(), top.getZ());
-            PlotSquared.platform().regionManager().regenerateRegion(pos1, pos2, true, null);
+            Location pos1 = Location.at(this.plot.getWorldName(), top.getX() + 1, plot.getArea().getMinGenHeight(), bot.getZ());
+            Location pos2 = Location.at(this.plot.getWorldName(), bot.getX() - 1, plot.getArea().getMaxGenHeight(), top.getZ());
+            regenerateRoad(pos1, pos2);
         } else if (this.plot.getArea().getTerrain() != PlotAreaTerrainType.ALL) { // no road generated => no road to remove
             this.plot.getArea().getPlotManager().removeRoadEast(this.plot, queue);
         }
@@ -1160,10 +1160,18 @@ public final class PlotModificationManager {
             Plot other = this.plot.getRelative(1, 1);
             Location pos1 = this.plot.getTopAbs().add(1, 0, 1);
             Location pos2 = other.getBottomAbs().subtract(1, 0, 1);
-            PlotSquared.platform().regionManager().regenerateRegion(pos1, pos2, true, null);
+            regenerateRoad(pos1, pos2);
         } else if (this.plot.getArea().getTerrain() != PlotAreaTerrainType.ALL) { // no road generated => no road to remove
             this.plot.getArea().getPlotManager().removeRoadSouthEast(this.plot, queue);
         }
+    }
+
+    private void regenerateRoad(final @NonNull Location pos1, final @NonNull Location pos2) {
+        // Without a road between the plots, the positions are swapped and the region would be inside the plots
+        if (pos1.getX() > pos2.getX() || pos1.getZ() > pos2.getZ()) {
+            return;
+        }
+        PlotSquared.platform().regionManager().regenerateRegion(pos1, pos2, true, null);
     }
 
 }

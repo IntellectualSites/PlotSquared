@@ -517,7 +517,7 @@ public abstract class QueueCoordinator {
      * Get the max Y limit associated with the queue
      */
     protected int getMaxY() {
-        return getWorld() != null ? getWorld().getMinY() : PlotSquared.platform().versionMaxHeight();
+        return getWorld() != null ? getWorld().getMaxY() : PlotSquared.platform().versionMaxHeight();
     }
 
     /**

@@ -21,6 +21,7 @@ package com.plotsquared.bukkit.queue;
 import com.google.inject.Inject;
 import com.plotsquared.bukkit.schematic.StateWrapper;
 import com.plotsquared.bukkit.util.BukkitBlockUtil;
+import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.Settings;
 import com.plotsquared.core.inject.factory.ChunkCoordinatorBuilderFactory;
 import com.plotsquared.core.inject.factory.ChunkCoordinatorFactory;
@@ -31,14 +32,13 @@ import com.plotsquared.core.util.ChunkUtil;
 import com.sk89q.jnbt.CompoundTag;
 import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
-import com.sk89q.worldedit.extent.clipboard.BlockArrayClipboard;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.math.BlockVector2;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.CuboidRegion;
-import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.util.SideEffect;
 import com.sk89q.worldedit.util.SideEffectSet;
+import com.sk89q.worldedit.world.RegenOptions;
 import com.sk89q.worldedit.world.World;
 import com.sk89q.worldedit.world.biome.BiomeType;
 import com.sk89q.worldedit.world.block.BaseBlock;
@@ -49,9 +49,11 @@ import org.bukkit.block.Block;
 import org.bukkit.block.Container;
 import org.bukkit.block.data.BlockData;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.function.Consumer;
 
 public class BukkitQueueCoordinator extends BasicQueueCoordinator {
@@ -118,47 +120,15 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
 
     @Override
     public boolean enqueue() {
-        final Clipboard regenClipboard;
-        if (isRegen()) {
-            BlockVector3 start = BlockVector3.at(getRegenStart()[0] << 4, getMinY(), getRegenStart()[1] << 4);
-            BlockVector3 end = BlockVector3.at((getRegenEnd()[0] << 4) + 15, getMaxY(), (getRegenEnd()[1] << 4) + 15);
-            Region region = new CuboidRegion(start, end);
-            regenClipboard = new BlockArrayClipboard(region);
-            regenClipboard.setOrigin(start);
-            getWorld().regenerate(region, regenClipboard);
-        } else if (getRegenRegion() != null) {
-            regenClipboard = new BlockArrayClipboard(getRegenRegion());
-            regenClipboard.setOrigin(getRegenRegion().getMinimumPoint());
-            getWorld().regenerate(getRegenRegion(), regenClipboard);
-        } else {
-            regenClipboard = null;
-        }
+        final TerrainRegenerator regenerator = getChunkConsumer() == null ? createRegenerator() : null;
         Consumer<BlockVector2> consumer = getChunkConsumer();
         if (consumer == null) {
             consumer = blockVector2 -> {
                 LocalChunk localChunk = getBlockChunks().get(blockVector2);
-                boolean isRegenChunk =
-                        regenClipboard != null && blockVector2.getBlockX() > getRegenStart()[0] && blockVector2.getBlockZ() > getRegenStart()[1]
-                                && blockVector2.getBlockX() < getRegenEnd()[0] && blockVector2.getBlockZ() < getRegenEnd()[1];
                 int sx = blockVector2.getX() << 4;
                 int sz = blockVector2.getZ() << 4;
-                if (isRegenChunk) {
-                    for (int layer = getMinLayer(); layer <= getMaxLayer(); layer++) {
-                        for (int y = 0; y < 16; y++) {
-                            for (int x = 0; x < 16; x++) {
-                                for (int z = 0; z < 16; z++) {
-                                    x += sx;
-                                    y += layer << 4;
-                                    z += sz;
-                                    BaseBlock block = regenClipboard.getFullBlock(BlockVector3.at(x, y, z));
-                                    if (block != null) {
-                                        boolean edge = Settings.QUEUE.UPDATE_EDGES && isEdgeRegen(x & 15, z & 15, blockVector2);
-                                        setWorldBlock(x, y, z, block, blockVector2, edge);
-                                    }
-                                }
-                            }
-                        }
-                    }
+                if (regenerator != null) {
+                    regenerate(regenerator, blockVector2);
                 }
                 // Allow regen and then blocks to be placed (plot schematic etc)
                 if (localChunk == null) {
@@ -222,6 +192,12 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
                 }
             };
         }
+        // Regenerated chunks may also have blocks to be placed, but must only be visited once
+        final Collection<BlockVector2> write = new LinkedHashSet<>();
+        if (regenerator != null) {
+            write.addAll(regenerator.getChunks());
+        }
+        write.addAll(getBlockChunks().keySet());
         Collection<BlockVector2> read = new ArrayList<>();
         if (getReadChunks().size() > 0) {
             read.addAll(getReadChunks());
@@ -230,7 +206,7 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
                 chunkCoordinatorBuilderFactory
                         .create(chunkCoordinatorFactory)
                         .inWorld(getWorld())
-                        .withChunks(getBlockChunks().keySet())
+                        .withChunks(write)
                         .withChunks(read)
                         .withInitialBatchSize(3)
                         .withMaxIterationTime(40)
@@ -243,6 +219,48 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
                         .shouldGen(isShouldGen())
                         .build();
         return super.enqueue();
+    }
+
+    private @Nullable TerrainRegenerator createRegenerator() {
+        if (isRegen()) {
+            final BlockVector3 start = BlockVector3.at(getRegenStart()[0] << 4, getMinY(), getRegenStart()[1] << 4);
+            final BlockVector3 end = BlockVector3.at((getRegenEnd()[0] << 4) + 15, getMaxY(), (getRegenEnd()[1] << 4) + 15);
+            return new TerrainRegenerator(getWorld(), getRegenOptions(), new CuboidRegion(start, end), getRegenChunks());
+        }
+        final CuboidRegion region = getRegenRegion();
+        return region == null
+                ? null
+                : new TerrainRegenerator(getWorld(), getRegenOptions(), region, region.getChunks());
+    }
+
+    private @NonNull RegenOptions getRegenOptions() {
+        final RegenOptions.Builder options = RegenOptions.builder();
+        // Before 26.1, WorldEdit uses the seed of the main world unless a seed is given. Since 26.1, it uses the seed of the
+        // regenerated world, and refuses to regenerate if a seed is given
+        if (PlotSquared.platform().serverVersion()[0] < 26) {
+            options.seed(getBukkitWorld().getSeed());
+        }
+        return options.build();
+    }
+
+    private void regenerate(final @NonNull TerrainRegenerator regenerator, final @NonNull BlockVector2 chunk) {
+        final Clipboard terrain = regenerator.take(chunk);
+        if (terrain == null) {
+            return;
+        }
+        final CuboidRegion region = regenerator.getRegion(chunk);
+        final BlockVector3 min = region.getMinimumPoint();
+        final BlockVector3 max = region.getMaximumPoint();
+        for (int x = min.getX(); x <= max.getX(); x++) {
+            for (int z = min.getZ(); z <= max.getZ(); z++) {
+                final boolean edge = Settings.QUEUE.UPDATE_EDGES
+                        && (!regenerator.contains(x - 1, z) || !regenerator.contains(x + 1, z)
+                        || !regenerator.contains(x, z - 1) || !regenerator.contains(x, z + 1));
+                for (int y = min.getY(); y <= max.getY(); y++) {
+                    setWorldBlock(x, y, z, terrain.getFullBlock(BlockVector3.at(x, y, z)), chunk, edge);
+                }
+            }
+        }
     }
 
     /**
@@ -370,26 +388,6 @@ public class BukkitQueueCoordinator extends BasicQueueCoordinator {
             return true;
         }
         return z < 15 && baseBlocks[ChunkUtil.getJ(x, y, z + 1)] == null;
-    }
-
-    private boolean isEdgeRegen(int x, int z, BlockVector2 blockVector2) {
-        if (x == 0) {
-            LocalChunk localChunkX = getBlockChunks().get(blockVector2.withX(blockVector2.getX() - 1));
-            if (localChunkX == null) {
-                return true;
-            }
-        } else if (x == 15) {
-            LocalChunk localChunkX = getBlockChunks().get(blockVector2.withX(blockVector2.getX() + 1));
-            if (localChunkX == null) {
-                return true;
-            }
-        }
-        if (z == 0) {
-            return getBlockChunks().get(blockVector2.withZ(blockVector2.getZ() - 1)) == null;
-        } else if (z == 15) {
-            return getBlockChunks().get(blockVector2.withZ(blockVector2.getZ() + 1)) == null;
-        }
-        return false;
     }
 
     private SideEffectSet getSideEffectSet(SideEffectState state) {

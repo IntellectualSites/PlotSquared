@@ -20,28 +20,22 @@ package com.plotsquared.bukkit.util;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.plotsquared.core.generator.AugmentedUtils;
 import com.plotsquared.core.inject.factory.ProgressSubscriberFactory;
 import com.plotsquared.core.location.Location;
-import com.plotsquared.core.location.PlotLoc;
 import com.plotsquared.core.player.PlotPlayer;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.PlotArea;
 import com.plotsquared.core.plot.PlotManager;
 import com.plotsquared.core.queue.GlobalBlockQueue;
 import com.plotsquared.core.queue.QueueCoordinator;
-import com.plotsquared.core.queue.ZeroedDelegateScopedQueueCoordinator;
-import com.plotsquared.core.util.ChunkManager;
 import com.plotsquared.core.util.RegionManager;
 import com.plotsquared.core.util.WorldUtil;
 import com.plotsquared.core.util.entity.EntityCategories;
-import com.plotsquared.core.util.task.RunnableVal;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.bukkit.BukkitWorld;
 import com.sk89q.worldedit.regions.CuboidRegion;
-import com.sk89q.worldedit.world.block.BaseBlock;
-import com.sk89q.worldedit.world.block.BlockTypes;
-import org.bukkit.Bukkit;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
@@ -50,9 +44,11 @@ import org.bukkit.util.BoundingBox;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
 
 import static com.plotsquared.core.util.entity.EntityCategories.CAP_ANIMAL;
@@ -65,7 +61,13 @@ import static com.plotsquared.core.util.entity.EntityCategories.CAP_VEHICLE;
 @Singleton
 public class BukkitRegionManager extends RegionManager {
 
+    private static final Logger LOGGER = LogManager.getLogger("PlotSquared/" + BukkitRegionManager.class.getSimpleName());
+
     private final GlobalBlockQueue blockQueue;
+    /**
+     * Regenerations that wait for the current one to finish. The current one is the first element.
+     */
+    private final Queue<QueueCoordinator> regenerations = new ArrayDeque<>();
 
     @Inject
     public BukkitRegionManager(
@@ -128,127 +130,57 @@ public class BukkitRegionManager extends RegionManager {
     ) {
         final BukkitWorld world = (BukkitWorld) worldUtil.getWeWorld(pos1.getWorldName());
 
-        final int p1x = pos1.getX();
-        final int p1z = pos1.getZ();
-        final int p2x = pos2.getX();
-        final int p2z = pos2.getZ();
-        final int bcx = p1x >> 4;
-        final int bcz = p1z >> 4;
-        final int tcx = p2x >> 4;
-        final int tcz = p2z >> 4;
-
+        // Only blocks inside the region are written, so roads and neighboring plots in the same chunks are not touched
         final QueueCoordinator queue = blockQueue.getNewQueue(world);
-        final QueueCoordinator regenQueue = blockQueue.getNewQueue(world);
-        queue.addReadChunks(new CuboidRegion(pos1.getBlockVector3(), pos2.getBlockVector3()).getChunks());
-        queue.setChunkConsumer(chunk -> {
+        queue.setRegenRegion(new CuboidRegion(
+                pos1.getBlockVector3().withY(world.getMinY()),
+                pos2.getBlockVector3().withY(world.getMaxY())
+        ));
+        queue.setCompleteTask(() -> {
+            try {
+                if (whenDone != null) {
+                    whenDone.run();
+                }
+            } finally {
+                startNextRegeneration();
+            }
+        });
+        // Each regeneration blocks the main thread several times. Running them one after another prevents these from adding up
+        // in a single tick if several plots are cleared at the same time
+        final boolean start;
+        synchronized (this.regenerations) {
+            start = this.regenerations.isEmpty();
+            this.regenerations.add(queue);
+        }
+        if (start) {
+            try {
+                queue.enqueue();
+            } catch (final RuntimeException e) {
+                startNextRegeneration();
+                throw e;
+            }
+        }
+        return true;
+    }
 
-            int x = chunk.getX();
-            int z = chunk.getZ();
-            int xxb = x << 4;
-            int zzb = z << 4;
-            int xxt = xxb + 15;
-            int zzt = zzb + 15;
-            if (xxb >= p1x && xxt <= p2x && zzb >= p1z && zzt <= p2z) {
-                AugmentedUtils.bypass(ignoreAugment, () -> regenQueue.regenChunk(chunk.getX(), chunk.getZ()));
+    private void startNextRegeneration() {
+        while (true) {
+            final QueueCoordinator next;
+            synchronized (this.regenerations) {
+                this.regenerations.poll();
+                next = this.regenerations.peek();
+            }
+            if (next == null) {
                 return;
             }
-            boolean checkX1 = false;
-
-            int xxb2;
-
-            if (x == bcx) {
-                xxb2 = p1x - 1;
-                checkX1 = true;
-            } else {
-                xxb2 = xxb;
+            try {
+                next.enqueue();
+                return;
+            } catch (final RuntimeException e) {
+                // For example if the world was unloaded in the meantime. This must not block the remaining regenerations
+                LOGGER.error("Failed to start regenerating the terrain", e);
             }
-            boolean checkX2 = false;
-            int xxt2;
-            if (x == tcx) {
-                xxt2 = p2x + 1;
-                checkX2 = true;
-            } else {
-                xxt2 = xxt;
-            }
-            boolean checkZ1 = false;
-            int zzb2;
-            if (z == bcz) {
-                zzb2 = p1z - 1;
-                checkZ1 = true;
-            } else {
-                zzb2 = zzb;
-            }
-            boolean checkZ2 = false;
-            int zzt2;
-            if (z == tcz) {
-                zzt2 = p2z + 1;
-                checkZ2 = true;
-            } else {
-                zzt2 = zzt;
-            }
-            final ContentMap map = new ContentMap();
-            if (checkX1) {
-                map.saveRegion(world, xxb, xxb2, zzb2, zzt2); //
-            }
-            if (checkX2) {
-                map.saveRegion(world, xxt2, xxt, zzb2, zzt2); //
-            }
-            if (checkZ1) {
-                map.saveRegion(world, xxb2, xxt2, zzb, zzb2); //
-            }
-            if (checkZ2) {
-                map.saveRegion(world, xxb2, xxt2, zzt2, zzt); //
-            }
-            if (checkX1 && checkZ1) {
-                map.saveRegion(world, xxb, xxb2, zzb, zzb2); //
-            }
-            if (checkX2 && checkZ1) {
-                map.saveRegion(world, xxt2, xxt, zzb, zzb2); // ?
-            }
-            if (checkX1 && checkZ2) {
-                map.saveRegion(world, xxb, xxb2, zzt2, zzt); // ?
-            }
-            if (checkX2 && checkZ2) {
-                map.saveRegion(world, xxt2, xxt, zzt2, zzt); //
-            }
-            CuboidRegion currentPlotClear = new CuboidRegion(pos1.getBlockVector3(), pos2.getBlockVector3());
-            map.saveEntitiesOut(Bukkit.getWorld(world.getName()).getChunkAt(x, z), currentPlotClear);
-            AugmentedUtils.bypass(
-                    ignoreAugment,
-                    () -> ChunkManager.setChunkInPlotArea(null, new RunnableVal<ZeroedDelegateScopedQueueCoordinator>() {
-                        @Override
-                        public void run(ZeroedDelegateScopedQueueCoordinator value) {
-                            Location min = value.getMin();
-                            int bx = min.getX();
-                            int bz = min.getZ();
-                            for (int x1 = 0; x1 < 16; x1++) {
-                                for (int z1 = 0; z1 < 16; z1++) {
-                                    PlotLoc plotLoc = new PlotLoc(bx + x1, bz + z1);
-                                    BaseBlock[] ids = map.allBlocks.get(plotLoc);
-                                    if (ids != null) {
-                                        int minY = value.getMin().getY();
-                                        for (int yIndex = 0; yIndex < ids.length; yIndex++) {
-                                            int y = yIndex + minY;
-                                            BaseBlock id = ids[yIndex];
-                                            if (id != null) {
-                                                value.setBlock(x1, y, z1, id);
-                                            } else {
-                                                value.setBlock(x1, y, z1, BlockTypes.AIR.getDefaultState());
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }, world.getName(), chunk)
-            );
-            //map.restoreBlocks(worldObj, 0, 0);
-            map.restoreEntities(Bukkit.getWorld(world.getName()));
-        });
-        regenQueue.setCompleteTask(whenDone);
-        queue.setCompleteTask(regenQueue::enqueue);
-        queue.enqueue();
-        return true;
+        }
     }
 
     @Override
