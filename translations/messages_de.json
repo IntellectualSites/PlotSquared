@@ -542,6 +542,7 @@
   "flags.flag_description_drop_protection": "<gray>Setze diese Option auf 'true', um Gästen die Aufhebung von herumliegenden Gegenständen zu verbieten.</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>Gib einen Intervall in Sekunden und einen optionalen Wert an, um den die Spieler gesättigt werden sollen (der Wert ist standardmäßig 1).</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>Setze diese Option auf 'true', um das Kraftfeld von Mitgliedern auf dem Plot zu ermöglichen.</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",

@@ -542,6 +542,7 @@
   "flags.flag_description_drop_protection": "<gray>'true'로 설정하여 플롯의 멤버가 아닌 사람이 떨어뜨린 아이템을 줍지 못하도록 합니다.</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>허기 재생 속도를 설정합니다. [시간 회복량]</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>플롯에서 멤버 포스 필드를 활성화하려면 'true'로 설정합니다.</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",

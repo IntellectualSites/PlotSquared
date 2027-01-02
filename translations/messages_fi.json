@@ -542,6 +542,7 @@
   "flags.flag_description_drop_protection": "<gray>Aseta arvoon `true` estääksesi tavaroiden poimimisen niiltä käyttäjiltä, joilla ei ole oikeuksia plotilla.</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>Määrittää, kuinka usein (ja halutessasi kuinka paljon) käyttäjän ruokapalkkia täytetään. (Oletusarvo: 1).</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>Aseta arvoon `true` estääksesi oikeudettomia käyttäjiä lähestymästä plotin oikeudellisia käyttäjiä.</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",

@@ -542,6 +542,7 @@
   "flags.flag_description_drop_protection": "<gray>Sett til 'sann' for å unngå at kastede elementer plukkes opp av ikke-medlemmer på tomten.</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>Angi et intervall i sekunder og et valgfritt beløp som spillerne vil bli matet med (beløpet er 1 som standard).</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>Sett til 'sann' for å aktivere medlems kraftfelt på tomten.</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",

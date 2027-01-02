@@ -542,6 +542,7 @@
   "flags.flag_description_drop_protection": "<gray>Stel in op `true` om te voorkopen dat gedropte items kunnen worden opgehaald door niet-leden van het plot.</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>Specificeer een interval in seconden en een optioneel bedrag waarmee de spelers zullen worden gevoed (bedrag is standaard 1).</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>Zet op `true` om lid forcefield in te schakelen.</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",
