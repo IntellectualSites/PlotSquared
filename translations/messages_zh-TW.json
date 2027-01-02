@@ -179,6 +179,8 @@
   "schematic.schematic_exportall_world": "<prefix><red>無效的世界</red>",
   "schematics.plot_to_schem": "<dark_aqua>地皮</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Schematic圖表</dark_aqua><dark_gray>: </dark_gray><gray>已找到 </gray><gold><amount></gold><gray> 個地皮...</gray>",
   "error.task_in_process": "<prefix><gold>任務已經在運行中了</gold>",
+  "titles.title_entered_plot": "<gold>Plot: <world>;<plot></gold>",
+  "titles.title_entered_plot_sub": "<dark_aqua>Owned by <owner></dark_aqua>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
   "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>PlotSquared 成功掛鉤至 MVdWPlaceholderAPI</gold>",

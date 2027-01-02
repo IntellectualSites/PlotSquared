@@ -337,10 +337,10 @@ public class PlotListener {
                         }
                         if ((lastPlot != null) && plot.getId().equals(lastPlot.getId()) && plot.hasOwner()) {
                             final UUID plotOwner = plot.getOwnerAbs();
-                            Caption header = fromFlag ? StaticCaption.of(title) : TranslatableCaption.of("titles" +
-                                    ".title_entered_plot");
-                            Caption subHeader = fromFlag ? StaticCaption.of(subtitle) : TranslatableCaption.of("titles" +
-                                    ".title_entered_plot_sub");
+                            Caption header = fromFlag ? StaticCaption.of(title)
+                                    : TranslatableCaption.of("titles.title_entered_plot");
+                            Caption subHeader = fromFlag ? StaticCaption.of(subtitle)
+                                    : TranslatableCaption.of("titles.title_entered_plot_sub");
 
                             CompletableFuture<TagResolver> future = PlotSquared.platform().playerManager()
                                     .getUsernameCaption(plotOwner).thenApply(caption -> TagResolver.builder()

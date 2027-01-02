@@ -179,6 +179,8 @@
   "schematic.schematic_exportall_world": "<prefix><red>Neplatný svět.</red>",
   "schematics.plot_to_schem": "<dark_aqua>Plochy</dark_aqua><dark_gray>-></dark_gray><dark_aqua>Schéma</dark_aqua><dark_gray>: </dark_gray><gray>Nalezeno </gray><gold><amount></gold><gray> plochy...</gray>",
   "error.task_in_process": "<prefix><gold>Úkol je již spuštěn.</gold>",
+  "titles.title_entered_plot": "<gold>Plot: <world>;<plot></gold>",
+  "titles.title_entered_plot_sub": "<dark_aqua>Owned by <owner></dark_aqua>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
   "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>PlotSquared propojeno do MVdWPlaceholderAPI</gold>",
