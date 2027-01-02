@@ -169,6 +169,7 @@ public class SinglePlotAreaManager extends DefaultPlotAreaManager {
             throw new UnsupportedOperationException("Cannot remove base area!");
         }
         super.removePlotArea(area);
+        all = ArrayUtil.concatAll(super.getAllPlotAreas(), array);
     }
 
     @Override
