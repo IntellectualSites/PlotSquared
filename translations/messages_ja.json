@@ -179,6 +179,8 @@
   "schematic.schematic_exportall_world": "<prefix><red>無効なワールドです。</red>",
   "schematics.plot_to_schem": "<dark_aqua>土地</dark_aqua><dark_gray>-\n></dark_gray><dark_aqua>す</dark_aqua><dark_gray>: </dark_gray><gray>見つかった\n</gray><gold><amount></gold><gray>\n土地…</gray>",
   "error.task_in_process": "<prefix><gold>タスクは既に実行されています。</gold>",
+  "titles.title_entered_plot": "<gold>Plot: <world>;<plot></gold>",
+  "titles.title_entered_plot_sub": "<dark_aqua>Owned by <owner></dark_aqua>",
   "core.prefix": "<dark_gray>[</dark_gray><gold>P2</gold><dark_gray>] </dark_gray>",
   "core.command_hover": "<gold><command></gold>",
   "placeholder.hooked": "<prefix><gold>MVdWPlaceholderAPI に PlotSquared を接続しました</gold>",
