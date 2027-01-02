@@ -662,7 +662,7 @@
   "commands.description.delete": "<gray>Delete the plot you stand on.</gray>",
   "commands.description.deny": "<gray>Deny a user from entering a plot.</gray>",
   "commands.description.dislike": "<gray>Dislike the plot.</gray>",
-  "commands.description.done": "<gray>Continue a plot that was previously marked as done.</gray>",
+  "commands.description.done": "<gray>Mark a plot as done.</gray>",
   "commands.description.download": "<gray>Download your plot.</gray>",
   "commands.description.flag": "<gray>Manage plot flags.</gray>",
   "commands.description.flag.set": "<gray>Set a plot flag.</gray>",

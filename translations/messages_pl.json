@@ -662,7 +662,7 @@
   "commands.description.delete": "<gray>Usuń działkę, na której stoisz.</gray>",
   "commands.description.deny": "<gray>Odmów użytkownikowi wejścia na działkę.</gray>",
   "commands.description.dislike": "<gray>Nie lubię działki.</gray>",
-  "commands.description.done": "<gray>Continue a plot that was previously marked as done.</gray>",
+  "commands.description.done": "<gray>Mark a plot as done.</gray>",
   "commands.description.download": "<gray>Pobierz swoją działkę.</gray>",
   "commands.description.flag": "<gray>Zarządzaj flagami działki.</gray>",
   "commands.description.flag.set": "<gray>Ustaw flagę działki.</gray>",
