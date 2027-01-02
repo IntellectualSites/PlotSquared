@@ -25,6 +25,9 @@ import com.plotsquared.core.util.MathMan;
 import com.plotsquared.core.util.TimeUtil;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+import java.util.Collection;
+import java.util.List;
+
 public class KeepFlag extends PlotFlag<Object, KeepFlag> {
 
     public static final KeepFlag KEEP_FLAG_FALSE = new KeepFlag(false);
@@ -90,6 +93,11 @@ public class KeepFlag extends PlotFlag<Object, KeepFlag> {
     @Override
     protected KeepFlag flagOf(@NonNull Object value) {
         return new KeepFlag(value);
+    }
+
+    @Override
+    public Collection<String> getTabCompletions() {
+        return List.of("true", "false");
     }
 
 }

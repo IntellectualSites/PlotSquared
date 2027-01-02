@@ -25,6 +25,9 @@ import com.sk89q.worldedit.world.gamemode.GameMode;
 import com.sk89q.worldedit.world.gamemode.GameModes;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
+import java.util.Collection;
+import java.util.List;
+
 public class GuestGamemodeFlag extends PlotFlag<GameMode, GuestGamemodeFlag> {
 
     public static final GuestGamemodeFlag GUEST_GAMEMODE_FLAG_CREATIVE =
@@ -86,6 +89,11 @@ public class GuestGamemodeFlag extends PlotFlag<GameMode, GuestGamemodeFlag> {
             case "survival" -> GUEST_GAMEMODE_FLAG_SURVIVAL;
             default -> GUEST_GAMEMODE_FLAG_DEFAULT;
         };
+    }
+
+    @Override
+    public Collection<String> getTabCompletions() {
+        return List.of("survival", "creative", "adventure", "spectator");
     }
 
 }

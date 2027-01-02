@@ -80,6 +80,8 @@ public final class FlagCommand extends Command {
     );
     private static final Set<String> FLAG_SUBCOMMANDS = Set.of("set", "s", "add", "a", "remove", "r", "delete", "info", "i");
     private static final Set<String> VALUE_SUBCOMMANDS = Set.of("set", "s", "add", "a", "remove", "r", "delete");
+    private static final Set<String> INFO_SUBCOMMANDS = Set.of("info", "i");
+    private static final Set<String> REMOVE_SUBCOMMANDS = Set.of("remove", "r", "delete");
 
     private final EventDispatcher eventDispatcher;
 
@@ -168,6 +170,75 @@ public final class FlagCommand extends Command {
             );
         }
         return result;
+    }
+
+    /**
+     * Gets the permission required to modify the flag, without a value
+     *
+     * @return the permission node for the flag
+     * @since TODO
+     */
+    private static String getFlagPermission(final @NonNull PlotFlag<?, ?> flag) {
+        return Permission.PERMISSION_SET_FLAG_KEY.format(flag.getName());
+    }
+
+    /**
+     * Checks if the flag should be suggested to the player for the given subcommand
+     *
+     * @return {@code true} if the flag should be suggested
+     * @since TODO
+     */
+    private static boolean canSuggestFlag(
+            final @NonNull PlotPlayer<?> player,
+            final @NonNull PlotFlag<?, ?> flag,
+            final @NonNull String subcommand
+    ) {
+        if (INFO_SUBCOMMANDS.contains(subcommand)) {
+            return true;
+        }
+        if (REMOVE_SUBCOMMANDS.contains(subcommand)) {
+            if (canRemoveFlag(player, flag)) {
+                return true;
+            }
+            // Single values of list flags can be removed with the permission for those values
+            if (!(flag instanceof ListFlag)) {
+                return false;
+            }
+        }
+        if (!flag.isValuedPermission()) {
+            return player.hasPermission(getFlagPermission(flag));
+        }
+        if (flag instanceof IntegerFlag) {
+            return player.hasPermissionRange(getFlagPermission(flag), Settings.Limit.MAX_PLOTS) > 0;
+        }
+        final Collection<String> values = flag.getTabCompletions();
+        return values.isEmpty() || values.stream().anyMatch(value -> canSuggestValue(player, flag, value));
+    }
+
+    /**
+     * Checks if the player is allowed to remove the flag regardless of its value
+     *
+     * @return {@code true} if the player is allowed to remove the flag
+     * @since TODO
+     */
+    private static boolean canRemoveFlag(final @NonNull PlotPlayer<?> player, final @NonNull PlotFlag<?, ?> flag) {
+        final String permission = getFlagPermission(flag);
+        return player.hasPermission(permission)
+                || flag.isValuedPermission() && player.hasPermission(permission + ".*");
+    }
+
+    /**
+     * Checks if the player has the permission for the value of a flag with a permission per value
+     *
+     * @return {@code true} if the value should be suggested
+     * @since TODO
+     */
+    private static boolean canSuggestValue(
+            final @NonNull PlotPlayer<?> player,
+            final @NonNull PlotFlag<?, ?> flag,
+            final @NonNull String value
+    ) {
+        return player.hasKeyedPermission(getFlagPermission(flag), value.toLowerCase(Locale.ENGLISH));
     }
 
     /**
@@ -278,6 +349,7 @@ public final class FlagCommand extends Command {
             arguments[arguments.length - 1] = "";
         }
         final String[] args = arguments;
+        final String subcommand = args.length == 0 ? "" : args[0].toLowerCase(Locale.ENGLISH);
         if (args.length == 1) {
             return Stream
                     .of("set", "add", "remove", "delete", "info", "list")
@@ -285,18 +357,23 @@ public final class FlagCommand extends Command {
                     .filter(value -> getCommand(value).canExecute(player, false))
                     .map(value -> new Command(null, false, value, "", RequiredType.NONE, null) {
                     }).collect(Collectors.toList());
-        } else if (args.length == 2 && FLAG_SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
+        } else if (args.length == 2 && FLAG_SUBCOMMANDS.contains(subcommand)) {
             return GlobalFlagContainer.getInstance().getRecognizedPlotFlags().stream()
                     .filter(flag -> !(flag instanceof InternalFlag))
                     .filter(flag -> flag.getName().startsWith(args[1].toLowerCase(Locale.ENGLISH)))
+                    .filter(flag -> canSuggestFlag(player, flag, subcommand))
                     .map(flag -> new Command(null, false, flag.getName(), "", RequiredType.NONE, null) {
                     }).collect(Collectors.toList());
-        } else if (args.length == 3 && VALUE_SUBCOMMANDS.contains(args[0].toLowerCase(Locale.ENGLISH))) {
+        } else if (args.length == 3 && VALUE_SUBCOMMANDS.contains(subcommand)) {
             try {
                 final PlotFlag<?, ?> flag =
                         GlobalFlagContainer.getInstance().getFlagFromString(args[1]);
-                if (flag != null) {
-                    Stream<String> stream = flag.getTabCompletions().stream();
+                if (flag != null && canSuggestFlag(player, flag, subcommand)) {
+                    // Without a permission per value, #canSuggestFlag already covers all values
+                    final boolean allValues = !flag.isValuedPermission()
+                            || REMOVE_SUBCOMMANDS.contains(subcommand) && canRemoveFlag(player, flag);
+                    Stream<String> stream = flag.getTabCompletions().stream()
+                            .filter(value -> allValues || canSuggestValue(player, flag, value));
                     if (flag instanceof ListFlag && args[2].contains(",")) {
                         final String[] split = args[2].split(",");
                         // Prefix earlier values onto all suggestions
