@@ -540,6 +540,7 @@
   "flags.flag_description_drop_protection": "<gray>Установите значение `true`, чтобы не допустить того, что выбрасываемые предметы были собраны лицами, не являющимися участниками вашего плота.</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>Укажите интервал в секундах и необязательное значение, на которое будут поданы игроки (значение 1 по умолчанию)</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>Установите значение `true`, чтобы включить поле усиления участников на участке</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",

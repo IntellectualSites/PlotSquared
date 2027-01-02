@@ -540,6 +540,7 @@
   "flags.flag_description_drop_protection": "<gray>Defina como `true` para evitar que itens soltos sejam coletados por não membros do terreno.</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>Especifique um intervalo em segundos e uma quantidade opcional pela qual os jogadores serão alimentados (quantidade é 1 por padrão).</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>Defina como `false` para desativar o cultivo de recortes no terreno</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",

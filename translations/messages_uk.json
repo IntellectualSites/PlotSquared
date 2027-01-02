@@ -540,6 +540,7 @@
   "flags.flag_description_drop_protection": "<gray>Встановіть значення `true` для запобігання підняття викинутих предметів не учасниками ділянки.</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>Вкажіть інтервал у секундах і необов'язкову кількість, на яку будуть харчуватися гравці (за замовчуванням кількість дорівнює 1).</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>Встановіть значення `true`, щоб увімкнути силове поле члена на ділянку.</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",

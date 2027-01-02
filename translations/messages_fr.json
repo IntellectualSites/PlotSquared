@@ -540,6 +540,7 @@
   "flags.flag_description_drop_protection": "<gray>Définissez ce paramètre à `true` afin d'empêcher les visiteurs de ramasser les objets au sol au sein de la parcelle.</gray>",
   "flags.flag_description_edit_sign": "<gray>Définissez ce paramètre à `true` afin d'autoriser la modification des panneaux au sein de la parcelle.</gray>",
   "flags.flag_description_feed": "<gray>Spécifie un intervalle (en secondes) et une quantité (optionnelle, 1 par défaut) selon lesquels les joueurs seront nourris.</gray>",
+  "flags.flag_description_fire_spread": "<gray>Définissez ce paramètre à `false` afin d'empêcher le feu et la lave d'enflammer ou de brûler des blocs au sein de la parcelle.</gray>",
   "flags.flag_description_fishing": "<gray>Définissez ce paramètre à `true` afin d'autoriser les visiteurs à utiliser une canne à pêche au sein de la parcelle.</gray>",
   "flags.flag_description_forcefield": "<gray>Définissez ce paramètre à `true` afin de mettre en place un champ de force entre les joueurs au sein de la parcelle.</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Définissez ce paramètre à `false` afin d'empêcher les œufs de grenouille d'éclore en têtards au sein de la parcelle.</gray>",

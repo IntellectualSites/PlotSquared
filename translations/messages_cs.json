@@ -540,6 +540,7 @@
   "flags.flag_description_drop_protection": "<gray>Nastavte na \"true\", abyste zabránili braní itemů uvnitř plochy od hráčů, kteří k ní nepatří.</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>Určete interval v sekundách a volitelnou hodnotu, ve které budou hráči krmeni (hodnota je ve výchozím nastavení 1).</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>Nastavte na `true` pro povolení pole síly člena na ploše.</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",

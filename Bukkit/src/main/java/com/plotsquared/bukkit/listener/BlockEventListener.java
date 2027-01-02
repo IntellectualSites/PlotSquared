@@ -38,6 +38,7 @@ import com.plotsquared.core.plot.flag.implementations.CropGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.DisablePhysicsFlag;
 import com.plotsquared.core.plot.flag.implementations.DoneFlag;
 import com.plotsquared.core.plot.flag.implementations.ExplosionFlag;
+import com.plotsquared.core.plot.flag.implementations.FireSpreadFlag;
 import com.plotsquared.core.plot.flag.implementations.FrogspawnHatchFlag;
 import com.plotsquared.core.plot.flag.implementations.GrassGrowFlag;
 import com.plotsquared.core.plot.flag.implementations.IceFormFlag;
@@ -1052,6 +1053,9 @@ public class BlockEventListener implements Listener {
                 plot.debug("Block burning was cancelled because block-burn = false");
             }
             event.setCancelled(true);
+        } else if (!plot.getFlag(FireSpreadFlag.class)) {
+            event.setCancelled(true);
+            plot.debug("Block burning was cancelled because fire-spread = false");
         }
 
     }
@@ -1123,6 +1127,12 @@ public class BlockEventListener implements Listener {
         } else {
             if (plot == null) {
                 event.setCancelled(true);
+                return;
+            }
+            if ((igniteCause == BlockIgniteEvent.IgniteCause.SPREAD || igniteCause == BlockIgniteEvent.IgniteCause.LAVA)
+                    && !plot.getFlag(FireSpreadFlag.class)) {
+                event.setCancelled(true);
+                plot.debug("Fire could not spread because fire-spread = false");
                 return;
             }
             if (ignitingEntity != null) {

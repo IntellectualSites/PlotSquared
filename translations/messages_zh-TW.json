@@ -540,6 +540,7 @@
   "flags.flag_description_drop_protection": "<gray>设置为 \"true\" 以防止非地皮成員拿到丟棄的物品</gray>",
   "flags.flag_description_edit_sign": "<gray>Set to `true` to allow editing signs in the plot.</gray>",
   "flags.flag_description_feed": "<gray>指定一個時間間隔（以秒為單位）和一個可選的數量，供玩家喂養(默認值為1)。</gray>",
+  "flags.flag_description_fire_spread": "<gray>Set to `false` to prevent fire and lava from igniting or burning blocks within the plot.</gray>",
   "flags.flag_description_fishing": "<gray>Set to `true` to allow guests to use a fishing rod in the plot.</gray>",
   "flags.flag_description_forcefield": "<gray>設置為 \"true\" 以在地皮中啟用 PVE</gray>",
   "flags.flag_description_frogspawn_hatch": "<gray>Set to `false` to prevent frogspawn from hatching into tadpoles within the plot.</gray>",
