@@ -571,7 +571,7 @@ public abstract class PlotArea implements ComponentLike {
      *
      * @param location the location to check
      * @return {@code true} if the road at the location is being removed
-     * @since TODO
+     * @since 7.7.1
      */
     public boolean isRoadBeingRemoved(final @NonNull Location location) {
         final Plot plot = getOwnedPlotAbs(location);

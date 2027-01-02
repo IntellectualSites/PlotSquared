@@ -140,7 +140,7 @@ public class Comment extends SubCommand {
      *
      * @param player the player to check
      * @return the sorted names of the inboxes
-     * @since TODO
+     * @since 7.7.1
      */
     private static List<String> writableInboxes(final PlotPlayer<?> player) {
         return CommentManager.inboxes.keySet().stream()

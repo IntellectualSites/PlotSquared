@@ -525,7 +525,7 @@ public abstract class Command {
      *
      * @param player the player to get the usage for
      * @return the usage
-     * @since TODO
+     * @since 7.7.1
      */
     public String getUsage(PlotPlayer<?> player) {
         List<String> arguments = getAvailableArguments(player);
@@ -543,7 +543,7 @@ public abstract class Command {
      *
      * @param player the player to get the arguments for
      * @return the arguments, or {@code null} if they don't depend on permissions
-     * @since TODO
+     * @since 7.7.1
      */
     protected @Nullable List<String> getAvailableArguments(PlotPlayer<?> player) {
         return null;
@@ -554,7 +554,7 @@ public abstract class Command {
      *
      * @param arguments the arguments separated by {@code |}
      * @return the part of the usage following the command
-     * @since TODO
+     * @since 7.7.1
      */
     protected String formatArguments(String arguments) {
         return "<" + arguments + ">";
@@ -565,7 +565,7 @@ public abstract class Command {
      *
      * @param player the player to get the sub commands for
      * @return the sorted names
-     * @since TODO
+     * @since 7.7.1
      */
     protected List<String> getAvailableSubCommands(PlotPlayer<?> player) {
         return getCommands(player).stream().map(Command::getId).sorted().collect(Collectors.toList());
@@ -577,7 +577,7 @@ public abstract class Command {
      * @param player    the player to check
      * @param arguments the arguments and the permission each of them requires
      * @return the sorted arguments
-     * @since TODO
+     * @since 7.7.1
      */
     protected static List<String> filterArguments(PlotPlayer<?> player, Map<String, Permission> arguments) {
         return arguments.entrySet().stream()
@@ -635,7 +635,7 @@ public abstract class Command {
      * @param args  the arguments passed to the tab completion
      * @param space if the input ends with a space that is not part of the arguments
      * @return {@code true} if the first argument is complete
-     * @since TODO
+     * @since 7.7.1
      */
     protected static boolean isPastFirstArgument(String[] args, boolean space) {
         return args.length > 1 || space && args.length == 1;

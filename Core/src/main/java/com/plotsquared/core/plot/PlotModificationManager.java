@@ -957,7 +957,7 @@ public final class PlotModificationManager {
      * @param world    name of the world the regions are in
      * @param regions  regions to remove the entities from
      * @param whenDone task to run when done
-     * @since TODO
+     * @since 7.7.1
      */
     private void removeEntities(final String world, final List<CuboidRegion> regions, final Runnable whenDone) {
         final QueueCoordinator queue = PlotSquared.platform().globalBlockQueue().getNewQueue(

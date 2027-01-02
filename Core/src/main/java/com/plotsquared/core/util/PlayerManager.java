@@ -165,7 +165,7 @@ public abstract class PlayerManager<P extends PlotPlayer<? extends T>, T> {
      * @param caption      the caption to show instead of a username
      * @param localeHolder the localeHolder to localize the caption for
      * @return the tags of the entry
-     * @since TODO
+     * @since 7.7.1
      */
     private static @NonNull TagResolver userTags(final @NonNull Caption caption, final @NonNull LocaleHolder localeHolder) {
         return userTags(caption.toComponent(localeHolder), MINI_MESSAGE.stripTags(caption.getComponent(localeHolder)));
@@ -178,7 +178,7 @@ public abstract class PlayerManager<P extends PlotPlayer<? extends T>, T> {
      * @param user the component to show
      * @param raw  the plain name
      * @return the tags of the entry
-     * @since TODO
+     * @since 7.7.1
      */
     private static @NonNull TagResolver userTags(final @NonNull ComponentLike user, final @NonNull String raw) {
         return TagResolver.builder()

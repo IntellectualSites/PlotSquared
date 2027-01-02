@@ -385,7 +385,7 @@ public class PlotListener {
      * @param player the player attempting to leave the plot
      * @param plot   the plot the player is in
      * @return {@code true} if the player isn't allowed to leave the plot
-     * @since TODO
+     * @since 7.7.1
      */
     @ApiStatus.Internal
     public boolean isExitDenied(final @NonNull PlotPlayer<?> player, final @NonNull Plot plot) {

@@ -137,7 +137,7 @@ public abstract class WorldUtil {
      *
      * @param plot Plot the player is removed from
      * @return Spawn location outside the plot, or {@code null} if there is none
-     * @since TODO
+     * @since 7.7.1
      */
     public @Nullable Location getSpawnOutside(final @NonNull Plot plot) {
         final Location spawn = getSpawn(plot.getWorldName());

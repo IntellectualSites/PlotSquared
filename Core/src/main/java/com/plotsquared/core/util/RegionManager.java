@@ -396,7 +396,7 @@ public abstract class RegionManager {
      * @param relX     x offset
      * @param relZ     z offset
      * @param toQueue  queue to add the copies to
-     * @since TODO
+     * @since 7.7.1
      */
     private void copyEntities(
             final List<? extends Entity> entities,
@@ -478,7 +478,7 @@ public abstract class RegionManager {
     /**
      * Entity that doesn't exist in a world yet.
      *
-     * @since TODO
+     * @since 7.7.1
      */
     private record QueuedEntity(com.sk89q.worldedit.util.Location getLocation, BaseEntity getState) implements Entity {
 

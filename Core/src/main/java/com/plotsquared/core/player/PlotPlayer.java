@@ -688,7 +688,7 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      * Check if the player is still connected to the server.
      *
      * @return {@code true} if the player is online
-     * @since TODO
+     * @since 7.7.1
      */
     @ApiStatus.Internal
     protected boolean isOnline() {
@@ -699,7 +699,7 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      * Store the location of the player if they are in a single plot world. Those worlds are not loaded when the player joins
      * again, so the server would send them to the main world.
      *
-     * @since TODO
+     * @since 7.7.1
      */
     @ApiStatus.Internal
     public void storeQuitLocation() {
@@ -850,7 +850,7 @@ public abstract class PlotPlayer<P> implements CommandCaller, OfflinePlotPlayer,
      * changing a value based on the stored one, as the data is loaded asynchronously after the player joined.
      *
      * @return future that completes when the persistent meta data is loaded, already completed if there is nothing to load
-     * @since TODO
+     * @since 7.7.1
      */
     public @NonNull CompletableFuture<Void> persistentMetaLoaded() {
         return this.persistentMetaFuture.copy();

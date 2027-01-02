@@ -82,7 +82,7 @@ public class ComponentHelper {
      *
      * @param lines The components to join
      * @return The joined components
-     * @since TODO
+     * @since 7.7.1
      */
     public static Component joinLines(Collection<? extends Component> lines) {
         return join(
@@ -160,7 +160,7 @@ public class ComponentHelper {
      *
      * @param command The command to show, including the leading slash
      * @return The hover event, or {@code null} if the message is empty
-     * @since TODO
+     * @since 7.7.1
      */
     public static @Nullable HoverEvent<Component> commandHover(String command) {
         return commandHover(command, commandHoverMessage());
@@ -233,7 +233,7 @@ public class ComponentHelper {
      * @param page        The page to open, starting at 1
      * @param maxPage     The last page
      * @return The link
-     * @since TODO
+     * @since 7.7.1
      */
     private static Component pageLink(PlotPlayer<?> player, String caption, String baseCommand, int page, int maxPage) {
         Component text = TranslatableCaption.of(caption).toComponent(player);

@@ -203,7 +203,7 @@ public class Condense extends SubCommand {
      * @param area   area to condense
      * @param radius radius to move the plots into
      * @param toMove ids of the base plots left to move
-     * @since TODO
+     * @since 7.7.1
      */
     private void moveNext(final PlotPlayer<?> player, final PlotArea area, final int radius, final Deque<PlotId> toMove) {
         while (!Condense.stopRequested && !toMove.isEmpty()) {
@@ -259,7 +259,7 @@ public class Condense extends SubCommand {
      * @param origin base plot to move
      * @param radius radius the location has to be in
      * @return plot to move the base plot to, or {@code null} if the plot can't be moved
-     * @since TODO
+     * @since 7.7.1
      */
     private @Nullable Plot callMoveEvent(final PlotPlayer<?> player, final Plot origin, final int radius) {
         final PlotId targetId = findTarget(origin, radius);
@@ -288,7 +288,7 @@ public class Condense extends SubCommand {
      * @param origin base plot to find a location for
      * @param radius radius the location has to be in
      * @return id to move the base plot to, or {@code null} if the plot doesn't fit anywhere
-     * @since TODO
+     * @since 7.7.1
      */
     private @Nullable PlotId findTarget(final Plot origin, final int radius) {
         for (PlotId id = PlotId.of(0, 0); id.getX() <= radius && id.getY() <= radius; id = id.getNextId()) {
@@ -306,7 +306,7 @@ public class Condense extends SubCommand {
      * @param targetId id to move the base plot to
      * @param radius   radius the location has to be in
      * @return {@code true} if the plot fits
-     * @since TODO
+     * @since 7.7.1
      */
     private boolean fits(final Plot origin, final PlotId targetId, final int radius) {
         final PlotArea area = origin.getArea();
@@ -328,7 +328,7 @@ public class Condense extends SubCommand {
      * @param area   area to get the plots of
      * @param radius radius to check
      * @return ids of the base plots to move
-     * @since TODO
+     * @since 7.7.1
      */
     private List<PlotId> getPlotsToMove(final PlotArea area, final int radius) {
         return area.getPlots().stream()
@@ -343,7 +343,7 @@ public class Condense extends SubCommand {
      *
      * @param area area to get the radius for
      * @return minimum radius
-     * @since TODO
+     * @since 7.7.1
      */
     private int getMinimumRadius(final PlotArea area) {
         return (int) Math.ceil(Math.sqrt(area.getPlots().size()) / 2 + 1);
@@ -355,7 +355,7 @@ public class Condense extends SubCommand {
      * @param id     id to check
      * @param radius radius to check
      * @return {@code true} if the id is outside the radius
-     * @since TODO
+     * @since 7.7.1
      */
     private boolean isOutside(final PlotId id, final int radius) {
         return Math.abs(id.getX()) > radius || Math.abs(id.getY()) > radius;

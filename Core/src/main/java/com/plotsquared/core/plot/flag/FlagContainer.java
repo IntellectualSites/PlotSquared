@@ -223,7 +223,7 @@ public class FlagContainer {
     /**
      * Clears all flag values whose flag type has not been registered yet
      *
-     * @since TODO
+     * @since 7.7.1
      */
     public void clearUnknownFlags() {
         this.unknownFlags.clear();
