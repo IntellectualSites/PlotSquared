@@ -1380,6 +1380,10 @@ public class PlayerEventListener implements Listener {
             return;
         }
         Plot plot = area.getPlot(location);
+        if (plot != null && plot.isClearing()) {
+            event.setCancelled(true);
+            return;
+        }
         final List<BlockTypeWrapper> use =
                 Optional.ofNullable(plot).map(p -> p.getFlag(UseFlag.class)).orElse(area.isRoadFlags() ?
                         area.getFlag(UseFlag.class) : Collections.emptyList());

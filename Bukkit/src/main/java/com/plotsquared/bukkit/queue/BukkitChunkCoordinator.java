@@ -234,7 +234,8 @@ public final class BukkitChunkCoordinator extends ChunkCoordinator {
                                 LOGGER.warn("Timed out awaiting chunk load {}", chunk);
                                 this.requestedChunks.offer(chunk);
                             } else {
-                                LOGGER.error("Failed to load chunk {}", chunk, throwable);
+                                LOGGER.error("Failed to load chunk {}", chunk);
+                                this.throwableConsumer.accept(throwable);
                                 // We want one less because this couldn't be processed
                                 this.expectedSize.decrementAndGet();
                             }

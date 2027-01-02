@@ -27,6 +27,7 @@ import com.plotsquared.core.plot.PlotId;
 import com.plotsquared.core.queue.QueueCoordinator;
 import com.plotsquared.core.util.HashUtil;
 import com.plotsquared.core.util.RegionManager;
+import com.plotsquared.core.util.task.FailableTask;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -74,7 +75,7 @@ public abstract class SquarePlotManager extends GridPlotManager {
                 iterator.remove();
                 final Location pos1 = Location.at(plot.getWorldName(), region.getMinimumPoint());
                 final Location pos2 = Location.at(plot.getWorldName(), region.getMaximumPoint());
-                regionManager.regenerateRegion(pos1, pos2, false, this);
+                regionManager.regenerateRegion(pos1, pos2, false, FailableTask.forwardFailure(this, whenDone));
             }
         };
         run.run();

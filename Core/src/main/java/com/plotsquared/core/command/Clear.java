@@ -161,7 +161,11 @@ public class Clear extends Command {
                                     .build()
                     );
                     this.eventDispatcher.callPostPlotClear(player, plot);
-                }));
+                }), () -> {
+                    plot.removeRunning();
+                    player.sendMessage(TranslatableCaption.of("errors.error_console"));
+                    CommandPrice.refund(this.econHandler, player, price);
+                });
                 if (!result) {
                     player.sendMessage(TranslatableCaption.of("errors.wait_for_timer"));
                 } else {
