@@ -81,6 +81,7 @@ class TranslationsTest {
     static List<String> translations() throws IOException {
         try (final Stream<Path> files = Files.list(TRANSLATIONS)) {
             return files.map(file -> file.getFileName().toString())
+                    .filter(fileName -> fileName.endsWith(".json"))
                     .sorted()
                     .toList();
         }

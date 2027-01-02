@@ -57,7 +57,7 @@ Changes are welcome as pull requests:
   `./gradlew syncTranslations` and commit the updated translations too. Messages you changed are reset to English in all languages.
   Run it once your English text is final, or commit before you change the same message again.
 
-Thank you to all [translators](CROWDIN_TRANSLATORS.md) who contributed on Crowdin.
+Thank you to all [translators](translations/CROWDIN_TRANSLATORS.md) who contributed on Crowdin.
 
 # Official Addons
 
